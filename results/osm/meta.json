@@ -21,7 +21,8 @@
     "power_points": 18,
     "poi": 939,
     "label_roads": 223,
-    "label_landmarks": 493
+    "label_landmarks": 493,
+    "signals": 168
   },
   "file_sizes_bytes": {
     "buildings.json": 7119856,
@@ -31,7 +32,8 @@
     "green.json": 33167,
     "power.json": 1317,
     "poi.json": 60355,
-    "labels.json": 49225
+    "labels.json": 49225,
+    "signals.json": 4120
   },
   "fetched_at_utc": "2026-12-15T06:57:43Z",
   "fetch_duration_sec": 19.05,
@@ -39,5 +41,7 @@
   "attribution": "© OpenStreetMap contributors, ODbL",
   "extras_fetched_at_utc": "2026-12-15T07:23:30Z",
   "extras_endpoint": "https://overpass.openstreetmap.fr/api/interpreter",
-  "buildings_include_type": true
+  "buildings_include_type": true,
+  "signals_endpoint": "https://overpass.openstreetmap.fr/api/interpreter",
+  "signals_fetched_at_utc": "2026-12-15T07:40:58Z"
 }
