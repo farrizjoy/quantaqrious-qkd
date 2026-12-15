@@ -20,7 +20,7 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 |---|---|---|---|
 | index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results (js/flow.js and js/validate.js are farriz-claude helpers) |
 | docs/report.md, README.md | farriz-claude | 12:45 | Technical report with the results tables |
-| notebook/ | antigravity | 12:30 | Job below |
+| notebook/, results/qiskit/, results/links/ | antigravity | 12:15 | Qiskit precompute (BB84 SVGs + bb84/e91/qrng/noise_sweep JSONs) + decoy-state link_model.json + notebook/qiskit_results.md |
 | docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below (if not started, chatgpt takes them) |
 | docs/** (except Nissanth's two files above), STATUS.md | chatgpt | 12:45 | Documentation lead, job below |
 | twin/index.html, twin/main.js, twin/physics.js, twin/scene.js, twin/vendor/ | farriz-claude (subagents) | 12:40 | Live 3D QKD factory twin |
@@ -118,3 +118,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 11:07 antigravity: added Qiskit AerSimulator BB84 circuit cross-check (200 qubits: No Eve Qiskit 0.00% vs NumPy 0.00%; Full Eve Qiskit 28.57% vs NumPy 23.81%, theory 25.0%) + notebook/results/qiskit_crosscheck.csv.
 - 11:10 antigravity: built & executed notebook/qkd_study.ipynb top-to-bottom (9 code cells, 0 errors, 5 inline plots) and updated notebook/README.md with verified results tables for all 8 parts. All 6 tasks complete.
 - 11:31 tony-claude: twin/stations.js pushed. stationGeometry(kind, THREE, mergeGeometries) for control/body/paint/final/eve, one merged non-indexed geometry each with position/normal/color (use vertexColors), origin ground centre, front faces +z. Tris: control 1508, body 1836, paint 2064, final 2044, eve 312. Footprint 40 x 30 (fibre stubs reach x ±22); heights 15.3 / 15.6 / 25.0 / 8.7 / 3.2. Cobalt fibre entry boxes on both side walls (x ≈ ±20, y ≈ 6) as link anchors. Eve is centred on the origin with the tap box on a fibre along x at y ≈ 0.6. Also exports STATION_KINDS. Released claim. Final test 12:20-12:35.
+- 11:23 antigravity: claimed notebook/, results/qiskit/, results/links/ until 12:15 for Qiskit Aer precomputes + decoy-state fibre link_model.json.
