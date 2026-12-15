@@ -54,12 +54,15 @@ const ADAPT = {
   cableTray: (g) => g.scale(1.5, 1, 1),
   rack: (g) => g.scale(8 / 6.3, 1, 1),
 };
+// Parts campus.js places in the hundreds per hall (120 conveyor pieces, 40 lights, 20 tray runs) use
+// the light build for both LODs: 84 / 52 / 100 tris instead of 324 / 144 / 216, close to the stand-ins.
+const DENSE = new Set(['conveyor', 'light', 'cableTray']);
 export function campusParts(THREE, mergeGeometries) {
   const out = {};
   for (const [key, fn] of Object.entries(PART_MAP)) {
     const pair = {};
     for (const lod of [0, 1]) {
-      const g = fn(THREE, mergeGeometries, lod).geometry;
+      const g = fn(THREE, mergeGeometries, DENSE.has(key) ? 1 : lod).geometry;
       ADAPT[key]?.(g);
       g.computeBoundingBox();
       const minY = g.boundingBox.min.y;
