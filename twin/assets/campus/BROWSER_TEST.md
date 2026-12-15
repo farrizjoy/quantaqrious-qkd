@@ -36,3 +36,9 @@ Same browser, still no WebGL, so the campus halls, scale presets, perf readout a
 - **BLOCKER: the loading overlay #status ("Building 58,238 real buildings…") never hides.** It stays full-screen (1366x633, pointer-events auto) on top of the canvas after the build finishes, so drags do not rotate the map and clicks never reach a fibre. Eve by clicking a link cannot work as it stands. Fix: hide #status when the build ends (display:none, or pointer-events:none on it).
 - Small: numbers use Indian grouping (7,18,813; 12,28,800) while the factory twin uses 718,813 style. Pick one.
 - Panels (QKD fibre network, QAOA vs exact, Measured live) do not overlap each other at 1366x633.
+
+## city.html, run 2 after the overlay fix (5cd48db), about 12:42 IST, same Chrome
+- Fixed: the loading overlay now hides; the canvas is on top and drag rotates the map.
+- Eve works: clicking a 0.4 km fibre on the Egmore → Mylapore route turned it red, Links aborted 0 → 1 (secure 2,115), and the route moved from 75 hops / 7.4 km to 55 hops / 8.0 km.
+- Readout: 58,238 buildings, 7,18,813 tris in scene, 3,68,876 drawn, 163 draw calls, build 1.8 s. No console errors.
+- Still open: "FPS while moving" stays "–" after a drag (it never fills in). Worth showing a number, since FPS is the headline for the optimisation story.
