@@ -2,7 +2,7 @@
 // antigravity). Every file is optional: a missing or malformed file is skipped quietly.
 // water.json, green.json (polygons/lines), power.json (lines + points), poi.json (typed points), labels.json (names).
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
-const firstArray = (j) => Array.isArray(j) ? j : Object.values(j || {}).find(Array.isArray) || [];
+const firstArray = (j) => Array.isArray(j) ? j : [].concat(...Object.values(j || {}).filter(Array.isArray));
 const isPair = (q) => Array.isArray(q) && q.length >= 2 && typeof q[0] === 'number';
 const ptOf = (f) => isPair(f.p) ? f.p : (typeof f.x === 'number' ? [f.x, f.y] : (Array.isArray(f.p) && isPair(f.p[0]) && f.p.length === 1 ? f.p[0] : null));
 const lineOf = (f) => (Array.isArray(f.p) && isPair(f.p[0]) && f.p.length > 1 ? f.p : null);
