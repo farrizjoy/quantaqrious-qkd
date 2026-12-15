@@ -18,6 +18,7 @@ import qiskit
 import qiskit_aer
 from qiskit import ClassicalRegister, QuantumCircuit, QuantumRegister, transpile
 from qiskit_aer import AerSimulator
+from qiskit_aer.noise import NoiseModel, depolarizing_error
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -32,6 +33,7 @@ DEFAULT_SEED = 2026
 QBER_ABORT_THRESHOLD = 0.11
 E91_ALICE_DEG = [0.0, 22.5, 45.0]
 E91_BOB_DEG = [22.5, 45.0, 67.5]
+NOISE_SWEEP_PROBS = [round(0.01 * i, 2) for i in range(16)]
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 QISKIT_OUT_DIR = REPO_ROOT / "results" / "qiskit"
@@ -95,7 +97,9 @@ def generate_bb84_svgs(out_dir: Path = QISKIT_OUT_DIR) -> dict[str, str]:
         fig = qc.draw(output="mpl", style=CIRCUIT_STYLE, scale=1.1)
         fig.suptitle(title, fontsize=11, fontweight="bold", color="#111318", y=1.02)
         out_path = out_dir / filename
-        fig.savefig(out_path, format="svg", bbox_inches="tight", metadata={"Date": None})
+        # Fix svg.hashsalt so matplotlib generates deterministic SVG element IDs across runs.
+        with matplotlib.rc_context({"svg.hashsalt": f"quantaqrious-{key}"}):
+            fig.savefig(out_path, format="svg", bbox_inches="tight", metadata={"Date": None})
         plt.close(fig)
         svg_map[key] = filename
 
@@ -524,10 +528,81 @@ def run_qiskit_qrng(
     return payload
 
 
+def run_qiskit_noise_sweep(
+    probs: list[float] = NOISE_SWEEP_PROBS,
+    n_qubits: int = 2000,
+    width: int = 20,
+    seed: int = DEFAULT_SEED,
+    out_dir: Path = QISKIT_OUT_DIR,
+) -> dict:
+    """
+    Sweep Qiskit Aer single-qubit depolarising error probability p from 0.00 to 0.15
+    with no Eve, recording sifted bits and QBER per point in noise_sweep.json.
+
+    In Qiskit Aer, depolarizing_error(p, 1) replaces the state with I/2 with
+    probability p, so each Z/X eigenstate flips with probability p / 2 (theory_qber = p / 2).
+    """
+    sim = AerSimulator(method="stabilizer")
+    points: list[dict] = []
+
+    for idx, p_depol in enumerate(probs):
+        noise_model = None
+        if p_depol > 0.0:
+            noise_model = NoiseModel(basis_gates=["id", "x", "h", "measure"])
+            noise_model.add_all_qubit_quantum_error(depolarizing_error(p_depol, 1), ["id"])
+
+        res = _simulate_bb84_aer(
+            sim=sim,
+            rng=np.random.default_rng([seed, 300, idx]),
+            eve_fraction=0.0,
+            n_qubits=n_qubits,
+            width=width,
+            sim_seed=seed + 100 + idx,
+            noise_model=noise_model,
+        )
+        theory_qber = round(p_depol / 2.0, 6)
+        assert abs(res["qber"] - theory_qber) < 0.025, (
+            f"Depolarising point p={p_depol}: QBER={res['qber']} too far from {theory_qber}"
+        )
+
+        points.append(
+            {
+                "depolarizing_prob": float(p_depol),
+                "n_qubits": res["n_qubits"],
+                "sifted_bits": res["sifted_bits"],
+                "errors": res["errors"],
+                "qber": res["qber"],
+                "qber_std_err": res["qber_std_err"],
+                "theory_qber": theory_qber,
+                "aborted": res["aborted"],
+            }
+        )
+
+    payload = {
+        "simulation": True,
+        "simulator": "qiskit-aer AerSimulator (stabilizer)",
+        "noise_channel": "qiskit_aer.noise.depolarizing_error(p, 1) on channel id gate",
+        "model_note": (
+            "1-qubit depolarizing_error(p) maps rho -> (1-p)*rho + p*(I/2), "
+            "so Z and X basis states flip with theoretical QBER = p / 2 "
+            "(crossing the 11% abort line at p_depol = 0.22)."
+        ),
+        "qiskit_version": qiskit.__version__,
+        "qiskit_aer_version": qiskit_aer.__version__,
+        "seed": seed,
+        "n_qubits_per_point": n_qubits,
+        "abort_threshold": QBER_ABORT_THRESHOLD,
+        "points": points,
+    }
+    _write_json(payload, out_dir / "noise_sweep.json")
+    return payload
+
+
 def main() -> None:
     bb84_res = run_qiskit_bb84()
     e91_res = run_qiskit_e91()
     qrng_res = run_qiskit_qrng()
+    sweep_res = run_qiskit_noise_sweep()
 
     print(
         f"BB84 No Eve:   sifted={bb84_res['runs']['no_eve']['sifted_bits']}, "
@@ -539,10 +614,15 @@ def main() -> None:
         f"E91 Full Eve:  S={e91_res['runs']['full_eve']['chsh_s']:.3f}, "
         f"key_qber={e91_res['runs']['full_eve']['key_qber']*100:.2f}%\n"
         f"QRNG ({qrng_res['n_bits']} bits): ones={qrng_res['ones']} ({qrng_res['ones_fraction']*100:.2f}%), "
-        f"all_passed={qrng_res['all_passed']}"
+        f"all_passed={qrng_res['all_passed']}\n"
+        f"Depolarising sweep (16 points, 0..15%):"
     )
-    for t in qrng_res["tests"]:
-        print(f"  - {t['test']:26s} p={t['p_value']:.4f} passed={t['passed']}")
+    for pt in sweep_res["points"]:
+        print(
+            f"  p_depol={pt['depolarizing_prob']*100:4.0f}% -> "
+            f"QBER={pt['qber']*100:5.2f}% (theory {pt['theory_qber']*100:4.1f}%, "
+            f"sifted={pt['sifted_bits']})"
+        )
 
 
 if __name__ == "__main__":

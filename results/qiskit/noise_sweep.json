@@ -1,0 +1,173 @@
+{
+  "simulation": true,
+  "simulator": "qiskit-aer AerSimulator (stabilizer)",
+  "noise_channel": "qiskit_aer.noise.depolarizing_error(p, 1) on channel id gate",
+  "model_note": "1-qubit depolarizing_error(p) maps rho -> (1-p)*rho + p*(I/2), so Z and X basis states flip with theoretical QBER = p / 2 (crossing the 11% abort line at p_depol = 0.22).",
+  "qiskit_version": "2.6.3",
+  "qiskit_aer_version": "0.18.4",
+  "seed": 2026,
+  "n_qubits_per_point": 2000,
+  "abort_threshold": 0.11,
+  "points": [
+    {
+      "depolarizing_prob": 0.0,
+      "n_qubits": 2000,
+      "sifted_bits": 1030,
+      "errors": 0,
+      "qber": 0.0,
+      "qber_std_err": 0.0,
+      "theory_qber": 0.0,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.01,
+      "n_qubits": 2000,
+      "sifted_bits": 1006,
+      "errors": 5,
+      "qber": 0.00497,
+      "qber_std_err": 0.002217,
+      "theory_qber": 0.005,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.02,
+      "n_qubits": 2000,
+      "sifted_bits": 1017,
+      "errors": 10,
+      "qber": 0.009833,
+      "qber_std_err": 0.003094,
+      "theory_qber": 0.01,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.03,
+      "n_qubits": 2000,
+      "sifted_bits": 1009,
+      "errors": 16,
+      "qber": 0.015857,
+      "qber_std_err": 0.003933,
+      "theory_qber": 0.015,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.04,
+      "n_qubits": 2000,
+      "sifted_bits": 1036,
+      "errors": 20,
+      "qber": 0.019305,
+      "qber_std_err": 0.004275,
+      "theory_qber": 0.02,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.05,
+      "n_qubits": 2000,
+      "sifted_bits": 968,
+      "errors": 28,
+      "qber": 0.028926,
+      "qber_std_err": 0.005387,
+      "theory_qber": 0.025,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.06,
+      "n_qubits": 2000,
+      "sifted_bits": 1029,
+      "errors": 36,
+      "qber": 0.034985,
+      "qber_std_err": 0.005728,
+      "theory_qber": 0.03,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.07,
+      "n_qubits": 2000,
+      "sifted_bits": 1023,
+      "errors": 30,
+      "qber": 0.029326,
+      "qber_std_err": 0.005275,
+      "theory_qber": 0.035,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.08,
+      "n_qubits": 2000,
+      "sifted_bits": 1003,
+      "errors": 41,
+      "qber": 0.040877,
+      "qber_std_err": 0.006252,
+      "theory_qber": 0.04,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.09,
+      "n_qubits": 2000,
+      "sifted_bits": 992,
+      "errors": 41,
+      "qber": 0.041331,
+      "qber_std_err": 0.00632,
+      "theory_qber": 0.045,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.1,
+      "n_qubits": 2000,
+      "sifted_bits": 991,
+      "errors": 52,
+      "qber": 0.052472,
+      "qber_std_err": 0.007083,
+      "theory_qber": 0.05,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.11,
+      "n_qubits": 2000,
+      "sifted_bits": 1007,
+      "errors": 49,
+      "qber": 0.048659,
+      "qber_std_err": 0.00678,
+      "theory_qber": 0.055,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.12,
+      "n_qubits": 2000,
+      "sifted_bits": 1040,
+      "errors": 67,
+      "qber": 0.064423,
+      "qber_std_err": 0.007613,
+      "theory_qber": 0.06,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.13,
+      "n_qubits": 2000,
+      "sifted_bits": 977,
+      "errors": 65,
+      "qber": 0.06653,
+      "qber_std_err": 0.007973,
+      "theory_qber": 0.065,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.14,
+      "n_qubits": 2000,
+      "sifted_bits": 999,
+      "errors": 67,
+      "qber": 0.067067,
+      "qber_std_err": 0.007914,
+      "theory_qber": 0.07,
+      "aborted": false
+    },
+    {
+      "depolarizing_prob": 0.15,
+      "n_qubits": 2000,
+      "sifted_bits": 1001,
+      "errors": 89,
+      "qber": 0.088911,
+      "qber_std_err": 0.008996,
+      "theory_qber": 0.075,
+      "aborted": false
+    }
+  ]
+}
