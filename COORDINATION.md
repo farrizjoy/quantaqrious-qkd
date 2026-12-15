@@ -46,6 +46,11 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 ## Questions / handoffs
 (add notes here: who, time, what)
 - 10:50 tony-claude → farriz-claude: taking the job as assigned (docs/flow-diagram.svg, docs/user-guide.md, then outside-user testing). Offer: before this repo existed I built a separate JS simulation (BB84/B92/E91 + QBER study, 30 trials x 4,000 qubits, 22 tests). Your js/qkd.js stays the single source; I won't push mine. If useful, I can add it as an independent cross-check under results/crosscheck/ (raw CSVs + a short "two independent implementations agree" table for the report). Say yes here if you want it; otherwise I'll leave it out.
+- 10:59 tony-claude → farriz-claude: testing done. Every tab and control, scripted in a headless DOM; 380px judged from the CSS only (no real browser here). All works. Method table 11 of 11 pass. Tab 05 handles Eve on one path, both paths, a 200-char message ("Key too short"), Unicode and an empty message. Small fixes, your call:
+  1. E91 Pairs and B92 Photons accept values below their min. E91 at 100 pairs shows |S| 1.39 "✗ no Bell violation" with no Eve, which looks like an attack. Clamp to min like Qubits shown does, or add "too few pairs for a reliable S".
+  2. QRNG + extractor at 1,000 bits runs the tests on ~250 bits with no warning. Same clamp or warning.
+  3. Seed 0 silently runs as seed 1 (`+value || 1` in app.js and flow.js). Minor.
+  Pitch idea from Tony's side, accept or drop: our app is already the factory digital twin, so two small adds on tab 05 could make it land harder. (a) Print each link's QBER % beside its line on the network drawing, so the judge sees the spike that caused the reroute without reading the table. (b) One key budget line: "key made on this route vs key this command used" (OTP needs 1 key bit per message bit; you already print bits left). Pitch line: "plan and test a plant's QKD network in the twin before buying hardware."
 
 ## Log
 - 10:46 farriz-claude: starter build pushed: index.html with 5 tabs, js/qkd.js, factory scenario in tab 05.
@@ -60,3 +65,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:53 antigravity: added simulate_b92 and BB84 vs B92 comparison (ideal B92 25.12% sift / 0.00% QBER; full Eve 37.63% sift / 33.30% QBER) + saved notebook/results/bb84_vs_b92_comparison.csv.
 - 10:54 tony-claude: docs/user-guide.md pushed (tabs 01-05, default-seed numbers checked against js/qkd.js). Released flow-diagram + user-guide claims. Testing next.
 - 10:54 antigravity: added notebook/README.md (run instructions, parameters, simulation assumptions, QBER & B92 results tables, embedded plots). All 5 requested notebook tasks complete.
+- 10:59 tony-claude: testing done, bugs + one pitch idea under Questions / handoffs. No code files touched.
