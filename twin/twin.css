@@ -190,4 +190,5 @@ body.tw { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; background
 /* collapsed optimisation readout: one line */
 .pf-card.pf-collapsed > :not(.pf-head):not(.pf-strip){display:none !important}
 .pf-card.pf-collapsed .pf-strip{display:block !important;margin:4px 0 0}
-.pf-mini{min-width:28px;font-weight:600}
+.pf-mini{display:inline-flex !important;align-items:center;justify-content:center;margin-left:auto;min-width:32px;font-weight:600}
+.pf-mini ~ .pf-more, .pf-more + .pf-mini{margin-left:6px}
