@@ -15,6 +15,7 @@ This script simulates ideal single-photon QKD (no hardware, no photon loss):
 from __future__ import annotations
 
 import csv
+import math
 from pathlib import Path
 
 import matplotlib
@@ -509,6 +510,175 @@ def plot_e91_chsh(raw_rows: list[dict], summary_rows: list[dict], output_path: P
     fig.tight_layout()
     fig.savefig(output_path, dpi=200)
     plt.close(fig)
+
+
+def _chi2_survival(chi2_stat: float, df: int) -> float:
+    """
+    Right-tail p-value P(Chi2_df >= chi2_stat) using the regularized upper
+    incomplete gamma function Q(df / 2, chi2_stat / 2), with no scipy dependency.
+    """
+    if chi2_stat <= 0.0:
+        return 1.0
+    a = df / 2.0
+    x = chi2_stat / 2.0
+    log_prefactor = a * math.log(x) - x - math.lgamma(a)
+
+    # Series expansion for lower gamma P(a, x) when x < a + 1, else Lentz continued fraction for Q(a, x).
+    if x < a + 1.0:
+        term = 1.0 / a
+        total = term
+        n = 1
+        while abs(term) > 1e-14 * abs(total) and n < 1000:
+            term *= x / (a + n)
+            total += term
+            n += 1
+        p_lower = total * math.exp(log_prefactor)
+        return max(0.0, min(1.0, 1.0 - p_lower))
+
+    tiny = 1e-30
+    b = x + 1.0 - a
+    c = 1.0 / tiny
+    d = 1.0 / b
+    h = d
+    for i in range(1, 1000):
+        an = -i * (i - a)
+        b += 2.0
+        d = an * d + b
+        if abs(d) < tiny:
+            d = tiny
+        c = b + an / c
+        if abs(c) < tiny:
+            c = tiny
+        d = 1.0 / d
+        delta = d * c
+        h *= delta
+        if abs(delta - 1.0) < 1e-14:
+            break
+    return max(0.0, min(1.0, math.exp(log_prefactor) * h))
+
+
+def simulate_qrng(
+    n_bits: int = 100_000,
+    seed: int | np.random.Generator | None = DEFAULT_SEED,
+) -> np.ndarray:
+    """
+    Simulate a Quantum Random Number Generator (QRNG) by preparing |+> (45 deg)
+    photons and measuring them in the Z basis (0 deg).
+
+    By the Born rule, P(0) = cos^2(45 deg) = 0.5 and P(1) = sin^2(45 deg) = 0.5.
+    (Note: simulated via NumPy PRNG, not physical quantum hardware.)
+    """
+    if n_bits <= 0:
+        raise ValueError("n_bits must be a positive integer.")
+    rng = _make_rng(seed)
+    plus_angles = np.full(n_bits, 45.0 * DEG)
+    z_basis = np.zeros(n_bits)
+    return _born_measure(rng, plus_angles, z_basis)
+
+
+def run_qrng_tests(
+    n_bits: int = 100_000,
+    seed: int = DEFAULT_SEED,
+    alpha: float = 0.01,
+) -> tuple[np.ndarray, list[dict]]:
+    """
+    Generate `n_bits` simulated QRNG bits and run four standard randomness tests:
+    1. Frequency (monobit) test
+    2. Runs test
+    3. Chi-square test on non-overlapping 4-bit blocks (16 bins, df = 15)
+    4. Autocorrelation test at lag 1
+    """
+    bits = simulate_qrng(n_bits=n_bits, seed=np.random.default_rng([seed, 500]))
+    n = int(bits.size)
+
+    # 1. Frequency (monobit) test (NIST SP 800-22 s2.1).
+    ones = int(np.sum(bits))
+    pi = ones / n
+    s_n = 2 * ones - n
+    z_mono = abs(s_n) / math.sqrt(n)
+    p_mono = math.erfc(z_mono / math.sqrt(2.0))
+
+    # 2. Runs test (NIST SP 800-22 s2.3).
+    n_runs = int(1 + np.sum(bits[1:] != bits[:-1]))
+    expected_runs = 2.0 * n * pi * (1.0 - pi)
+    denom_runs = 2.0 * math.sqrt(2.0 * n) * pi * (1.0 - pi)
+    p_runs = math.erfc(abs(n_runs - expected_runs) / denom_runs) if denom_runs > 0 else 0.0
+    z_runs = abs(n_runs - expected_runs) / (2.0 * math.sqrt(n) * pi * (1.0 - pi)) if denom_runs > 0 else 0.0
+
+    # 3. Chi-square test on non-overlapping 4-bit blocks (nibbles 0..15).
+    n_blocks = n // 4
+    blocks = bits[: n_blocks * 4].reshape(n_blocks, 4)
+    nibbles = blocks[:, 0] * 8 + blocks[:, 1] * 4 + blocks[:, 2] * 2 + blocks[:, 3]
+    counts = np.bincount(nibbles, minlength=16)
+    expected_count = n_blocks / 16.0
+    chi2_stat = float(np.sum(((counts - expected_count) ** 2) / expected_count))
+    p_chi2 = _chi2_survival(chi2_stat, df=15)
+
+    # 4. Autocorrelation at lag 1.
+    pm = (2 * bits.astype(np.int8)) - 1
+    lag1_sum = int(np.sum(pm[:-1] * pm[1:]))
+    r1 = lag1_sum / (n - 1)
+    z_auto = abs(lag1_sum) / math.sqrt(n - 1)
+    p_auto = math.erfc(z_auto / math.sqrt(2.0))
+
+    rows = [
+        {
+            "test": "Frequency (monobit)",
+            "n_bits": n,
+            "statistic_name": "z",
+            "statistic": round(z_mono, 6),
+            "detail": f"ones={ones} ({pi*100:.3f}%)",
+            "p_value": round(p_mono, 6),
+            "alpha": alpha,
+            "passed": int(p_mono >= alpha),
+        },
+        {
+            "test": "Runs test",
+            "n_bits": n,
+            "statistic_name": "z",
+            "statistic": round(z_runs, 6),
+            "detail": f"runs={n_runs} (exp={expected_runs:.1f})",
+            "p_value": round(p_runs, 6),
+            "alpha": alpha,
+            "passed": int(p_runs >= alpha),
+        },
+        {
+            "test": "Chi-square (4-bit blocks)",
+            "n_bits": n,
+            "statistic_name": "chi2 (df=15)",
+            "statistic": round(chi2_stat, 6),
+            "detail": f"blocks={n_blocks} (exp={expected_count:.1f}/bin)",
+            "p_value": round(p_chi2, 6),
+            "alpha": alpha,
+            "passed": int(p_chi2 >= alpha),
+        },
+        {
+            "test": "Autocorrelation (lag 1)",
+            "n_bits": n,
+            "statistic_name": "r1",
+            "statistic": round(r1, 6),
+            "detail": f"r1={r1:+.5f}, z={z_auto:.3f}",
+            "p_value": round(p_auto, 6),
+            "alpha": alpha,
+            "passed": int(p_auto >= alpha),
+        },
+    ]
+    return bits, rows
+
+
+def print_qrng_tests(rows: list[dict]) -> None:
+    """Print the 4-test QRNG statistical summary table."""
+    print(f"\nSimulated QRNG Statistical Tests (|+> measured in Z, n_bits={rows[0]['n_bits']:,})")
+    print("-" * 88)
+    print(f"{'Test':26s} | {'Statistic':>14s} | {'p-value':>9s} | {'Result':>6s} | Detail")
+    print("-" * 88)
+    for r in rows:
+        status = "PASS" if r["passed"] else "FAIL"
+        print(
+            f"{r['test']:26s} | {r['statistic']:14.5f} | "
+            f"{r['p_value']:9.4f} | {status:>6s} | {r['detail']}"
+        )
+    print("-" * 88)
 
 
 def run_bb84_vs_b92_comparison(
@@ -1148,6 +1318,11 @@ def main() -> None:
     save_csv(e91_raw, results_dir / "e91_raw.csv")
     save_csv(e91_summary, results_dir / "e91_summary.csv")
     plot_e91_chsh(e91_raw, e91_summary, plots_dir / "e91_chsh.png")
+
+    # 6. Simulated QRNG (100,000 bits) with 4 statistical randomness tests.
+    _, qrng_rows = run_qrng_tests()
+    print_qrng_tests(qrng_rows)
+    save_csv(qrng_rows, results_dir / "qrng_tests.csv")
 
     print(f"\nSaved raw and summary CSVs to: {results_dir}")
     print(f"Saved PNG plots to:            {plots_dir}")

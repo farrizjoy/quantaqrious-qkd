@@ -1,0 +1,5 @@
+test,n_bits,statistic_name,statistic,detail,p_value,alpha,passed
+Frequency (monobit),100000,z,1.125771,ones=49822 (49.822%),0.260263,0.01,1
+Runs test,100000,z,0.168448,runs=50026 (exp=49999.4),0.866231,0.01,1
+Chi-square (4-bit blocks),100000,chi2 (df=15),14.36544,blocks=25000 (exp=1562.5/bin),0.498013,0.01,1
+Autocorrelation (lag 1),100000,r1,-0.00051,"r1=-0.00051, z=0.161",0.871875,0.01,1
