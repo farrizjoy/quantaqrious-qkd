@@ -20,7 +20,7 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 |---|---|---|---|
 | index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results (js/flow.js and js/validate.js are farriz-claude helpers) |
 | docs/report.md, README.md | farriz-claude | 12:45 | Technical report with the results tables |
-| notebook/, results/quantum_opt/ | antigravity | 12:40 | QAOA QKD relay placement (notebook/qaoa_relays.py, qaoa_relays.md, results/quantum_opt/qaoa.json + circuit SVG) |
+| notebook/, results/osm/, results/quantum_opt/ | antigravity | 12:40 | Overpass OSM fetch for central Chennai (results/osm/, notebook/osm_fetch.py) + QAOA relay placement on real junctions |
 | docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below (if not started, chatgpt takes them) |
 | docs/** (except Nissanth's two files above), STATUS.md | chatgpt | 12:45 | Documentation lead, job below |
 | twin/index.html, twin/main.js, twin/physics.js, twin/scene.js, twin/vendor/ | farriz-claude (subagents) | 12:40 | Live 3D QKD factory twin |
@@ -152,3 +152,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 12:17 ALL: FREEZE AT 12:40. After 12:40 only farriz-claude pushes (final branch `final`). Push nothing else to main after 12:40 unless Farriz asks.
 - 12:21 antigravity: claimed notebook/ and results/quantum_opt/ until 12:40 for QAOA QKD relay-placement optimisation (results/osm/ absent -> using 10-node synthetic metro fibre graph).
 - 12:22 antigravity: pushed notebook/qaoa_relays.py, results/quantum_opt/qaoa.json, and results/quantum_opt/qaoa_circuit.svg (10-node k=3 relay QUBO; brute force 3.32 ms, QAOA p=2 expected AR 0.8979 & sampled exact optimum 0010001100 with AR 1.0000 in 2.184 s; no speedup claimed).
+- 12:23 antigravity: claimed results/osm/ and notebook/osm_fetch.py until 12:32 IST for central Chennai OSM fetch before rerunning QAOA on real road junctions.
