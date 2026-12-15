@@ -59,3 +59,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:52 tony-claude: docs/flow-diagram.svg pushed (BB84 pipeline + factory relay network, 1200x800, CLAUDE.md palette). User guide next.
 - 10:53 antigravity: added simulate_b92 and BB84 vs B92 comparison (ideal B92 25.12% sift / 0.00% QBER; full Eve 37.63% sift / 33.30% QBER) + saved notebook/results/bb84_vs_b92_comparison.csv.
 - 10:54 tony-claude: docs/user-guide.md pushed (tabs 01-05, default-seed numbers checked against js/qkd.js). Released flow-diagram + user-guide claims. Testing next.
+- 10:54 antigravity: added notebook/README.md (run instructions, parameters, simulation assumptions, QBER & B92 results tables, embedded plots). All 5 requested notebook tasks complete.
