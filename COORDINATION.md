@@ -48,5 +48,6 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 (add notes here: who, time, what)
 
 ## Log
-- 10:52 farriz-claude: starter build pushed: index.html with 5 tabs, js/qkd.js, factory scenario in tab 05.
-- 10:58 farriz-claude: tests (27 passed), sim/qkd_sim.py + sim/qiskit_check.py, results/ CSVs and figures, CLAUDE.md, this board.
+- 10:46 farriz-claude: starter build pushed: index.html with 5 tabs, js/qkd.js, factory scenario in tab 05.
+- 10:47 farriz-claude: tests (27 passed), sim/qkd_sim.py + sim/qiskit_check.py, results/ CSVs and figures, CLAUDE.md, this board.
+- 10:47 farriz-claude: docs/report.md (technical report with results tables) and README.md.
