@@ -172,18 +172,29 @@ function buildControl(h) {
     h.pipe([s * (W / 2 + 0.8), 6.4, -6.2], [s * 20, 6.4, -6.2], 0.14, P.q);
     h.pipe([s * 20, 6.4, -6.2], [s * 20, 0.3, -6.2], 0.14, P.q);
   }
+  // static extras: roof plant with fans, wall cabinets, floor cable trench, printer and lockers
+  h.box(5, 1.8, 3.2, 3, H + 0.8, -11.2, P.trim);
+  for (const fx of [1.8, 4.2]) { h.cyl(0.9, 0.9, 0.25, fx, H + 2.6, -11.2, P.steel, 10); h.box(0.25, 0.3, 1.6, fx, H + 2.85, -11.2, P.ink); }
+  h.box(30, 0.9, 0.9, 0, H + 0.8, -13.2, P.wall2);             // parapet duct
+  h.box(28, 0.12, 1.2, 0, 0.71, -4.0, P.trim);                 // floor cable trench cover
+  for (let i = 0; i < 3; i++) h.box(1.8, 2.4, 0.6, -15.6, 0.7, 4 - i * 2.2, P.wall2); // lockers on the left wall
+  h.box(1.6, 1.1, 1.0, 14.6, 0.7, 4, P.steel);                 // printer / UPS
+  h.box(1.2, 0.3, 0.5, 14.6, 1.8, 4, P.ink);
+  h.box(0.4, 2.2, 3.2, 16.3, 2.4, -1.5, P.ink);                // wall network cabinet
+  h.box(0.08, 0.3, 2.6, 16.08, 3.9, -1.5, P.q);
+  h.box(9, 0.15, 3.6, -9, 0.71, -6.2, P.qw);                   // cobalt-wash zone under the QKD bench
   // entrance canopy and step
   h.box(6, 0.3, 3, -10, H - 1.5, 11, P.trim);
   h.box(6, 0.3, 2, -10, 0.3, 10.2, P.wall2);
 }
 
-// Body Shop: sawtooth-roof hall (cutaway), two welding robots on a car-body jig,
+// Body Shop: sawtooth-roof hall (cutaway), car-body jig in a fenced weld cell (robots animated by extras),
 // trusted relay rack by the door, cobalt fibre entry on each side wall.
 function buildBody(h) {
   const P = h.P, F = 0.3; // floor top
   // floor slab and floor markings
   h.box(40, F, 30, 0, 0, 0, P.slab);
-  h.box(38, 0.03, 0.35, 0, F, 10.2, P.trim);
+  h.box(38, 0.03, 0.35, 0, F, 10.6, P.trim);
   h.box(38, 0.03, 0.35, 0, F, -6.2, P.trim);
   h.box(0.35, 0.03, 4, 0, F, 12.6, P.trim);
 
@@ -218,10 +229,8 @@ function buildBody(h) {
   }
   h.beam([0, H + 2.6, 0.4], [0, H + 2.6, 14.6], 0.35, P.steel); // ridge purlin
 
-  // car-body jig and conveyor rails
+  // car-body jig at the cell centre (car at z = 4.5); robots are animated by twin/extras/machines.js
   const JZ = 4.5;
-  h.box(30, 0.25, 0.3, 0, F, JZ - 1.6, P.steel);
-  h.box(30, 0.25, 0.3, 0, F, JZ + 1.6, P.steel);
   h.box(12, 0.8, 5, 0, F, JZ, P.steel);
   for (const x of [-4.5, 4.5]) for (const z of [-1.6, 1.6]) h.box(0.5, 0.8, 0.5, x, F + 0.8, JZ + z, P.ink);
   // white car shell (body in white)
@@ -229,46 +238,98 @@ function buildBody(h) {
   h.box(5.4, 1.4, 3.8, -0.5, F + 3.2, JZ, P.white);
   h.box(5.0, 1.0, 3.9, -0.5, F + 3.4, JZ, P.glass);
   for (const x of [-3.3, 3.3]) for (const z of [-2.15, 2.15]) h.hcyl(0.7, 0.2, x, F + 1.7, JZ + z, P.ink, 'z', 8);
+  // robot base plates (static floor plinths under the animated robots)
+  for (const s of [-1, 1]) h.box(2.6, 0.3, 2.6, s * 3.5, F, -2.2, P.trim);
 
-  // two welding robots facing the car
-  for (const bx of [-8.5, 8.5]) {
-    const s = bx < 0 ? 1 : -1, y0 = F;
-    h.box(3.2, 0.3, 3.2, bx, y0, JZ, P.trim); // pad
-    h.cyl(1.3, 1.5, 0.9, bx, y0 + 0.3, JZ, P.ink, 8);
-    h.cyl(0.9, 1.1, 1.6, bx, y0 + 1.2, JZ, P.steel, 8);
-    const sh = [bx, y0 + 3.2, JZ], el = [bx + s * 1.2, y0 + 8.0, JZ];
-    const wr = [bx + s * 5.0, y0 + 6.8, JZ], tip = [bx + s * 6.0, y0 + 5.0, JZ];
-    h.sphere(0.85, ...sh, P.steel, 8);
-    h.beam(sh, el, 1.0, P.steel);
-    h.sphere(0.65, ...el, P.ink, 8);
-    h.beam(el, wr, 0.75, P.steel);
-    h.sphere(0.45, ...wr, P.ink, 6);
-    h.beam(wr, tip, 0.4, P.ink);
-    h.sphere(0.22, ...tip, P.trim, 6);
-    h.pipe([bx - s * 0.6, y0 + 2.6, JZ + 0.6], [el[0] - s * 0.3, el[1] - 0.4, JZ + 0.6], 0.12, P.ink, 5); // cable
-    // controller cabinet behind each robot
-    h.box(1.8, 3.2, 1.4, bx - s * 3.8, F, JZ - 3.5, P.steel);
-    h.box(1.2, 0.5, 0.1, bx - s * 3.8, F + 2.2, JZ - 2.78, P.ink);
+  // conveyor frames under both slat lanes (x 6.2..15 each side, z 3..6); frame top at y 0.42
+  for (const s of [-1, 1]) {
+    const cx = s * 10.6, L = 8.8;
+    h.box(L, 0.12, 0.25, cx, 0.3, 3, P.steel);      // side rails
+    h.box(L, 0.12, 0.25, cx, 0.3, 6, P.steel);
+    for (let i = 0; i <= 4; i++) {
+      const x = cx - L / 2 + 0.3 + i * (L - 0.6) / 4;
+      h.box(0.2, 0.1, 3.2, x, 0.3, 4.5, P.trim);     // cross members
+    }
+    h.box(0.5, 0.42, 3.4, s * 15.2, 0, 4.5, P.ink);   // end stop
+    h.box(0.6, 0.12, 3.0, s * 15.6, 0.3, 4.5, P.ok);  // end marker
+    h.box(1.2, 1.4, 1.0, s * 15.5, F, 7.2, P.steel);  // drive motor box beside the lane
+    h.box(0.6, 0.2, 0.05, s * 15.5, F + 1.0, 7.71, P.q);
   }
-  // safety fence in front of the cell
-  h.box(26, 0.12, 0.12, 0, F + 1.3, 8.8, P.trim);
-  h.box(26, 0.12, 0.12, 0, F + 0.6, 8.8, P.trim);
-  for (let x = -13; x <= 13; x += 2.6) h.box(0.2, 1.5, 0.2, x, F, 8.8, P.trim);
+
+  // safety fence round the robot cell, gaps for the conveyors and a gate at the front
+  const FH = 2.2, rail = (x0, z0, x1, z1) => {
+    const len = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(len / 2.2));
+    for (const y of [F + 0.6, F + FH - 0.1]) h.beam([x0, y, z0], [x1, y, z1], 0.1, P.trim);
+    for (let i = 0; i <= n; i++) h.box(0.16, FH, 0.16, x0 + (x1 - x0) * i / n, F, z0 + (z1 - z0) * i / n, P.trim);
+    h.box(Math.abs(x1 - x0) || 0.04, FH - 0.9, Math.abs(z1 - z0) || 0.04, (x0 + x1) / 2, F + 0.65, (z0 + z1) / 2, P.wall2); // mesh panel
+  };
+  rail(-6, -6, 6, -6);
+  rail(-6, -6, -6, 2.4); rail(6, -6, 6, 2.4);
+  rail(-6, 6.6, -6, 9); rail(6, 6.6, 6, 9);
+  rail(-6, 9, -1.4, 9); rail(1.4, 9, 6, 9);
+  h.box(2.6, 0.08, 0.08, 0, F + FH - 0.1, 9, P.ok);             // gate header (green = cell safe)
+  h.box(0.5, 0.5, 0.3, 1.6, F + 1.3, 9.2, P.ink);               // gate interlock box
+
+  // controller cabinets behind the cell, clear of the robots' reach
+  for (const s of [-1, 1]) {
+    h.box(1.8, 3.2, 1.4, s * 3.5, F, -8.2, P.steel);
+    h.box(1.2, 0.5, 0.1, s * 3.5, F + 2.2, -7.47, P.ink);
+    h.box(0.3, 0.3, 0.1, s * 3.5 + 0.5, F + 2.9, -7.47, P.ok);
+    h.box(0.4, 0.15, 6.4, s * 3.5, F, -4.6, P.ink);              // floor cable duct to the robot base
+  }
+  // weld wire drums and a gas cylinder pair near each cabinet
+  for (const s of [-1, 1]) {
+    h.cyl(0.6, 0.6, 1.0, s * 6.2, F, -8.4, P.trim, 8);
+    h.cyl(0.25, 0.25, 2.4, s * 7.6, F, -8.6, P.steel, 6);
+    h.cyl(0.25, 0.25, 2.4, s * 8.2, F, -8.6, P.steel, 6);
+  }
+
+  // cable trays along the back wall, with drops to the cabinets
+  h.box(36, 0.15, 0.9, 0, 7.6, -13.8, P.steel);
+  h.box(36, 0.35, 0.08, 0, 7.6, -13.35, P.trim);
+  for (let x = -16; x <= 16; x += 4) h.box(0.12, 0.6, 0.9, x, 7.75, -13.8, P.trim);
+  for (const s of [-1, 1]) h.pipe([s * 3.5, 7.6, -13.4], [s * 3.5, F + 3.2, -8.2], 0.1, P.ink, 5);
+
+  // tool rack and parts bins along the left wall
+  h.box(0.6, 3.2, 6, -18.9, F, -9, P.steel);
+  for (let i = 0; i < 3; i++) h.box(0.9, 0.08, 5.8, -18.6, F + 0.9 + i * 0.9, -9, P.trim);
+  for (let i = 0; i < 3; i++) for (let k = 0; k < 4; k++) h.box(0.7, 0.4, 1.1, -18.4, F + 0.98 + i * 0.9, -11.2 + k * 1.45, k % 2 ? P.q : P.wall2);
+  for (let k = 0; k < 3; k++) h.box(1.6, 1.0, 1.2, 16.8, F, -11 + k * 1.6, P.trim);   // parts carts on the right
+  for (let k = 0; k < 3; k++) h.box(1.4, 0.15, 1.0, 16.8, F + 1.0, -11 + k * 1.6, P.steel);
+
+  // floor markings: walkway lines and hatched zones by the lanes
+  h.box(0.25, 0.03, 30, -17, F, 0, P.ok);
+  h.box(0.25, 0.03, 30, 17, F, 0, P.ok);
+  for (let i = 0; i < 6; i++) h.box(0.3, 0.03, 1.6, -1.25 + i * 0.5, F, 11.2, P.ink, 0.6);
+
+  // roof plant on a steel deck along the front sawtooth ridge (two air handlers with roof fans)
+  const RY = H + 3.6;
+  h.box(30, 0.2, 3.2, 0, RY, -1.2, P.steel);                     // deck on the ridge line
+  for (const x of [-14, -5, 5, 14]) h.box(0.3, 3.0, 0.3, x, H + 0.6, -0.2, P.steel); // deck legs at the eaves beam
+  for (const s of [-1, 1]) {
+    h.box(5, 1.8, 2.6, s * 9, RY + 0.2, -1.2, P.trim);
+    h.box(4.6, 0.12, 2.7, s * 9, RY + 1.9, -1.2, P.steel);
+    h.cyl(0.9, 0.9, 0.5, s * 9 - 1.3, RY + 2.0, -1.2, P.steel, 8);
+    h.cyl(0.9, 0.9, 0.5, s * 9 + 1.3, RY + 2.0, -1.2, P.steel, 8);
+    h.pipe([s * 6.5, RY + 1.0, -1.2], [s * 3, RY + 1.0, -1.2], 0.35, P.trim, 8); // duct stub
+  }
 
   // trusted relay rack by the door, facing the front
   const RX = -7.5, RZ = 12.3;
   const rackTop = h.rack(RX, RZ, 0, 6, 'relay');
 
-  // cobalt fibre entry on each side wall, cable tray up and across to the rack
+  // cobalt fibre entry on each side wall at y ≈ 6 (scene terminal z = 6), tray across to the rack
   for (const s of [-1, 1]) {
-    const ez = 10;
-    h.box(0.6, 1.3, 1.3, s * 20.3, 2.4, ez, P.q);
-    h.pipe([s * 20.6, 3.05, ez], [s * 22.2, 3.05, ez], 0.2, P.q, 6);
-    h.box(0.4, 1.0, 1.0, s * 19.2, 2.55, ez, P.q);
-    h.pipe([s * 19.2, 3.55, ez], [s * 19.2, 7.2, ez], 0.12, P.q, 5);
-    h.pipe([s * 19.2, 7.2, ez], [RX, 7.2, RZ], 0.12, P.q, 5);
+    const ez = 6;
+    h.box(0.8, 7, 0.8, s * 19.7, 0, ez, P.trim);                 // wall post carrying the entry
+    h.box(0.6, 1.3, 1.3, s * 20.3, 5.4, ez, P.q);
+    h.pipe([s * 20.6, 6.05, ez], [s * 22.2, 6.05, ez], 0.2, P.q, 6);
+    h.box(0.4, 1.0, 1.0, s * 19.1, 5.55, ez, P.q);
+    h.pipe([s * 19.1, 6.55, ez], [s * 19.1, 9.2, ez], 0.12, P.q, 5);
+    h.pipe([s * 19.1, 9.2, ez], [s * 19.1, 9.2, RZ], 0.12, P.q, 5);
+    h.pipe([s * 19.1, 9.2, RZ], [RX, 9.2, RZ], 0.12, P.q, 5);
   }
-  h.pipe([RX, 7.2, RZ], [RX, F + rackTop, RZ], 0.12, P.q, 5);
+  h.pipe([RX, 9.2, RZ], [RX, F + rackTop, RZ], 0.12, P.q, 5);
 }
 
 // Paint Shop: tall cutaway hall, three paint booths, roof ducts and stacks, trusted relay rack.
@@ -297,34 +358,46 @@ function buildPaint(h) {
   // three paint booths in a row (back half), glass fronts with frames
   const bw = 11, bd = 11, bh = 8.5, bz = -D / 2 + 1.2 + bd / 2;
   [-12.5, 0, 12.5].forEach((bx, i) => {
-    h.box(bw, bh, 0.3, bx, 0.3, bz - bd / 2, P.wall2);
-    h.box(0.3, bh, bd, bx - bw / 2, 0.3, bz, P.wall2);
-    h.box(0.3, bh, bd, bx + bw / 2, 0.3, bz, P.wall2);
-    h.box(bw, 0.6, bd, bx, 0.3 + bh, bz, P.trim);            // booth ceiling / plenum
-    h.box(bw - 0.6, 3.2, 0.15, bx, 0.3 + bh - 3.2, bz + bd / 2, P.glass); // glass upper front, open below so the car shows
-    h.box(bw, 0.9, 0.35, bx, 0.3, bz + bd / 2, P.trim);       // sill
-    for (const dx of [-bw / 2, 0, bw / 2]) h.box(0.3, bh, 0.35, bx + dx, 0.3, bz + bd / 2, P.trim);
+    const zBack = bz - bd / 2, zFront = bz + bd / 2, zSide = -5.6; // side walls stop at z -5.6: robot bays stay open
+    const sd = zSide - zBack, sc = (zSide + zBack) / 2;
+    h.box(bw, bh, 0.3, bx, 0.3, zBack, P.wall2);
+    h.box(0.3, bh, sd, bx - bw / 2, 0.3, sc, P.wall2);
+    h.box(0.3, bh, sd, bx + bw / 2, 0.3, sc, P.wall2);
+    h.box(bw, 0.6, sd, bx, 0.3 + bh, sc, P.trim);             // booth ceiling / plenum (back part)
+    h.box(bw, 0.4, 0.4, bx, 0.3 + bh, zFront, P.trim);        // front head beam
+    h.box(bw - 0.6, 3.2, 0.15, bx, 0.3 + bh - 3.2, zFront, P.glass); // glass upper front, open below
+    h.box(bw, 0.9, 0.35, bx, 0.3, zFront, P.trim);            // sill
+    for (const dx of [-bw / 2, 0, bw / 2]) if (dx || i !== 1) h.box(0.3, bh, 0.35, bx + dx, 0.3, zFront, P.trim);
+    // light strips: two under the plenum, a vertical bar on each side wall
+    for (const dx of [-2.5, 2.5]) h.box(0.5, 0.12, sd - 1, bx + dx, 0.18 + bh, sc, P.white);
+    for (const s2 of [-1, 1]) h.box(0.12, 4.5, 0.5, bx + s2 * (bw / 2 - 0.2), 2.6, zBack + 2.5, P.white);
+    // grated floor in the booth
+    h.box(bw - 0.6, 0.06, bd - 0.6, bx, 0.3, bz, P.wall2);
+    for (let k = -1; k <= 1; k++) h.box(bw - 0.8, 0.04, 0.12, bx, 0.36, bz + k * 3, P.trim);
     // extraction plenum box on top + duct up into the roof main
     h.box(4, 1.6, 4, bx, 0.9 + bh, bz - 1, P.steel);
     h.pipe([bx, 2.5 + bh, bz - 1], [bx, H, bz - 1], 1.0, P.trim, 8);
-    // paint robot arm at each booth side
-    h.cyl(0.6, 0.7, 1.2, bx - bw / 2 + 1.4, 0.3, bz + 1.5, P.steel, 8);
-    h.beam([bx - bw / 2 + 1.4, 1.5, bz + 1.5], [bx - bw / 2 + 2.2, 5, bz + 0.8], 0.5, P.steel);
-    h.beam([bx - bw / 2 + 2.2, 5, bz + 0.8], [bx - bw / 2 + 3.4, 3.8, bz], 0.4, P.steel);
+    h.cyl(1.2, 1.2, 0.25, bx, 2.6 + bh, bz - 1, P.steel, 8);   // flange
+    // supply air box on the side of the plenum
+    h.box(1.6, 1.2, 2.4, bx + 3.6, 0.9 + bh, bz - 3, P.wall);
     if (i === 1) {
-      // car shell inside the middle booth (on a skid)
+      // car shell inside the middle booth (on a skid); robot sprays its +z flank
       h.box(7, 0.4, 3, bx, 0.3, bz, P.steel);
       h.box(7, 1.4, 2.8, bx, 0.9, bz, P.white);
       h.box(3.6, 1.2, 2.6, bx - 0.4, 2.3, bz, P.white);
       h.box(3.0, 0.9, 2.65, bx - 0.4, 2.45, bz, P.glass);
       for (const [wx, wz] of [[-2.4, -1.45], [2.4, -1.45], [-2.4, 1.45], [2.4, 1.45]]) h.hcyl(0.6, 0.4, bx + wx, 0.9, bz + wz, P.ink, 'z', 8);
     } else {
-      // empty skid with a door panel hanging
+      // skid with a door panel hanging from a hook frame
+      const pz = i === 2 ? -7.4 : bz;                         // right booth: panel faces the robot (sprays at z -6.8)
       h.box(6, 0.4, 2.6, bx, 0.3, bz, P.steel);
-      h.box(1.8, 1.4, 0.15, bx, 2.2, bz, P.white);
-      h.pipe([bx, 2.9, bz], [bx, bh, bz], 0.06, P.ink, 6);
+      h.box(1.8, 1.4, 0.15, bx, 2.2, pz, P.white);
+      h.box(1.6, 0.5, 0.17, bx, 2.95, pz, P.glass);             // window opening
+      h.pipe([bx, 3.6, pz], [bx, bh, pz], 0.06, P.ink, 6);
+      h.box(3, 0.15, 0.15, bx, bh - 0.2, pz, P.steel);
     }
   });
+  // paint robot pedestals are animated by the scene (twin/extras/machines.js); keep their bays clear
   // main roof duct running along x on the back half, dropping to each booth
   h.hcyl(1.4, W - 4, 0, H + 1.9, -9.5, P.trim, 'x', 8);
   for (const x of [-12.5, 0, 12.5]) h.pipe([x, H + 0.5, -9.5], [x, H + 1.9, -9.5], 1.0, P.trim, 8);
@@ -352,22 +425,68 @@ function buildPaint(h) {
   }
   // floor markings: walkway strip down the middle front
   h.box(4, 0.05, D / 2 - 1, 0, 0.3, D / 4, P.wall2);
+  // ---- extra static detail ----
+  // duct flanges along the roof main and a bend down to the AHU
+  for (let x = -16; x <= 16; x += 6.4) h.hcyl(1.6, 0.35, x, H + 1.9, -9.5, P.steel, 'x', 8);
+  h.pipe([7, H + 1.9, -8.1], [7, H + 1.9, -6.5], 0.9, P.trim, 8);
+  // AHU louvres and a second fan deck with guard rail
+  for (let k = 0; k < 4; k++) h.box(5.6, 0.12, 0.1, 7, H + 0.9 + k * 0.4, -2.45, P.steel);
+  h.box(7, 1.2, 4, -8, H + 0.5, -4.5, P.wall2);
+  for (const dx of [-2, 0, 2]) { h.cyl(0.85, 0.85, 0.25, -8 + dx, H + 1.7, -4.5, P.ink, 8); h.cyl(0.2, 0.2, 0.3, -8 + dx, H + 1.8, -4.5, P.steel, 6); }
+  for (const x of [-12, -4]) h.box(0.12, 1.1, 0.12, x, H + 0.5, -1.6, P.trim);
+  h.box(8, 0.1, 0.1, -8, H + 1.5, -1.6, P.trim);
+  // cable tray along the back wall feeding the booths, with drops
+  h.box(W - 2, 0.2, 0.8, 0, 11.2, zb + 1.2, P.steel);
+  for (const x of [-18, -6, 6, 18]) h.box(0.12, 0.8, 0.12, x, 11.4, zb + 1.2, P.trim);
+  for (const x of [-12.5, 0, 12.5]) h.pipe([x + 4.5, 11.2, zb + 1.2], [x + 4.5, 9.4, zb + 1.2], 0.08, P.ink, 5);
+  // paint mixing room (front left) with drums on pallets
+  h.box(9, 4.5, 6, -13, 0.3, 6.5, P.wall);
+  h.box(9.2, 0.3, 6.2, -13, 4.8, 6.5, P.trim);
+  h.box(2, 3, 0.1, -11, 0.3, 9.55, P.steel);                 // door
+  h.box(3, 1.2, 0.1, -15, 2, 9.55, P.glass);                 // window
+  h.box(1.4, 1, 1, -10, 4.8, 5, P.steel);                    // extract fan
+  for (const [px, pz] of [[-6.5, 4.5], [-6.5, 7.5]]) {
+    h.box(2.6, 0.3, 2.6, px, 0.3, pz, P.trim);
+    for (const [dx, dz] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6]]) {
+      h.cyl(0.5, 0.5, 1.4, px + dx, 0.6, pz + dz, dx < 0 ? P.steel : P.wall2, 8);
+      h.cyl(0.52, 0.52, 0.08, px + dx, 1.5, pz + dz, P.ink, 8);
+    }
+  }
+  // floor markings: walkway edges, hatched strip in front of the booths, door threshold
+  for (const x of [-2, 2]) h.box(0.2, 0.06, D / 2 - 1, x, 0.3, D / 4, P.trim);
+  h.box(36, 0.06, 0.25, 0, 0.3, -1.8, P.trim);
+  for (let x = -16.5; x <= 16.5; x += 3) h.box(0.9, 0.06, 0.25, x, 0.3, -1.3, P.steel, 0.6);
+  // safety rails either side of the door, and round the relay pad
+  for (const x of [-6.6, 6.6]) {
+    for (const z of [11, 12.8, 14.4]) h.box(0.15, 1.2, 0.15, x, 0.3, z, P.trim);
+    for (const y of [0.9, 1.5]) h.box(0.1, 0.1, 3.6, x, y, 12.7, P.trim);
+  }
+  for (const x of [0.6, 6.2]) h.box(0.15, 1.2, 0.15, x, 0.3, 7.6, P.trim);
+  for (const y of [0.9, 1.5]) h.box(5.6, 0.1, 0.1, 3.4, y, 7.6, P.trim);
 }
 
-// Final Assembly: long hall, conveyor line with car shells, gantries, QKD receiver (rack + 2 detectors).
+// Final Assembly: long cutaway hall. Static only: the main conveyor frame (slats animated by
+// extras/machines.js at y 1.82, z 2), a feeder conveyor frame (bodies animated at y 1.02, z 9),
+// car shells resting on the main line, gantries, tool carts, parts racks, cable trays, roof plant,
+// and the QKD receiver (rack + optical bench with two detectors).
 function buildFinal(h) {
   const P = h.P;
   const W = 40, D = 30, H = 8, t = 0.5;
-  // floor slab
+  // floor slab + walkway markings
   h.box(W, 0.3, D, 0, 0, 0, P.slab);
+  h.box(36, 0.02, 0.25, 0, 0.3, 5.0, P.trim);              // walkway between the two lines
+  h.box(36, 0.02, 0.25, 0, 0.3, 6.6, P.trim);
+  h.box(36, 0.02, 0.25, 0, 0.3, 12.0, P.trim);             // front walkway
+  for (let i = 0; i < 9; i++) h.box(1.6, 0.02, 1.2, -16 + i * 4, 0.3, 5.8, P.wall);
   // back wall full height, side walls stepping down toward the front
   h.box(W, H, t, 0, 0.3, -D / 2 + t / 2, P.wall);
   h.box(W, 0.4, t + 0.1, 0, H + 0.3, -D / 2 + t / 2, P.trim);
+  h.box(36, 1.2, 0.1, 0, 5.2, -D / 2 + t + 0.05, P.glass);  // clerestory window band
   for (const sx of [-1, 1]) {
     const x = sx * (W / 2 - t / 2);
     h.box(t, H, D * 0.45, x, 0.3, -D / 2 + D * 0.225, P.wall);
     h.box(t, 3, D * 0.55, x, 0.3, D / 2 - D * 0.275, P.wall2);
-    h.box(t + 0.1, 0.3, D, x, H + 0.3 - 0.0, 0, P.trim, 0); // top cap line (frame)
+    h.box(t + 0.1, 0.3, D, x, H + 0.3, 0, P.trim);
   }
   // low front wall with an opening in the middle
   h.box(14, 1.5, t, -W / 2 + 7, 0.3, D / 2 - t / 2, P.wall2);
@@ -376,72 +495,120 @@ function buildFinal(h) {
   h.box(W, 0.4, 7, 0, H + 0.3, -D / 2 + 3.5, P.wall2);
   for (let i = 0; i < 5; i++) {
     const x = -W / 2 + 2 + i * 9;
-    h.box(0.4, H, 0.4, x, 0.3, D / 2 - 0.4, P.trim); // front columns
+    h.box(0.4, H, 0.4, x, 0.3, D / 2 - 0.4, P.trim);
     h.beam([x, H + 0.5, -D / 2 + 7], [x, H + 0.5, D / 2 - 0.3], 0.35, P.trim);
     h.beam([x, H + 0.5, 0], [x, H - 1.2, D / 2 - 0.3], 0.2, P.trim);
   }
   h.beam([-W / 2, H + 0.5, D / 2 - 0.3], [W / 2, H + 0.5, D / 2 - 0.3], 0.35, P.trim);
-
-  // conveyor line along x at z = 2
-  const cz = 2, cy = 1.4, cl = 34;
-  for (let i = 0; i < 8; i++) {
-    const x = -cl / 2 + 1 + i * (cl - 2) / 7;
-    h.box(0.3, cy - 0.3, 0.3, x, 0.3, cz - 1.6, P.steel);
-    h.box(0.3, cy - 0.3, 0.3, x, 0.3, cz + 1.6, P.steel);
+  // roof plant on the back strip: two air handlers, ducts, a fan stack
+  for (const x of [-10, 4]) {
+    h.box(6, 1.8, 3.2, x, H + 0.7, -12.3, P.trim);
+    h.cyl(0.9, 0.9, 0.3, x - 1.4, H + 2.5, -12.3, P.steel, 10);
+    h.cyl(0.9, 0.9, 0.3, x + 1.4, H + 2.5, -12.3, P.steel, 10);
   }
-  h.box(cl, 0.25, 0.25, 0, cy, cz - 1.7, P.steel);
-  h.box(cl, 0.25, 0.25, 0, cy, cz + 1.7, P.steel);
-  for (let i = 0; i < 12; i++) h.hcyl(0.18, 3.2, -cl / 2 + 1.4 + i * 2.85, cy + 0.1, cz, P.trim, 'z', 6);
-  h.box(cl, 0.12, 3.0, 0, cy + 0.28, cz, P.ink);
+  h.hcyl(0.55, 8, 0, H + 1.4, -9.6, P.wall2, 'x', 8);
+  h.cyl(0.6, 0.7, 2.6, 13, H + 0.7, -12.5, P.steel, 8);
+  h.box(1.6, 0.1, 1.6, 13, H + 3.3, -12.5, P.trim);
 
-  // three car shells
+  // main conveyor frame along x at z = 2 (slats are animated on top at y 1.82)
+  const cz = 2, top = 1.75, cl = 34, cw = 2.8;
+  for (let i = 0; i < 9; i++) {
+    const x = -cl / 2 + 0.5 + i * (cl - 1) / 8;
+    for (const s of [-1, 1]) h.box(0.25, top - 0.55, 0.25, x, 0.3, cz + s * (cw / 2 - 0.1), P.steel);
+    h.box(0.2, 0.2, cw, x, 0.7, cz, P.steel);               // cross brace
+  }
+  for (const s of [-1, 1]) {
+    h.box(cl, 0.35, 0.18, 0, top - 0.35, cz + s * (cw / 2 + 0.05), P.steel); // side rails
+    h.box(cl, 0.6, 0.06, 0, top, cz + s * (cw / 2 + 0.16), P.trim);         // guard lip
+  }
+  h.box(cl, 0.1, cw - 0.1, 0, top - 0.15, cz, P.ink);        // bed under the slats
+  for (const x of [-cl / 2 - 0.6, cl / 2 + 0.6]) h.box(1.2, top - 0.3, cw + 0.4, x, 0.3, cz, P.steel); // drive housings
+  h.box(1.0, 0.6, 0.6, cl / 2 + 0.6, top - 0.1, cz - 1.8, P.ink);
+  // car shells resting on the main line slats
   const car = (x, done) => {
-    const y = cy + 0.4;
-    h.box(4.6, 0.9, 2.2, x, y + 0.35, cz, done ? P.wall : P.wall2);
-    h.box(2.4, 0.75, 1.9, x - 0.2, y + 1.25, cz, done ? P.wall2 : P.trim);
-    h.box(2.3, 0.55, 1.95, x - 0.2, y + 1.35, cz, P.glass); // windows band
-    for (const wx of [-1.5, 1.5]) for (const wz of [-1.1, 1.1]) h.hcyl(0.45, 0.35, x + wx, y + 0.45, cz + wz, P.ink, 'z', 8);
+    const y = 1.85;
+    h.box(4.6, 0.25, 2.3, x, y, cz, P.steel);                // skid
+    h.box(4.6, 0.9, 2.2, x, y + 0.25, cz, done ? P.wall : P.wall2);
+    h.box(2.4, 0.75, 1.9, x - 0.2, y + 1.15, cz, done ? P.wall2 : P.trim);
+    h.box(2.3, 0.5, 1.95, x - 0.2, y + 1.25, cz, P.glass);
+    for (const wx of [-1.5, 1.5]) for (const wz of [-1.1, 1.1]) h.hcyl(0.42, 0.3, x + wx, y + 0.5, cz + wz, P.ink, 'z', 8);
   };
   car(-11, false); car(0, false); car(11, true);
 
-  // two overhead gantries over the line
+  // feeder conveyor frame at z = 9 (car bodies on skids are animated on top at y 1.02); band above kept clear
+  const fz = 9, ft = 0.95, fw = 2.6;
+  for (let i = 0; i < 9; i++) {
+    const x = -cl / 2 + 0.5 + i * (cl - 1) / 8;
+    for (const s of [-1, 1]) h.box(0.22, ft - 0.45, 0.22, x, 0.3, fz + s * (fw / 2 - 0.1), P.steel);
+  }
+  for (const s of [-1, 1]) h.box(cl, 0.3, 0.16, 0, ft - 0.3, fz + s * (fw / 2 + 0.04), P.steel);
+  h.box(cl, 0.08, fw - 0.1, 0, ft - 0.12, fz, P.ink);
+  for (const x of [-cl / 2 - 0.5, cl / 2 + 0.5]) h.box(1.0, ft - 0.3, fw + 0.3, x, 0.3, fz, P.steel);
+  // safety rails along the walkways (low, outside the feeder band)
+  for (const z of [4.4, 11.3]) {
+    for (let i = 0; i < 7; i++) h.box(0.12, 1.1, 0.12, -15 + i * 5, 0.3, z, P.trim);
+    h.box(30, 0.1, 0.1, 0, 1.4, z, P.trim);
+    h.box(30, 0.08, 0.08, 0, 0.85, z, P.trim);
+  }
+
+  // two overhead gantries over the main line
   for (const gx of [-6, 6]) {
-    for (const z of [cz - 3.2, cz + 3.2]) h.box(0.45, 6.2, 0.45, gx, 0.3, z, P.steel);
-    h.box(0.6, 0.6, 7, gx, 6.5, cz, P.steel);
+    for (const z of [cz - 3.0, cz + 2.9]) h.box(0.45, 6.2, 0.45, gx, 0.3, z, P.steel);
+    h.box(0.6, 0.6, 6.6, gx, 6.5, cz, P.steel);
     h.box(1.2, 0.8, 1.2, gx, 5.7, cz, P.ink);
-    h.box(0.2, 1.6, 0.2, gx, 4.1, cz, P.trim);
-    h.box(1.4, 0.2, 0.3, gx, 4.0, cz, P.trim);
+    h.box(0.2, 1.2, 0.2, gx, 4.5, cz, P.trim);
+    h.box(1.4, 0.2, 0.3, gx, 4.4, cz, P.trim);
+  }
+
+  // tool carts and parts racks behind the main line (z -2.5 .. -6)
+  for (const x of [-15, -2.5, 9.5]) {
+    h.box(2.0, 0.1, 1.2, x, 0.6, -3.4, P.steel);
+    h.box(2.0, 0.12, 1.2, x, 1.5, -3.4, P.trim);
+    for (const dx of [-0.9, 0.9]) for (const dz of [-0.5, 0.5]) h.box(0.1, 1.2, 0.1, x + dx, 0.3, -3.4 + dz, P.steel);
+    h.box(0.6, 0.35, 0.5, x - 0.4, 1.62, -3.4, P.q);         // tool case
+    h.box(0.5, 0.25, 0.4, x + 0.5, 1.62, -3.3, P.ink);
+  }
+  for (const x of [-4, 3]) {                                  // parts racks (3 shelves with bins)
+    for (const dx of [-1.6, 1.6]) h.box(0.15, 3.6, 0.15, x + dx, 0.3, -6.2, P.steel);
+    for (let k = 0; k < 3; k++) {
+      h.box(3.4, 0.1, 1.2, x, 0.9 + k * 1.1, -6.2, P.trim);
+      for (let b = 0; b < 3; b++) h.box(0.9, 0.45, 0.9, x - 1.1 + b * 1.1, 1.0 + k * 1.1, -6.2, b === 1 ? P.wall : P.wall2);
+    }
   }
 
   // QKD receiver: rack + optical bench with two detectors, back-left corner
   const rx = -14, rz = -11;
   h.rack(rx, rz, 0, 6, 'receiver');
   const bx = -9.5, bz = -11.5;
-  h.box(5, 1.1, 2.2, bx, 0.3, bz, P.steel);          // bench legs/body
-  h.box(5.3, 0.2, 2.5, bx, 1.4, bz, P.ink);          // bench top
-  h.box(0.9, 0.9, 0.9, bx - 1.8, 1.6, bz, P.q);      // beam splitter / input optics
+  h.box(5, 1.1, 2.2, bx, 0.3, bz, P.steel);
+  h.box(5.3, 0.2, 2.5, bx, 1.4, bz, P.ink);
+  h.box(0.9, 0.9, 0.9, bx - 1.8, 1.6, bz, P.q);
   for (const dz of [-0.6, 0.6]) {
     const dx = bx + 1.6;
-    h.cyl(0.4, 0.4, 1.3, dx, 1.6, bz + dz, P.q, 8);  // detector housing
-    h.cyl(0.25, 0.25, 0.3, dx, 2.9, bz + dz, P.ok, 6); // status cap
+    h.cyl(0.4, 0.4, 1.3, dx, 1.6, bz + dz, P.q, 8);
+    h.cyl(0.25, 0.25, 0.3, dx, 2.9, bz + dz, P.ok, 6);
     h.pipe([bx - 1.35, 2.05, bz], [dx - 0.4, 2.05, bz + dz], 0.08, P.q);
   }
-  h.pipe([rx + 1.2, 2.5, rz + 0.3], [bx - 2.25, 2.05, bz], 0.1, P.q); // rack -> bench fibre
+  h.pipe([rx + 1.2, 2.5, rz + 0.3], [bx - 2.25, 2.05, bz], 0.1, P.q);
 
+  // cable trays along the back wall: a steel power tray and the cobalt fibre run
+  h.box(38, 0.15, 0.8, 0, 6.6, -14.1, P.steel);
+  for (let i = 0; i < 6; i++) h.box(0.1, 0.8, 0.1, -17.5 + i * 7, 6.7, -14.4, P.steel);
+  h.box(38, 0.15, 0.6, 0, 5.6, -14.2, P.steel);
   // fibre entry points on both side walls (two links arrive: via Body Shop and via Paint Shop)
   for (const sx of [-1, 1]) {
     const x = sx * (W / 2 + 0.35);
-    h.box(0.6, 1.2, 1.2, x, 3.0, -9, P.q);
-    h.pipe([x, 3.6, -9], [x + sx * 1.8, 3.6, -9], 0.12, P.q);
-    h.pipe([sx * (W / 2 - 0.6), 3.6, -9], [sx * (W / 2 - 0.6), 3.6, -11.5], 0.1, P.q);
+    h.box(0.6, 1.2, 1.2, x, 5.4, -9, P.q);
+    h.pipe([x, 6.0, -9], [x + sx * 1.8, 6.0, -9], 0.12, P.q);
+    h.pipe([sx * (W / 2 - 0.6), 6.0, -9], [sx * (W / 2 - 0.6), 5.75, -14.0], 0.1, P.q);
   }
-  h.pipe([-W / 2 + 0.6, 3.6, -11.5], [rx - 1.2, 3.6, -11.5], 0.1, P.q);
-  h.pipe([W / 2 - 0.6, 3.6, -11.5], [rx + 1.2, 3.6, -11.5], 0.1, P.q);
-  h.pipe([rx + 1.2, 3.6, -11.5], [rx + 1.2, 3.6, rz], 0.1, P.q);
+  h.pipe([-W / 2 + 0.6, 5.75, -14.0], [W / 2 - 0.6, 5.75, -14.0], 0.1, P.q);
+  h.pipe([rx + 1.2, 5.75, -14.0], [rx + 1.2, 3.0, rz], 0.1, P.q);
 
-  // small control desk near the line end
+  // line-end control desk, back right (out of the feeder band)
   h.box(3, 1.1, 1.4, 15, 0.3, -6, P.steel);
   h.box(1.6, 1.0, 0.15, 15, 1.4, -6.5, P.ink);
+  h.box(1.4, 0.8, 0.05, 15, 1.5, -6.4, P.q);
 }
 
 // Eve: a clip-on fibre tap box with a hooded figure beside it, about 3 units tall.
