@@ -10,7 +10,7 @@ import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 // ---------- palette ----------
 const COL = {
   white: 0xffffff, paper: 0xf3f5fa, line: 0xe3e6ee, mid: 0xc9ced9, grey: 0x8a90a0, ink2: 0x5b6170, ink: 0x111318,
-  ground: 0xf3f5fa, road: 0xe3e6ee, grid: 0xeaedf3, shadow: 0xe2e5ec, trench: 0xd9dde6, glass: 0x5b6170,
+  ground: 0xe6e9f0, road: 0xd3d8e2, grid: 0xdadfe8, shadow: 0xd2d7e0, trench: 0xc3c9d6, glass: 0x5b6170,
   cobalt: 0x1f45d6, cobaltWash: 0xcfd9f7, eve: 0xd9401e, warn: 0xb7791f, bad: 0xc62828,
 };
 const STATUS_COL = { idle: COL.grey, ok: COL.cobalt, warn: COL.warn, aborted: COL.bad };
@@ -334,12 +334,12 @@ export async function createTwin(container, opts = {}) {
   sun.position.set(-120, 220, 140); scene.add(sun, sun.target);
 
   const camera = new THREE.PerspectiveCamera(40, 1, 4, 2600);
-  const HOME = { pos: new THREE.Vector3(10, 265, 340), target: new THREE.Vector3(0, 0, 24) };
+  const HOME = { pos: new THREE.Vector3(60, 170, 300), target: new THREE.Vector3(0, 0, 10) };
   const HOME_DIR = HOME.pos.clone().sub(HOME.target).normalize();
   // fit the four stations across the view, whatever the stage's shape
   const homePos = () => {
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * Math.max(0.4, camera.aspect);
-    const d = THREE.MathUtils.clamp(185 / tanH * 0.92, 250, 620);
+    const d = THREE.MathUtils.clamp(185 / tanH * 0.8, 230, 520);
     return HOME.target.clone().addScaledVector(HOME_DIR, d);
   };
   camera.position.copy(HOME.pos);
@@ -520,11 +520,11 @@ export async function createTwin(container, opts = {}) {
     };
     for (let x = -RX + 8; x <= RX - 8; x += 13) { tryTree(x, -RZ - 10); tryTree(x, RZ + 10); tryTree(x, -RZ + 10); tryTree(x, RZ - 10); }
     for (let z = -RZ + 10; z <= RZ - 10; z += 13) { tryTree(-RX - 10, z); tryTree(RX + 10, z); }
-    for (let k = 0; k < 900 && trees.length < 260; k++) {
+    for (let k = 0; k < 900 && trees.length < 110; k++) {
       const edge = R() < 0.55;
       const x = edge ? (R() < 0.5 ? -1 : 1) * (170 + R() * 28) : -195 + R() * 390;
       const z = edge ? -138 + R() * 276 : (R() < 0.5 ? -1 : 1) * (112 + R() * 28);
-      if (R() < 0.3) tryTree(-190 + R() * 380, -135 + R() * 270); else tryTree(x, z);
+      tryTree(x, z); // edges only: no trees scattered across the plant floor
     }
     const im = new THREE.InstancedMesh(keep(treeGeo()), matV, trees.length);
     trees.forEach((t, i) => {
@@ -596,7 +596,7 @@ export async function createTwin(container, opts = {}) {
   for (const s of stations) {
     const L = labelTexture(512, 150); keep(L.tex);
     drawStationLabel(L, s.name);
-    const sp = makeSprite(L.tex, 0.05, 512 / 150);
+    const sp = makeSprite(L.tex, 0.042, 512 / 150);
     sp.position.set(s.pos.x, (stationHeight[s.id] || 12) + 4, s.pos.z); scene.add(sp); keep(sp.material);
     labels.push({ L, sp, name: s.name });
   }
@@ -605,7 +605,7 @@ export async function createTwin(container, opts = {}) {
     const stalks = [];
     for (const v of linkView) {
       const G = labelTexture(512, 168); keep(G.tex);
-      const sp = makeSprite(G.tex, 0.056, 512 / 168);
+      const sp = makeSprite(G.tex, 0.044, 512 / 168);
       sp.position.set(v.mid.x, v.mid.y + 9, v.mid.z); scene.add(sp); keep(sp.material);
       v.gauge = { ...G, sp };
       stalks.push(beam(new THREE.Vector3(v.mid.x, v.mid.y + 0.6, v.mid.z), new THREE.Vector3(v.mid.x, v.mid.y + 9, v.mid.z), 0.08, COL.grey, 4));

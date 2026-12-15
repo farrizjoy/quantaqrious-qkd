@@ -13,7 +13,7 @@ export function install(api) {
   const call = (x, fn, ...a) => { try { return x && typeof x[fn] === 'function' ? x[fn](...a) : undefined; } catch (e) { console.warn('[perf]', fn, e); return undefined; } };
   const stats = () => { try { return (typeof twin.stats === 'function' && twin.stats()) || {}; } catch (e) { return {}; } };
 
-  let level = call(extra('campus'), 'level') || 'one';
+  let level = call(extra('campus'), 'level') || 'plant';
   let naive = false, timer = 0, buildT = 0, disposed = false;
 
   // ---------- DOM (all guarded: the harness has a fake document with no real elements) ----------
@@ -42,6 +42,9 @@ export function install(api) {
   on(more, 'click', () => { const open = !(card.classList && card.classList.contains('pf-open')); toggle(card, 'pf-open', open); attr(more, 'aria-expanded', String(open)); setText(more, open ? 'less' : 'details'); });
 
   // compact strip (visible only on narrow screens)
+  const grow = add(card, el('button', 'btn pf-grow', 'Grow to full campus (64 halls) →'));
+  if (grow) grow.type = 'button';
+  on(grow, 'click', () => choose(level === 'full' ? 'plant' : 'full'));
   const strip = add(card, el('p', 'pf-strip'));
 
   const body = add(card, el('div', 'pf-body'));
@@ -88,6 +91,7 @@ export function install(api) {
 
   // ---------- actions ----------
   function markLevel() {
+    if (grow) grow.textContent = level === 'full' ? '← Back to the plant' : 'Grow to full campus (64 halls) →';
     LEVELS.forEach((L, i) => { const b = segBtns[i]; toggle(b, 'on', L.id === level); attr(b, 'aria-pressed', String(L.id === level)); });
   }
 
