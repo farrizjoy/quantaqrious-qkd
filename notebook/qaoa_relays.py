@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 import math
 import time
-from collections import deque
+from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
@@ -60,44 +60,119 @@ def _haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 def load_or_build_graph() -> dict:
     """
-    Load central Chennai junctions from results/osm/ if present, otherwise
-    build a deterministic 10-node synthetic QKD metro-corridor fibre graph.
+    Load 10 well-spaced central Chennai major-road junctions from results/osm/roads.json
+    if present; otherwise fall back to a deterministic 10-node synthetic graph.
     """
-    if OSM_DIR.exists() and any(OSM_DIR.iterdir()):
-        # Check for JSON/GeoJSON junction lists if provided by the team later.
-        for candidate in sorted(OSM_DIR.glob("*.json")) + sorted(OSM_DIR.glob("*.geojson")):
-            try:
-                raw = json.loads(candidate.read_text(encoding="utf-8"))
-                items = raw.get("features") or raw.get("nodes") or raw.get("junctions")
-                if isinstance(items, list) and 8 <= len(items) <= 12:
-                    nodes = []
-                    for idx, item in enumerate(items):
-                        props = item.get("properties", item)
-                        coords = item.get("geometry", {}).get("coordinates")
-                        lon = float(coords[0]) if coords else float(props["lon"])
-                        lat = float(coords[1]) if coords else float(props["lat"])
-                        nodes.append({
-                            "id": idx,
-                            "name": str(props.get("name", f"J{idx}")),
-                            "lat": lat,
-                            "lon": lon,
-                        })
-                    edges = []
-                    for i in range(len(nodes)):
-                        dists = sorted(
-                            (
-                                _haversine_km(nodes[i]["lat"], nodes[i]["lon"], nodes[j]["lat"], nodes[j]["lon"]) * 1.25,
-                                j,
-                            )
-                            for j in range(len(nodes)) if j != i
-                        )
-                        for w, j in dists[:3]:
-                            u, v = min(i, j), max(i, j)
-                            if not any(e["u"] == u and e["v"] == v for e in edges):
-                                edges.append({"u": u, "v": v, "distance_km": round(w, 3)})
-                    return _finalize_graph(nodes, edges, source=f"results/osm/{candidate.name}")
-            except (KeyError, TypeError, ValueError, json.JSONDecodeError):
-                continue
+    roads_path = OSM_DIR / "roads.json"
+    meta_path = OSM_DIR / "meta.json"
+    if roads_path.exists() and meta_path.exists():
+        roads = json.loads(roads_path.read_text(encoding="utf-8")).get("roads", [])
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        lat0, lon0 = meta["center_lat_lon"]
+        cos_lat0 = math.cos(math.radians(lat0))
+
+        # Identify real major-road intersections (motorway/trunk/primary/secondary) touched by >= 3 polylines.
+        major_types = {"motorway", "trunk", "primary", "secondary"}
+        pts_to_ways: dict[tuple[float, float], set[int]] = defaultdict(set)
+        for idx, road in enumerate(roads):
+            if road.get("k") in major_types:
+                for x_m, y_m in road.get("p", []):
+                    pts_to_ways[(round(float(x_m), 1), round(float(y_m), 1))].add(idx)
+
+        candidates = [
+            (xy[0], xy[1], len(ways))
+            for xy, ways in pts_to_ways.items()
+            if len(ways) >= 3
+        ]
+        if len(candidates) >= 10:
+            # Start with the most central degree>=3 junction, then run farthest-point sampling for 10 junctions.
+            candidates.sort(key=lambda c: (math.hypot(c[0], c[1]), -c[2]))
+            chosen = [candidates[0]]
+            remaining = [c for c in candidates[1:]]
+
+            while len(chosen) < 10 and remaining:
+                best_idx = max(
+                    range(len(remaining)),
+                    key=lambda idx: (
+                        min(
+                            math.hypot(remaining[idx][0] - c[0], remaining[idx][1] - c[1])
+                            for c in chosen
+                        ),
+                        remaining[idx][2],
+                    ),
+                )
+                chosen.append(remaining.pop(best_idx))
+
+            # Sort chosen junctions west-to-east for readable R0..R9 IDs.
+            chosen.sort(key=lambda c: (c[0], c[1]))
+            nodes = []
+            for idx, (x_m, y_m, deg) in enumerate(chosen):
+                lat = round(lat0 + y_m / 111320.0, 6)
+                lon = round(lon0 + x_m / (111320.0 * cos_lat0), 6)
+                nodes.append({
+                    "id": idx,
+                    "name": f"J{idx}_deg{deg}",
+                    "x_km": round(x_m / 1000.0, 3),
+                    "y_km": round(y_m / 1000.0, 3),
+                    "lat": lat,
+                    "lon": lon,
+                    "road_degree": deg,
+                })
+
+            # Connect each junction to its 3 nearest neighbours (1.15x duct routing factor),
+            # then ensure full graph connectivity across components if needed.
+            edge_set: set[tuple[int, int]] = set()
+            for i in range(len(nodes)):
+                nbrs = sorted(
+                    (
+                        math.hypot(nodes[i]["x_km"] - nodes[j]["x_km"], nodes[i]["y_km"] - nodes[j]["y_km"]),
+                        j,
+                    )
+                    for j in range(len(nodes))
+                    if j != i
+                )
+                for _, j in nbrs[:3]:
+                    edge_set.add((min(i, j), max(i, j)))
+
+            # Bridge any disconnected components via closest cross-component junction pair.
+            parent = list(range(len(nodes)))
+
+            def find(u: int) -> int:
+                while parent[u] != u:
+                    parent[u] = parent[parent[u]]
+                    u = parent[u]
+                return u
+
+            for u, v in edge_set:
+                pu, pv = find(u), find(v)
+                if pu != pv:
+                    parent[pu] = pv
+
+            while len({find(i) for i in range(len(nodes))}) > 1:
+                best_pair = None
+                best_dist = float("inf")
+                for i in range(len(nodes)):
+                    for j in range(i + 1, len(nodes)):
+                        if find(i) != find(j):
+                            d = math.hypot(nodes[i]["x_km"] - nodes[j]["x_km"], nodes[i]["y_km"] - nodes[j]["y_km"])
+                            if d < best_dist:
+                                best_dist = d
+                                best_pair = (i, j)
+                assert best_pair is not None
+                u, v = best_pair
+                edge_set.add((u, v))
+                parent[find(u)] = find(v)
+
+            edges = []
+            for u, v in sorted(edge_set):
+                straight = math.hypot(nodes[u]["x_km"] - nodes[v]["x_km"], nodes[u]["y_km"] - nodes[v]["y_km"])
+                edges.append({"u": u, "v": v, "distance_km": round(1.15 * straight, 3)})
+
+            return _finalize_graph(
+                nodes,
+                edges,
+                source="results/osm/roads.json (10 central Chennai major-road junctions)",
+            )
 
     # Deterministic 10-node synthetic metro QKD fibre graph (0..55 km span).
     nodes = [

@@ -4,287 +4,322 @@
   "qiskit_version": "2.6.3",
   "qiskit_aer_version": "0.18.4",
   "seed": 2026,
-  "no_speedup_note": "No quantum speedup is claimed. On 10 candidate sites (1,024 states), classical brute force finds the exact optimum in 3.32 ms, whereas simulating QAOA in Aer takes 2.18 s. This demonstrates QUBO/Ising problem mapping and variational circuit behaviour.",
+  "no_speedup_note": "No quantum speedup is claimed. On 10 candidate sites (1,024 states), classical brute force finds the exact optimum in 0.35 ms, whereas simulating QAOA in Aer takes 2.37 s. This demonstrates QUBO/Ising problem mapping and variational circuit behaviour.",
   "graph": {
-    "source": "synthetic_10_node_metro_graph",
+    "source": "results/osm/roads.json (10 central Chennai major-road junctions)",
     "n_nodes": 10,
-    "n_edges": 18,
-    "diameter_km": 65.15,
+    "n_edges": 19,
+    "diameter_km": 12.17,
     "k_relays": 3,
-    "coverage_radius_km": 22.0,
+    "coverage_radius_km": 5.11,
     "nodes": [
       {
         "id": 0,
-        "name": "R0_Control",
-        "x_km": 0.0,
-        "y_km": 10.0
+        "name": "J0_deg3",
+        "x_km": -3.735,
+        "y_km": -3.369,
+        "lat": 13.032232,
+        "lon": 80.220555,
+        "road_degree": 3
       },
       {
         "id": 1,
-        "name": "R1_NorthHub",
-        "x_km": 12.0,
-        "y_km": 20.0
+        "name": "J1_deg3",
+        "x_km": -3.589,
+        "y_km": 1.067,
+        "lat": 13.072085,
+        "lon": 80.2219,
+        "road_degree": 3
       },
       {
         "id": 2,
-        "name": "R2_BodyShop",
-        "x_km": 14.0,
-        "y_km": 4.0
+        "name": "J2_deg3",
+        "x_km": -2.943,
+        "y_km": 4.181,
+        "lat": 13.100054,
+        "lon": 80.227861,
+        "road_degree": 3
       },
       {
         "id": 3,
-        "name": "R3_CoreWest",
-        "x_km": 24.0,
-        "y_km": 14.0
+        "name": "J3_deg3",
+        "x_km": -0.862,
+        "y_km": -2.563,
+        "lat": 13.039474,
+        "lon": 80.24705,
+        "road_degree": 3
       },
       {
         "id": 4,
-        "name": "R4_PaintShop",
-        "x_km": 26.0,
-        "y_km": 0.0
+        "name": "J4_deg4",
+        "x_km": -0.094,
+        "y_km": 0.468,
+        "lat": 13.066706,
+        "lon": 80.254135,
+        "road_degree": 4
       },
       {
         "id": 5,
-        "name": "R5_Central",
-        "x_km": 32.0,
-        "y_km": 24.0
+        "name": "J5_deg4",
+        "x_km": 0.524,
+        "y_km": 4.158,
+        "lat": 13.099854,
+        "lon": 80.259831,
+        "road_degree": 4
       },
       {
         "id": 6,
-        "name": "R6_CoreEast",
-        "x_km": 38.0,
-        "y_km": 12.0
+        "name": "J6_deg3",
+        "x_km": 1.224,
+        "y_km": -1.645,
+        "lat": 13.047726,
+        "lon": 80.266288,
+        "road_degree": 3
       },
       {
         "id": 7,
-        "name": "R7_SouthLink",
-        "x_km": 42.0,
-        "y_km": 2.0
+        "name": "J7_deg3",
+        "x_km": 2.319,
+        "y_km": -3.769,
+        "lat": 13.028642,
+        "lon": 80.276386,
+        "road_degree": 3
       },
       {
         "id": 8,
-        "name": "R8_EastGate",
-        "x_km": 50.0,
-        "y_km": 18.0
+        "name": "J8_deg3",
+        "x_km": 3.092,
+        "y_km": 0.184,
+        "lat": 13.064152,
+        "lon": 80.283516,
+        "road_degree": 3
       },
       {
         "id": 9,
-        "name": "R9_Assembly",
-        "x_km": 56.0,
-        "y_km": 8.0
+        "name": "J9_deg3",
+        "x_km": 3.782,
+        "y_km": 2.813,
+        "lat": 13.087774,
+        "lon": 80.289875,
+        "road_degree": 3
       }
     ],
     "edges": [
       {
         "u": 0,
         "v": 1,
-        "distance_km": 17.18
+        "distance_km": 5.104
       },
       {
         "u": 0,
-        "v": 2,
-        "distance_km": 16.75
-      },
-      {
-        "u": 1,
-        "v": 2,
-        "distance_km": 17.74
-      },
-      {
-        "u": 1,
         "v": 3,
-        "distance_km": 14.76
+        "distance_km": 3.432
+      },
+      {
+        "u": 0,
+        "v": 6,
+        "distance_km": 6.038
       },
       {
         "u": 1,
-        "v": 5,
-        "distance_km": 22.44
+        "v": 2,
+        "distance_km": 3.657
       },
       {
-        "u": 2,
-        "v": 3,
-        "distance_km": 15.56
+        "u": 1,
+        "v": 4,
+        "distance_km": 4.078
       },
       {
         "u": 2,
         "v": 4,
-        "distance_km": 13.91
+        "distance_km": 5.382
+      },
+      {
+        "u": 2,
+        "v": 5,
+        "distance_km": 3.987
       },
       {
         "u": 3,
         "v": 4,
-        "distance_km": 15.56
-      },
-      {
-        "u": 3,
-        "v": 5,
-        "distance_km": 14.09
+        "distance_km": 3.596
       },
       {
         "u": 3,
         "v": 6,
-        "distance_km": 15.56
+        "distance_km": 2.621
+      },
+      {
+        "u": 3,
+        "v": 7,
+        "distance_km": 3.912
       },
       {
         "u": 4,
-        "v": 7,
-        "distance_km": 17.74
+        "v": 5,
+        "distance_km": 4.303
       },
       {
-        "u": 5,
+        "u": 4,
         "v": 6,
-        "distance_km": 14.76
+        "distance_km": 2.864
+      },
+      {
+        "u": 4,
+        "v": 8,
+        "distance_km": 3.678
+      },
+      {
+        "u": 4,
+        "v": 9,
+        "distance_km": 5.21
       },
       {
         "u": 5,
-        "v": 8,
-        "distance_km": 20.87
+        "v": 9,
+        "distance_km": 4.053
       },
       {
         "u": 6,
         "v": 7,
-        "distance_km": 11.85
+        "distance_km": 2.748
       },
       {
         "u": 6,
         "v": 8,
-        "distance_km": 14.76
-      },
-      {
-        "u": 6,
-        "v": 9,
-        "distance_km": 20.28
+        "distance_km": 3.006
       },
       {
         "u": 7,
-        "v": 9,
-        "distance_km": 16.75
+        "v": 8,
+        "distance_km": 4.632
       },
       {
         "u": 8,
         "v": 9,
-        "distance_km": 12.83
+        "distance_km": 3.126
       }
     ],
     "shortest_path_km": [
       [
         0.0,
-        17.18,
-        16.75,
-        31.94,
-        30.66,
-        39.62,
-        47.5,
-        48.4,
-        60.49,
-        65.15
+        5.104,
+        8.761,
+        3.432,
+        7.028,
+        11.331,
+        6.038,
+        7.344,
+        9.044,
+        12.17
       ],
       [
-        17.18,
+        5.104,
         0.0,
-        17.74,
-        14.76,
-        30.32,
-        22.44,
-        30.32,
-        42.17,
-        43.31,
-        50.6
+        3.657,
+        7.674,
+        4.078,
+        7.644,
+        6.942,
+        9.69,
+        7.756,
+        9.288
       ],
       [
-        16.75,
-        17.74,
+        8.761,
+        3.657,
         0.0,
-        15.56,
-        13.91,
-        29.65,
-        31.12,
-        31.65,
-        45.88,
-        48.4
+        8.978,
+        5.382,
+        3.987,
+        8.246,
+        10.994,
+        9.06,
+        8.04
       ],
       [
-        31.94,
-        14.76,
-        15.56,
+        3.432,
+        7.674,
+        8.978,
         0.0,
-        15.56,
-        14.09,
-        15.56,
-        27.41,
-        30.32,
-        35.84
+        3.596,
+        7.899,
+        2.621,
+        3.912,
+        5.627,
+        8.753
       ],
       [
-        30.66,
-        30.32,
-        13.91,
-        15.56,
+        7.028,
+        4.078,
+        5.382,
+        3.596,
         0.0,
-        29.65,
-        29.59,
-        17.74,
-        44.35,
-        34.49
+        4.303,
+        2.864,
+        5.612,
+        3.678,
+        5.21
       ],
       [
-        39.62,
-        22.44,
-        29.65,
-        14.09,
-        29.65,
+        11.331,
+        7.644,
+        3.987,
+        7.899,
+        4.303,
         0.0,
-        14.76,
-        26.61,
-        20.87,
-        33.7
+        7.167,
+        9.915,
+        7.179,
+        4.053
       ],
       [
-        47.5,
-        30.32,
-        31.12,
-        15.56,
-        29.59,
-        14.76,
+        6.038,
+        6.942,
+        8.246,
+        2.621,
+        2.864,
+        7.167,
         0.0,
-        11.85,
-        14.76,
-        20.28
+        2.748,
+        3.006,
+        6.132
       ],
       [
-        48.4,
-        42.17,
-        31.65,
-        27.41,
-        17.74,
-        26.61,
-        11.85,
+        7.344,
+        9.69,
+        10.994,
+        3.912,
+        5.612,
+        9.915,
+        2.748,
         0.0,
-        26.61,
-        16.75
+        4.632,
+        7.758
       ],
       [
-        60.49,
-        43.31,
-        45.88,
-        30.32,
-        44.35,
-        20.87,
-        14.76,
-        26.61,
+        9.044,
+        7.756,
+        9.06,
+        5.627,
+        3.678,
+        7.179,
+        3.006,
+        4.632,
         0.0,
-        12.83
+        3.126
       ],
       [
-        65.15,
-        50.6,
-        48.4,
-        35.84,
-        34.49,
-        33.7,
-        20.28,
-        16.75,
-        12.83,
+        12.17,
+        9.288,
+        8.04,
+        8.753,
+        5.21,
+        4.053,
+        6.132,
+        7.758,
+        3.126,
         0.0
       ]
     ]
@@ -292,7 +327,7 @@
   "qubo": {
     "n_qubits": 10,
     "k_relays": 3,
-    "coverage_radius_km": 22.0,
+    "coverage_radius_km": 5.11,
     "penalty_A": 8.0,
     "overlap_weight": 0.75,
     "distance_weight": 0.02,
@@ -300,100 +335,74 @@
       [
         0,
         1,
-        2
-      ],
-      [
-        0,
-        1,
-        2,
         3
       ],
       [
         0,
         1,
         2,
-        3,
         4
       ],
       [
         1,
         2,
-        3,
-        4,
-        5,
-        6
+        5
       ],
       [
-        2,
+        0,
         3,
         4,
+        6,
         7
       ],
       [
+        1,
         3,
+        4,
         5,
         6,
         8
       ],
       [
-        3,
+        2,
+        4,
         5,
+        9
+      ],
+      [
+        3,
+        4,
         6,
         7,
-        8,
-        9
+        8
+      ],
+      [
+        3,
+        6,
+        7,
+        8
       ],
       [
         4,
         6,
         7,
-        9
-      ],
-      [
-        5,
-        6,
         8,
         9
       ],
       [
-        6,
-        7,
+        5,
         8,
         9
       ]
     ],
     "Q_matrix": [
       [
-        -42.28462,
-        18.25,
-        18.25,
+        -42.859496,
         17.5,
         16.75,
-        16.0,
-        16.0,
-        16.0,
-        16.0,
-        16.0
-      ],
-      [
-        0.0,
-        -43.46232,
-        19.0,
-        18.25,
         17.5,
-        16.75,
-        16.75,
+        17.5,
         16.0,
-        16.0,
-        16.0
-      ],
-      [
-        0.0,
-        0.0,
-        -44.49868,
-        19.0,
-        18.25,
-        16.75,
         16.75,
         16.75,
         16.0,
@@ -401,25 +410,25 @@
       ],
       [
         0.0,
-        0.0,
-        0.0,
-        -45.59792,
-        18.25,
-        18.25,
-        18.25,
+        -43.876334,
         17.5,
         17.5,
-        16.75
+        17.5,
+        17.5,
+        16.75,
+        16.0,
+        16.75,
+        16.0
       ],
       [
         0.0,
         0.0,
-        0.0,
-        0.0,
-        -43.50746,
-        16.75,
+        -42.86579,
+        16.0,
         17.5,
         17.5,
+        16.0,
+        16.0,
         16.0,
         16.75
       ],
@@ -427,11 +436,23 @@
         0.0,
         0.0,
         0.0,
-        0.0,
-        0.0,
-        -43.53722,
-        19.0,
+        -44.895016,
+        18.25,
         16.75,
+        19.0,
+        18.25,
+        18.25,
+        16.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -45.916498,
+        17.5,
+        19.0,
+        18.25,
         18.25,
         17.5
       ],
@@ -441,23 +462,35 @@
         0.0,
         0.0,
         0.0,
-        0.0,
-        -45.56852,
-        18.25,
-        19.0,
-        19.0
-      ],
-      [
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        -43.50162,
+        -43.873044,
+        16.75,
+        16.0,
         17.5,
-        18.25
+        17.5
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -44.908472,
+        19.0,
+        19.0,
+        16.75
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -43.87479,
+        18.25,
+        16.75
       ],
       [
         0.0,
@@ -468,8 +501,8 @@
         0.0,
         0.0,
         0.0,
-        -43.40116,
-        18.25
+        -44.893784,
+        17.5
       ],
       [
         0.0,
@@ -481,55 +514,31 @@
         0.0,
         0.0,
         0.0,
-        -43.36392
+        -42.87094
       ]
     ],
     "constant_offset": 72.0,
-    "ising_const": 47.45078,
+    "ising_const": 45.082918,
     "ising_h": [
-      -16.54519,
-      -16.89384,
-      -16.93816,
-      -17.51354,
-      -17.05877,
-      -17.23139,
-      -17.34074,
-      -16.87419,
-      -16.92442,
-      -16.94304
+      -16.257752,
+      -16.311833,
+      -16.067105,
+      -16.927492,
+      -17.354251,
+      -16.313478,
+      -17.295764,
+      -16.875105,
+      -16.928108,
+      -16.25203
     ],
     "ising_J": [
       [
         0.0,
-        4.5625,
-        4.5625,
         4.375,
         4.1875,
-        4.0,
-        4.0,
-        4.0,
-        4.0,
-        4.0
-      ],
-      [
-        0.0,
-        0.0,
-        4.75,
-        4.5625,
         4.375,
-        4.1875,
-        4.1875,
+        4.375,
         4.0,
-        4.0,
-        4.0
-      ],
-      [
-        0.0,
-        0.0,
-        0.0,
-        4.75,
-        4.5625,
-        4.1875,
         4.1875,
         4.1875,
         4.0,
@@ -538,24 +547,24 @@
       [
         0.0,
         0.0,
-        0.0,
-        0.0,
-        4.5625,
-        4.5625,
-        4.5625,
         4.375,
         4.375,
-        4.1875
+        4.375,
+        4.375,
+        4.1875,
+        4.0,
+        4.1875,
+        4.0
       ],
       [
         0.0,
         0.0,
         0.0,
-        0.0,
-        0.0,
-        4.1875,
+        4.0,
         4.375,
         4.375,
+        4.0,
+        4.0,
         4.0,
         4.1875
       ],
@@ -564,10 +573,22 @@
         0.0,
         0.0,
         0.0,
-        0.0,
-        0.0,
-        4.75,
+        4.5625,
         4.1875,
+        4.75,
+        4.5625,
+        4.5625,
+        4.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.375,
+        4.75,
+        4.5625,
         4.5625,
         4.375
       ],
@@ -578,22 +599,34 @@
         0.0,
         0.0,
         0.0,
+        4.1875,
+        4.0,
+        4.375,
+        4.375
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.75,
+        4.75,
+        4.1875
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
         0.0,
         4.5625,
-        4.75,
-        4.75
-      ],
-      [
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        4.375,
-        4.5625
+        4.1875
       ],
       [
         0.0,
@@ -605,7 +638,7 @@
         0.0,
         0.0,
         0.0,
-        4.5625
+        4.375
       ],
       [
         0.0,
@@ -623,140 +656,129 @@
   },
   "brute_force": {
     "n_states_evaluated": 1024,
-    "E_min": -9.81882,
-    "E_max": 412.52656,
-    "best_bitstring": "0010001100",
+    "E_min": -10.40459,
+    "E_max": 405.165836,
+    "best_bitstring": "0011000010",
     "optimal_bitstrings": [
-      "0010001100"
+      "0011000010"
     ],
-    "bitstring": "0010001100",
+    "bitstring": "0011000010",
     "selected_relays": [
       2,
-      6,
-      7
+      3,
+      8
     ],
     "selected_names": [
-      "R2_BodyShop",
-      "R6_CoreEast",
-      "R7_SouthLink"
+      "J2_deg3",
+      "J3_deg3",
+      "J8_deg3"
     ],
     "n_relays": 3,
     "feasible": true,
     "covered_count": 10,
     "coverage_fraction": 1.0,
-    "max_link_length_km": 17.74,
-    "mean_link_length_km": 11.023,
-    "runtime_sec": 0.003319
+    "max_link_length_km": 3.987,
+    "mean_link_length_km": 2.433,
+    "runtime_sec": 0.000351
   },
   "qaoa_runs": {
     "p1": {
       "p": 1,
       "optimizer": "COBYLA",
       "n_starts": 4,
-      "total_nfev": 480,
+      "total_nfev": 371,
       "shots": 4096,
       "optimal_gamma": [
-        2.720076
+        1.872012
       ],
       "optimal_beta": [
-        -0.457258
+        -0.874991
       ],
       "qubit_count": 10,
       "logical_depth": 21,
       "transpiled_depth": 55,
       "cx_count": 90,
       "total_gates": 165,
-      "runtime_sec": 1.8427,
-      "expected_energy": 41.532119,
-      "expected_approx_ratio": 0.878415,
-      "optimal_bitstring_sample_prob": 0.0,
-      "most_probable_bitstring": "0001000100",
-      "most_probable_prob": 0.009277,
-      "most_probable_energy": 0.40046,
-      "most_probable_approx_ratio": 0.975803,
-      "best_sampled_bitstring": "0010001010",
-      "best_sampled_energy": -9.71836,
-      "best_sampled_approx_ratio": 0.999762,
+      "runtime_sec": 1.6997,
+      "expected_energy": 34.379505,
+      "expected_approx_ratio": 0.892235,
+      "optimal_bitstring_sample_prob": 0.00293,
+      "most_probable_bitstring": "0000100000",
+      "most_probable_prob": 0.013184,
+      "most_probable_energy": 26.083502,
+      "most_probable_approx_ratio": 0.912198,
+      "best_sampled_bitstring": "0011000010",
+      "best_sampled_energy": -10.40459,
+      "best_sampled_approx_ratio": 1.0,
       "best_sampled_relays": [
         2,
-        6,
+        3,
         8
       ],
       "best_sampled_names": [
-        "R2_BodyShop",
-        "R6_CoreEast",
-        "R8_EastGate"
+        "J2_deg3",
+        "J3_deg3",
+        "J8_deg3"
       ],
       "best_sampled_feasible": true,
       "best_sampled_coverage_fraction": 1.0,
-      "best_sampled_max_link_length_km": 17.74,
+      "best_sampled_max_link_length_km": 3.987,
       "top_5_bitstrings": [
         {
-          "bitstring": "0001000100",
-          "count": 38,
-          "probability": 0.009277,
-          "energy": 0.40046,
+          "bitstring": "0000100000",
+          "count": 54,
+          "probability": 0.013184,
+          "energy": 26.083502,
           "selected_relays": [
-            3,
-            7
+            4
           ],
           "feasible": false
         },
         {
-          "bitstring": "0001010101",
-          "count": 34,
-          "probability": 0.008301,
-          "energy": 0.99932,
+          "bitstring": "0000001000",
+          "count": 46,
+          "probability": 0.01123,
+          "energy": 27.091528,
           "selected_relays": [
-            3,
-            5,
-            7,
-            9
+            6
           ],
           "feasible": false
         },
         {
-          "bitstring": "1110100010",
-          "count": 33,
-          "probability": 0.008057,
-          "energy": 26.84576,
+          "bitstring": "0000101000",
+          "count": 40,
+          "probability": 0.009766,
+          "energy": 0.17503,
           "selected_relays": [
-            0,
-            1,
+            4,
+            6
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0011100010",
+          "count": 37,
+          "probability": 0.009033,
+          "energy": -2.321088,
+          "selected_relays": [
             2,
+            3,
             4,
             8
           ],
           "feasible": false
         },
         {
-          "bitstring": "0011110100",
-          "count": 31,
-          "probability": 0.007568,
-          "energy": 27.1071,
+          "bitstring": "0011000100",
+          "count": 35,
+          "probability": 0.008545,
+          "energy": -9.385596,
           "selected_relays": [
             2,
             3,
-            4,
-            5,
             7
           ],
-          "feasible": false
-        },
-        {
-          "bitstring": "0100011111",
-          "count": 27,
-          "probability": 0.006592,
-          "energy": 72.41524,
-          "selected_relays": [
-            1,
-            5,
-            6,
-            7,
-            8,
-            9
-          ],
-          "feasible": false
+          "feasible": true
         }
       ]
     },
@@ -767,100 +789,100 @@
       "total_nfev": 360,
       "shots": 4096,
       "optimal_gamma": [
-        1.07706,
-        0.054659
+        1.110644,
+        1.330703
       ],
       "optimal_beta": [
-        0.347901,
-        1.117765
+        0.455713,
+        1.302047
       ],
       "qubit_count": 10,
       "logical_depth": 40,
       "transpiled_depth": 108,
       "cx_count": 180,
       "total_gates": 320,
-      "runtime_sec": 2.1845,
-      "expected_energy": 33.311647,
-      "expected_approx_ratio": 0.897879,
-      "optimal_bitstring_sample_prob": 0.000732,
-      "most_probable_bitstring": "0001001000",
-      "most_probable_prob": 0.022217,
-      "most_probable_energy": -0.91644,
-      "most_probable_approx_ratio": 0.978922,
-      "best_sampled_bitstring": "0010001100",
-      "best_sampled_energy": -9.81882,
+      "runtime_sec": 2.3691,
+      "expected_energy": 21.740643,
+      "expected_approx_ratio": 0.922648,
+      "optimal_bitstring_sample_prob": 0.001465,
+      "most_probable_bitstring": "0000101010",
+      "most_probable_prob": 0.01416,
+      "most_probable_energy": -7.468754,
+      "most_probable_approx_ratio": 0.992935,
+      "best_sampled_bitstring": "0011000010",
+      "best_sampled_energy": -10.40459,
       "best_sampled_approx_ratio": 1.0,
       "best_sampled_relays": [
         2,
-        6,
-        7
+        3,
+        8
       ],
       "best_sampled_names": [
-        "R2_BodyShop",
-        "R6_CoreEast",
-        "R7_SouthLink"
+        "J2_deg3",
+        "J3_deg3",
+        "J8_deg3"
       ],
       "best_sampled_feasible": true,
       "best_sampled_coverage_fraction": 1.0,
-      "best_sampled_max_link_length_km": 17.74,
+      "best_sampled_max_link_length_km": 3.987,
       "top_5_bitstrings": [
         {
-          "bitstring": "0001001000",
-          "count": 91,
-          "probability": 0.022217,
-          "energy": -0.91644,
+          "bitstring": "0000101010",
+          "count": 58,
+          "probability": 0.01416,
+          "energy": -7.468754,
           "selected_relays": [
-            3,
-            6
+            4,
+            6,
+            8
           ],
-          "feasible": false
+          "feasible": true
         },
         {
-          "bitstring": "0001011000",
-          "count": 78,
-          "probability": 0.019043,
-          "energy": -7.20366,
+          "bitstring": "0001101000",
+          "count": 56,
+          "probability": 0.013672,
+          "energy": -7.469986,
           "selected_relays": [
             3,
-            5,
+            4,
             6
           ],
           "feasible": true
         },
         {
-          "bitstring": "1110001000",
-          "count": 46,
-          "probability": 0.01123,
-          "energy": 1.18586,
+          "bitstring": "0001101001",
+          "count": 52,
+          "probability": 0.012695,
+          "energy": -0.090926,
           "selected_relays": [
-            0,
-            1,
-            2,
+            3,
+            4,
+            6,
+            9
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0000001000",
+          "count": 49,
+          "probability": 0.011963,
+          "energy": 27.091528,
+          "selected_relays": [
             6
           ],
           "feasible": false
         },
         {
-          "bitstring": "0000010000",
-          "count": 44,
-          "probability": 0.010742,
-          "energy": 28.46278,
+          "bitstring": "1000101010",
+          "count": 46,
+          "probability": 0.01123,
+          "energy": -0.07825,
           "selected_relays": [
-            5
-          ],
-          "feasible": false
-        },
-        {
-          "bitstring": "0001011011",
-          "count": 43,
-          "probability": 0.010498,
-          "energy": 32.28126,
-          "selected_relays": [
-            3,
-            5,
+            0,
+            4,
             6,
-            8,
-            9
+            8
           ],
           "feasible": false
         }
@@ -868,12 +890,12 @@
     }
   },
   "best_p": 2,
-  "best_bitstring": "0010001100",
+  "best_bitstring": "0011000010",
   "approximation_ratio": 1.0,
-  "expected_approximation_ratio": 0.897879,
+  "expected_approximation_ratio": 0.922648,
   "circuit_depth": 108,
   "logical_circuit_depth": 40,
   "qubit_count": 10,
-  "runtime_sec": 2.1845,
+  "runtime_sec": 2.3691,
   "circuit_svg": "qaoa_circuit.svg"
 }
