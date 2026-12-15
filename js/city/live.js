@@ -48,7 +48,7 @@ export function startLive(api) {
 
   let wx = null, aq = null, wxAt = null, seed = 77;
   const fso = { lossDb: 0, qber: 0, rate: 0, measured: 0 };
-  const bgDay = new THREE.Color(0xffffff), bgNight = new THREE.Color(0x1a2033), haze = new THREE.Color(0xe6d9c0), tmpC = new THREE.Color();
+  const bgDay = new THREE.Color(0xbcd3ea), bgNight = new THREE.Color(0x1a2033), haze = new THREE.Color(0xe6d9c0), tmpC = new THREE.Color();
 
   function kimDbPerKm(Vkm) {
     const V = clamp(Vkm, 0.05, 100), q = V > 50 ? 1.6 : V > 6 ? 1.3 : V > 1 ? 0.16 * V + 0.34 : V > 0.5 ? V - 0.5 : 0;

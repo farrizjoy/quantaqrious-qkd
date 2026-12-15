@@ -199,7 +199,7 @@ async function init(api, ctl) {
 
   // ---- vehicle geometry (optional shared models from vehicles.js)
   let geos = null;
-  try { const m = await import('./vehicles.js?v=0745'); if (m && typeof m.vehicleGeometries === 'function') geos = m.vehicleGeometries(THREE); } catch (e) { /* use our own */ }
+  try { const m = await import('./vehicles.js?v=0805'); if (m && typeof m.vehicleGeometries === 'function') geos = m.vehicleGeometries(THREE); } catch (e) { /* use our own */ }
   const own = (!geos || TYPES.some((t) => !geos[t])) ? ownVehicles(THREE) : null;
   if (own) geos = Object.assign({}, own, geos || {});
 

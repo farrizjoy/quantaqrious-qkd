@@ -77,13 +77,13 @@ export async function loadLayers(api) {
     for (const x of L) {
       const cv = document.createElement('canvas'); const ctx = cv.getContext('2d'); if (!ctx || !ctx.measureText) break;
       ctx.font = '600 28px Inter, sans-serif'; const w = Math.ceil(ctx.measureText(String(x.n)).width) + 16; cv.width = w; cv.height = 40;
-      ctx.font = '600 28px Inter, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(0, 0, w, 40); ctx.fillStyle = '#111318'; ctx.fillText(String(x.n), 8, 29);
+      ctx.font = '600 28px Inter, sans-serif'; ctx.fillStyle = 'rgba(17,19,24,.6)'; ctx.fillRect(0, 0, w, 40); ctx.fillStyle = '#ffffff'; ctx.fillText(String(x.n), 8, 29);
       const tex = new THREE.CanvasTexture(cv); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-      sp.position.set(x.p[0], 40, -x.p[1]); sp.scale.set(w * 0.9, 36, 1); grp.push(sp);
+      sp.position.set(x.p[0], 30, -x.p[1]); sp.scale.set(w * 0.32, 13, 1); grp.push(sp);
     }
     if (grp.length) {
       add('Labels', grp, grp.length);
-      const lg = groups.Labels, near = () => camera.position.distanceTo(controls.target) < 1800;
+      const lg = groups.Labels, near = () => camera.position.distanceTo(controls.target) < 1100;
       lg.visible = near(); controls.addEventListener('change', () => { const v = near(); if (lg.userData.on !== false && lg.visible !== v) lg.visible = v; });
     }
   }

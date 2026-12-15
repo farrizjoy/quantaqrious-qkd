@@ -19,7 +19,7 @@ async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error
 async function boot() {
   let meta, B, R, RL;
   try {
-    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json?v=0745')));
+    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json?v=0805')));
   } catch (e) {
     status('Map data is loading or not available yet. This page only draws real OpenStreetMap data, so nothing is shown until it arrives.');
     return;
@@ -41,8 +41,8 @@ async function boot() {
   renderer.info.autoReset = false;
   stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xffffff);
-  scene.fog = new THREE.Fog(0xffffff, 6000, 14000);
+  scene.background = new THREE.Color(0xbcd3ea); // daytime sky
+  scene.fog = new THREE.Fog(0xbcd3ea, 6000, 14000);
   const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 5, 30000);
   camera.position.set(1200, 2600, 3600);
   const controls = new OrbitControls(camera, renderer.domElement);
@@ -50,13 +50,13 @@ async function boot() {
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minDistance = 80; controls.maxDistance = 14000;
   controls.update();
-  const hemi = new THREE.HemisphereLight(0xffffff, 0xd6dbe6, 1.6); scene.add(hemi);
+  const hemi = new THREE.HemisphereLight(0xe8f0ff, 0x6b6a55, 1.5); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-0.5, 1, 0.35); scene.add(sun);
 
   // ground
   const [s, w, n, e] = meta.bbox;
   const gw = (e - w) * M_LON, gh = (n - s) * M_LAT;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw + 400, gh + 400), new THREE.MeshBasicMaterial({ color: 0xd9d5c7 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw + 400, gh + 400), new THREE.MeshLambertMaterial({ color: 0x8a8768 })); // dusty urban ground with a little green
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.5; scene.add(ground);
 
   const TYPE = { residential: 0xe8dcc8, house: 0xe8dcc8, apartments: 0xdfd0b6, commercial: 0xc9d4f4, retail: 0xc9d4f4, office: 0xb8c6f0, industrial: 0xd4cbd8, warehouse: 0xd4cbd8, school: 0xcfe3d4, university: 0xcfe3d4, college: 0xcfe3d4, hospital: 0xf2cfcf, religious: 0xf0e0b0, temple: 0xf0e0b0, church: 0xf0e0b0, mosque: 0xf0e0b0, government: 0xd8dde8, train_station: 0xd9cdf2 };
@@ -76,7 +76,7 @@ async function boot() {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   // optional detailed-building kit (js/city/buildings.js): roofs, windows, floors near the camera
   let kit = null;
-  try { const m = await import('./buildings.js?v=0745'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
+  try { const m = await import('./buildings.js?v=0805'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
   let detailTris = 0;
   let drawableTiles = 0;
   for (const t of tiles.values()) {
@@ -146,8 +146,8 @@ async function boot() {
   for (const r of R.roads) (byKind[r.k] = byKind[r.k] || []).push(r.p);
   let roads3dOk = false;
   try {
-    const rm = await import('./roads3d.js?v=0800');
-    const sig = await fetch('results/osm/signals.json?v=0800').then((r) => r.ok ? r.json() : { signals: [] }).catch(() => ({ signals: [] }));
+    const rm = await import('./roads3d.js?v=0805');
+    const sig = await fetch('results/osm/signals.json?v=0805').then((r) => r.ok ? r.json() : { signals: [] }).catch(() => ({ signals: [] }));
     const roads3d = rm.buildRoads(THREE, R.roads, sig.signals || []);
     scene.add(roads3d); roads3dOk = true; window.__roads3d = roads3d.userData.stats;
   } catch (e) { console.warn('3d roads off', e); }
@@ -310,9 +310,9 @@ async function boot() {
   tick(); setInterval(tick, 300);
   requestAnimationFrame(loop);
   loadQaoa();
-  import('./traffic.js?v=0745').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); }).catch((e) => console.warn('traffic off', e));
-  import('./layers.js?v=0745').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
-  import('./live.js?v=0745').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
+  import('./traffic.js?v=0805').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); }).catch((e) => console.warn('traffic off', e));
+  import('./layers.js?v=0805').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
+  import('./live.js?v=0805').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }
 
 function buildNetwork(ways) {
