@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quantum-optimised Chennai network · QuantaQrious (simulation)</title>
-<meta name="description" content="A simulation on real OpenStreetMap data of central Chennai: trusted-relay placement as a QUBO, solved with QAOA on a simulator, with an honest outlook.">
+<meta name="description" content="A simulation on real OpenStreetMap data of central Chennai: trusted-relay placement, green-wave signal timing and fibre-route selection as QUBOs, solved with QAOA on a simulator, with an honest outlook.">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,8 +50,19 @@
   .a-travel{animation:qcTravel 2.2s linear infinite}
   .a-spin{transform-origin:75px 75px;animation:qcSpin 6s linear infinite}
   .a-grow{transform-box:fill-box;transform-origin:bottom;animation:qcGrow 2.6s ease-in-out infinite}
-  html.rm .a-pulse,html.rm .a-travel,html.rm .a-spin,html.rm .a-grow{animation:none}
-  @media (prefers-reduced-motion: reduce){.a-pulse,.a-travel,.a-spin,.a-grow{animation:none}}
+  @keyframes qcLight{0%{fill:#12804b}50%{fill:#c62828}100%{fill:#c62828}}
+  @keyframes qcBlink{0%,100%{fill:#12804b}50%{fill:#c62828}}
+  .qc-light{animation-name:qcLight;animation-timing-function:step-end;animation-iteration-count:infinite}
+  .a-blink{animation:qcBlink 3s step-end infinite}
+  .qc-car{opacity:0}
+  .qc-wide{width:100%;height:auto;background:var(--qc-pale);border-radius:12px;display:block}
+  .qc-note{border-left:3px solid var(--qc-e);background:var(--qc-ew);padding:10px 14px;border-radius:8px;color:var(--qc-ink);font-size:14.5px;line-height:1.55;margin:12px 0}
+  .qc-list{font-size:14px;color:var(--qc-ink2);margin:8px 0;padding-left:1.2em}
+  .qc-list li{font-size:14px}
+  html.rm .a-pulse,html.rm .a-travel,html.rm .a-spin,html.rm .a-grow,html.rm .a-blink{animation:none}
+  html.rm .qc-light{animation:none!important}
+  html.rm .qc-car{display:none}
+  @media (prefers-reduced-motion: reduce){.a-pulse,.a-travel,.a-spin,.a-grow,.a-blink{animation:none}.qc-light{animation:none!important}.qc-car{display:none}}
   @media (max-width:700px){.qc-card{grid-template-columns:1fr}.qc-icon{width:110px;height:110px}}
 </style>
 </head>
@@ -118,12 +129,74 @@
   </svg>
 </section>
 
+<!-- 3b Green wave -->
+<section class="qc-card" data-reveal>
+  <div>
+    <p class="qc-k">3b · Green-wave signal timing</p>
+    <h2>Make the lights turn green in a wave</h2>
+    <h3>The problem</h3>
+    <p>Set the start-of-green offset of <b class="qc-num" id="sg-n">–</b> real traffic signals along one primary road (about <span class="qc-num" id="sg-len">–</span> km). Every light has a <span class="qc-num" id="sg-cycle">–</span> s cycle with <span class="qc-num" id="sg-green">–</span> s of green. A car at <span class="qc-num" id="sg-speed">–</span> km/h should meet green at each one.</p>
+    <h3>The encoding</h3>
+    <ul>
+      <li>2 bits per signal give 4 offset choices: 0, ¼, ½ or ¾ of the cycle.</li>
+      <li><span class="qc-num" id="sg-q">–</span> qubits in total. No one-hot penalty is needed.</li>
+      <li>Cost: for each pair of neighbouring signals, the squared circular mismatch between their offset difference and the travel time between them.</li>
+      <li>Only relative offsets matter, so shifting every offset by the same amount gives the same cost.</li>
+    </ul>
+    <h3>What ran</h3>
+    <p>QAOA with <span class="qc-num" id="sg-p">–</span> layers on Qiskit Aer (a simulator on a classical CPU), checked against brute force over all <span class="qc-num" id="sg-states">–</span> bitstrings.</p>
+    <h3>The result</h3>
+    <div id="sg-result"><p class="qc-wait">Result is being computed.</p></div>
+    <div id="sg-box"></div>
+  </div>
+  <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
+    <rect x="55" y="20" width="40" height="110" rx="12" fill="#fff" stroke="#111318" stroke-width="2"/>
+    <circle class="a-blink" cx="75" cy="48" r="12" fill="#12804b"/>
+    <circle class="a-blink" cx="75" cy="78" r="12" fill="#12804b" style="animation-delay:-.75s"/>
+    <circle class="a-blink" cx="75" cy="108" r="12" fill="#12804b" style="animation-delay:-1.5s"/>
+  </svg>
+</section>
+
+<!-- 3c Fibre routes -->
+<section class="qc-card" data-reveal>
+  <div>
+    <p class="qc-k">3c · Fibre-route selection</p>
+    <h2>Route the key links without overloading a fibre</h2>
+    <h3>The problem</h3>
+    <p>Route <b class="qc-num" id="fr-n">–</b> QKD key links (demand pairs) between relay sites. Each link picks one of its <span class="qc-num" id="fr-k">–</span> shortest candidate paths. No fibre span may carry more than <span class="qc-num" id="fr-cap">–</span> links.</p>
+    <h3>The encoding</h3>
+    <ul>
+      <li>One-hot: one qubit per (link, candidate path), so <span class="qc-num" id="fr-q">–</span> qubits.</li>
+      <li>Cost: total fibre length in km.</li>
+      <li>Plus a penalty for every link above capacity on a span.</li>
+      <li>Plus a penalty unless each link picks exactly one path.</li>
+    </ul>
+    <h3>What ran</h3>
+    <p>QAOA with <span class="qc-num" id="fr-p">–</span> layers on Qiskit Aer (a simulator on a classical CPU), checked against brute force over all <span class="qc-num" id="fr-states">–</span> bitstrings.</p>
+    <h3>The result</h3>
+    <div id="fr-result"><p class="qc-wait">Result is being computed.</p></div>
+    <div id="fr-box"></div>
+  </div>
+  <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
+    <line x1="30" y1="40" x2="75" y2="75" stroke="#e3e6ee" stroke-width="3"/>
+    <line x1="120" y1="35" x2="75" y2="75" stroke="#e3e6ee" stroke-width="3"/>
+    <line x1="75" y1="75" x2="45" y2="120" stroke="#1f45d6" stroke-width="4"/>
+    <line x1="75" y1="75" x2="115" y2="115" stroke="#1f45d6" stroke-width="4"/>
+    <line x1="30" y1="40" x2="45" y2="120" stroke="#1f45d6" stroke-width="4"/>
+    <circle class="a-pulse" cx="75" cy="75" r="8" fill="#1f45d6"/>
+    <circle cx="30" cy="40" r="6" fill="#fff" stroke="#111318" stroke-width="2"/>
+    <circle cx="120" cy="35" r="6" fill="#fff" stroke="#111318" stroke-width="2"/>
+    <circle cx="45" cy="120" r="6" fill="#fff" stroke="#111318" stroke-width="2"/>
+    <circle cx="115" cy="115" r="6" fill="#fff" stroke="#111318" stroke-width="2"/>
+  </svg>
+</section>
+
 <!-- 4 Honesty -->
 <section class="qc-card qc-honest" data-reveal>
   <div>
     <p class="qc-k out">Honesty box</p>
     <h2>No speedup claimed</h2>
-    <p>No quantum speedup is claimed. A simulator runs these circuits on an ordinary CPU, and the instance is small (10 qubits) so brute force is instant.</p>
+    <p>No quantum speedup is claimed. A simulator runs these circuits on an ordinary CPU, and the instances are small (<span class="qc-num" id="qc-qrange">10-12</span> qubits) so brute force is instant.</p>
     <p id="qc-note" class="qc-legend"></p>
   </div>
   <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
@@ -147,7 +220,7 @@
       <li>Fault-tolerant machines need about 1000 physical qubits per logical qubit. They are likely a 2030s technology.</li>
       <li>Any advantage for optimisation is not proven.</li>
       <li>The realistic near-term use is hybrid quantum-classical heuristics.</li>
-      <li>Further QUBOs for a city: traffic signal timing (green waves) and fibre-route selection.</li>
+      <li>At city scale, relay placement, signal timing and fibre routing each grow to thousands of variables, far beyond brute force.</li>
     </ul>
   </div>
   <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
@@ -214,10 +287,23 @@
   function getJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
 
   getJSON('results/quantum_city/summary.json').catch(function(){return getJSON('results/quantum_opt/qaoa.json');})
-  .then(render).catch(function(){document.getElementById('qc-result').innerHTML='<p class="qc-wait">Result is being computed.</p>';});
+  .then(render).catch(function(){['qc-result','sg-result','fr-result'].forEach(function(id){var e=document.getElementById(id);if(e)e.innerHTML='<p class="qc-wait">Result is being computed.</p>';});});
+
+  function byId(d,id){var ps=(d&&d.problems)||[];for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id)return ps[i];}return null;}
+  function setT(id,v,dg){var e=document.getElementById(id);if(e&&v!==undefined&&v!==null)e.textContent=fmt(v,dg);}
+  function num(v){return typeof v==='number'&&isFinite(v);}
+  function statGrid(stats){return '<div class="qc-grid">'+stats.filter(function(s){return s[1]!==undefined&&s[1]!==null&&s[1]!=='';}).map(function(s){return '<div class="qc-stat"><b>'+esc(s[1])+'</b><span>'+esc(s[0])+'</span></div>';}).join('')+'</div>';}
+  function pct(v,dg){return num(v)?(v*100).toFixed(dg==null?2:dg)+' %':undefined;}
+  function ba(b,a,dg,unit){if(!num(b)&&!num(a))return undefined;return fmt(num(b)?b:undefined,dg)+' → '+fmt(num(a)?a:undefined,dg)+(unit||'');}
+  function toggleHTML(label){return '<div class="qc-toggle" role="group" aria-label="'+esc(label)+'"><button type="button" data-v="before" aria-pressed="false">Before</button><button type="button" data-v="after" aria-pressed="true">After</button></div>';}
+  function safe(fn,arg,boxId){try{fn(arg);}catch(e){var b=document.getElementById(boxId);if(b)b.innerHTML='<p class="qc-wait">Could not draw this part of the result.</p>';}}
 
   function render(d){
-    var P=(d.problems&&d.problems[0])||{};
+    safe(renderSignals,byId(d,'signals'),'sg-result');
+    safe(renderRoutes,byId(d,'routes'),'fr-result');
+    var qs=(d.problems||[]).map(function(x){return x&&x.n_qubits;}).filter(num);
+    if(qs.length){var q0=Math.min.apply(0,qs),q1=Math.max.apply(0,qs);setT('qc-qrange',q0===q1?String(q0):q0+'-'+q1);}
+    var P=byId(d,'relays')||(d.problems&&d.problems[0])||{};
     var K=first(d,['problems.0.k','problems.0.k_relays','qubo.k_relays','graph.k_relays','k_relays']);
     if(K!==undefined)document.getElementById('qc-k').textContent=K;
     var p=first(d,['problems.0.qaoa.p','problems.0.best_p','problems.0.p','best_p','p']);
@@ -227,10 +313,10 @@
     var bp=p!==undefined?'p'+p:null;
     var run=bp&&d.qaoa_runs?d.qaoa_runs[bp]:(P.qaoa||{});run=run||{};
     var stats=[
-      ['Bitstring',first(d,['problems.0.bitstring','problems.0.best_bitstring','problems.0.qaoa.bitstring','best_bitstring'])],
+      ['Bitstring',first(d,['problems.0.bitstring','problems.0.best_bitstring','problems.0.qaoa.bitstring','problems.0.qaoa.best_bitstring','best_bitstring'])],
       ['Cost (energy)',first(d,['problems.0.cost','problems.0.qaoa.cost','brute_force.E_min'])],
-      ['Approximation ratio',first(d,['problems.0.approximation_ratio','problems.0.qaoa.approximation_ratio','approximation_ratio'])],
-      ['P(optimum)',first(d,['problems.0.p_optimum','problems.0.prob_optimum','problems.0.qaoa.p_optimum','problems.0.qaoa.prob_optimum'])!==undefined?first(d,['problems.0.p_optimum','problems.0.prob_optimum','problems.0.qaoa.p_optimum','problems.0.qaoa.prob_optimum']):first(run,['prob_optimum','p_optimum','probability_of_optimum','optimum_probability'])],
+      ['Approximation ratio',first(d,['problems.0.approximation_ratio','problems.0.qaoa.approximation_ratio','problems.0.qaoa.approx_ratio','approximation_ratio'])],
+      ['P(optimum)',first(d,['problems.0.p_optimum','problems.0.prob_optimum','problems.0.qaoa.p_optimum','problems.0.qaoa.prob_optimum','problems.0.qaoa.prob_optimal'])!==undefined?first(d,['problems.0.p_optimum','problems.0.prob_optimum','problems.0.qaoa.p_optimum','problems.0.qaoa.prob_optimum','problems.0.qaoa.prob_optimal']):first(run,['prob_optimum','p_optimum','probability_of_optimum','optimum_probability'])],
       ['Qubits',first(d,['problems.0.qubits','problems.0.n_qubits','problems.0.qaoa.qubits','qubit_count','qubo.n_qubits'])],
       ['Circuit depth',first(d,['problems.0.depth','problems.0.circuit_depth','problems.0.qaoa.depth','circuit_depth'])]
     ];
@@ -263,6 +349,151 @@
       var c=cov(v),t=[];if(c[0]!==undefined)t.push('Coverage: '+fmt(c[0],1)+(c[0]<=1?'':' %'));if(c[1]!==undefined)t.push('Mean distance: '+fmt(c[1],2)+' km');
       if(!sel.length)t.push(v==='before'?'No "before" layout in this result.':'No chosen sites in this result.');
       document.getElementById('qc-cov').textContent=t.join(' · ');
+    }
+    box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+    show('after');
+  }
+
+  // ---------- 3b green wave ----------
+  var SPEEDUP=10; // animation runs 10x faster than real time
+  function renderSignals(S){
+    var res=document.getElementById('sg-result'),box=document.getElementById('sg-box');
+    if(!S){res.innerHTML='<p class="qc-wait">This result is not in the file yet.</p>';return;}
+    var A=S.apply||{},Q=S.qaoa||{},C=S.chain||{},B=S.before||{},F=S.after||{};
+    var sigs=A.signals||[],gaps=C.gaps_m||[],trav=C.travel_s||[];
+    var cyc=num(A.cycle_s)?A.cycle_s:undefined,grn=num(A.green_s)?A.green_s:undefined,spd=num(A.speed_kmh)?A.speed_kmh:undefined;
+    var n=sigs.length||(gaps.length?gaps.length+1:undefined);
+    var len=gaps.length?gaps.reduce(function(a,b){return a+b},0)/1000:undefined;
+    setT('sg-n',n);setT('sg-len',len,1);setT('sg-cycle',cyc);setT('sg-green',grn);setT('sg-speed',spd);
+    setT('sg-q',S.n_qubits);setT('sg-p',Q.p);
+    if(num(S.n_qubits))setT('sg-states',Math.pow(2,S.n_qubits));
+    var sh=Q.shots,po=Q.prob_optimal,pu=Q.prob_optimal_uniform_guess;
+    res.innerHTML=statGrid([
+      ['Total mismatch (s), before → after',ba(B.total_mismatch_s,F.total_mismatch_s,1)],
+      ['Stops per vehicle, before → after',ba(B.stops_per_vehicle_forward,F.stops_per_vehicle_forward,2)],
+      ['Cost, before → after',ba(B.cost,F.cost,3)],
+      ['P(optimal), QAOA',pct(po)],
+      ['P(optimal), uniform guess',pct(pu)],
+      ['Qubits',S.n_qubits],
+      ['Circuit depth',Q.depth],
+      ['Found optimum',Q.found_optimal===true?'yes':Q.found_optimal===false?'no':undefined]
+    ])+'<p class="qc-legend">Simulation results'+(num(sh)?', '+sh+' shots':'')+'. '+(num(po)&&num(pu)&&pu>0?'QAOA sampled an optimal plan about '+(po/pu).toFixed(1)+'× as often as a uniform random guess. ':'')+'Brute force checks the optimum exactly.</p>'+
+      '<p class="qc-note">Caveat: '+(S.caveat?esc(S.caveat):'QAOA’s plan is a time shift of the brute-force plan, with equal cost. Only relative offsets matter.')+'</p>'+
+      (S.assumptions?'<p class="qc-legend">Assumptions: '+esc(S.assumptions)+'</p>':'');
+    if(!sigs.length&&!gaps.length)return;
+    // positions along the road (proportional to distance)
+    var cum=[0];
+    if(gaps.length){gaps.forEach(function(gm,i){cum.push(cum[i]+gm);});}
+    else{for(var i=1;i<sigs.length;i++){var a=sigs[i-1],b=sigs[i];cum.push(cum[i-1]+(num(a.x)&&num(b.x)?Math.hypot(b.x-a.x,b.y-a.y):100));}}
+    var N=cum.length,tot=cum[N-1]||1;
+    var tt=[0];for(var k=0;k<N-1;k++){tt.push(tt[k]+(num(trav[k])?trav[k]:(num(spd)?(cum[k+1]-cum[k])/(spd/3.6):0)));}
+    var W=680,H=190,x0=50,x1=630,ry=110;
+    function X(m){return x0+(m/tot)*(x1-x0);}
+    box.innerHTML='<h3>The road, light by light</h3>'+toggleHTML('Before or after optimisation')+'<svg class="qc-wide" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Signals along the road with their green offsets"></svg><p class="qc-legend" id="sg-cap"></p><p class="qc-legend">Signals are placed at their real distances along the road. Each light runs its '+fmt(cyc)+' s cycle (green, then red) from its offset. The cobalt dot is a car that leaves the first light mid-green and drives at '+fmt(spd)+' km/h without stopping, so you can see whether it meets green. Time runs '+SPEEDUP+'× faster. Simulation.</p>';
+    var svg=box.querySelector('svg'),kf=document.getElementById('sg-kf');
+    if(!kf){kf=document.createElement('style');kf.id='sg-kf';document.head.appendChild(kf);}
+    function offs(v){var o=(S[v]||{}).offsets_s;if(o&&o.length)return o;if(v==='after')return sigs.map(function(s){return s.offset_s;});return [];}
+    function show(v){
+      var o=offs(v),mm=(S[v]||{}).mismatch_s_forward||[];
+      var h='<line x1="'+(x0-20)+'" y1="'+ry+'" x2="'+(x1+20)+'" y2="'+ry+'" stroke="#c9cedb" stroke-width="14" stroke-linecap="round"/>'+
+            '<line x1="'+(x0-20)+'" y1="'+ry+'" x2="'+(x1+20)+'" y2="'+ry+'" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 8"/>';
+      for(var k=0;k<N-1;k++){var xm=(X(cum[k])+X(cum[k+1]))/2;
+        h+='<text x="'+xm.toFixed(1)+'" y="'+(ry+30)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#5b6170">'+Math.round(cum[k+1]-cum[k])+' m · '+fmt(tt[k+1]-tt[k],1)+' s</text>';
+        if(num(mm[k]))h+='<text x="'+xm.toFixed(1)+'" y="'+(ry+46)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="'+(v==='before'?'#c62828':'#12804b')+'">mismatch '+fmt(mm[k],1)+' s</text>';}
+      var T=num(cyc)?cyc/SPEEDUP:9,gf=num(cyc)&&num(grn)?grn/cyc:.5;
+      kf.textContent='@keyframes qcLightS{0%{fill:#12804b}'+(gf*100).toFixed(2)+'%{fill:#c62828}100%{fill:#c62828}}';
+      for(var j=0;j<N;j++){var x=X(cum[j]),off=num(o[j])?o[j]:0,ph=num(cyc)?(((-off)%cyc)+cyc)%cyc:0;
+        h+='<line x1="'+x.toFixed(1)+'" y1="'+(ry-8)+'" x2="'+x.toFixed(1)+'" y2="'+(ry-34)+'" stroke="#111318" stroke-width="2"/>'+
+           '<rect x="'+(x-11).toFixed(1)+'" y="'+(ry-62)+'" width="22" height="30" rx="6" fill="#111318"/>'+
+           '<circle class="qc-light" cx="'+x.toFixed(1)+'" cy="'+(ry-47)+'" r="8" fill="#12804b" style="animation-name:qcLightS;animation-duration:'+T.toFixed(2)+'s;animation-delay:-'+(ph/SPEEDUP).toFixed(2)+'s"/>'+
+           '<text x="'+x.toFixed(1)+'" y="'+(ry-70)+'" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-weight="600" font-size="13" fill="#111318">S'+(j+1)+'</text>'+
+           '<text x="'+x.toFixed(1)+'" y="'+(ry-86)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#1f45d6">+'+fmt(off,1)+' s</text>';}
+      // car: departs S1 mid-green, period is a whole number of cycles so it stays in step with the lights
+      var t0=(num(o[0])?o[0]:0)+(num(grn)?grn/2:0),ttot=tt[N-1];
+      if(num(cyc)&&ttot>0){
+        var per=Math.ceil((ttot+5)/cyc)*cyc,p=(ttot/per*100),L=(X(tot)-X(0)).toFixed(1);
+        kf.textContent+='@keyframes qcCarS{0%{transform:translateX(0);opacity:1}'+p.toFixed(2)+'%{transform:translateX('+L+'px);opacity:1}'+(p+0.01).toFixed(2)+'%{transform:translateX('+L+'px);opacity:0}100%{transform:translateX('+L+'px);opacity:0}}';
+        h+='<circle class="qc-car" cx="'+X(0).toFixed(1)+'" cy="'+ry+'" r="6" fill="#1f45d6" style="animation:qcCarS '+(per/SPEEDUP).toFixed(2)+'s linear '+(t0/SPEEDUP).toFixed(2)+'s infinite"/>';}
+      svg.innerHTML=h;
+      box.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')});
+      var r=S[v]||{},t=[];
+      t.push(v==='before'?'Before: '+(r.rule||'all offsets 0'):'After: '+(r.rule||'optimised offsets'));
+      if(num(r.total_mismatch_s))t.push('total mismatch '+fmt(r.total_mismatch_s,1)+' s');
+      if(num(r.stops_per_vehicle_forward))t.push(fmt(r.stops_per_vehicle_forward,2)+' stops per vehicle');
+      if(v==='after'&&S.classical_after&&S.classical_after.offsets_s)t.push('brute-force offsets: '+S.classical_after.offsets_s.map(function(x){return fmt(x,1)}).join(', ')+' s (same cost)');
+      if(!o.length)t.push('No offsets for this view in the result.');
+      document.getElementById('sg-cap').textContent=t.join(' · ');
+    }
+    box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+    show('after');
+  }
+
+  // ---------- 3c fibre routes ----------
+  function renderRoutes(R){
+    var res=document.getElementById('fr-result'),box=document.getElementById('fr-box');
+    if(!R){res.innerHTML='<p class="qc-wait">This result is not in the file yet.</p>';return;}
+    var A=R.apply||{},Q=R.qaoa||{},G=R.graph||{},B=R.before||{},F=R.after||{},cand=R.candidates||[];
+    var cap=num(A.capacity)?A.capacity:undefined;
+    setT('fr-n',cand.length||(A.pairs&&A.pairs.length));setT('fr-k',cand.length&&cand[0].paths?cand[0].paths.length:undefined);
+    setT('fr-cap',cap);setT('fr-q',R.n_qubits);setT('fr-p',Q.p);
+    if(num(R.n_qubits))setT('fr-states',Math.pow(2,R.n_qubits));
+    var sh=Q.shots,po=Q.prob_optimal,pu=Q.prob_optimal_uniform_guess,pv=Q.prob_valid;
+    var cav=[];
+    if(num(pv))cav.push('Only about '+Math.round(pv*100)+' % of shots were valid (exactly one path per link).');
+    if(num(po)&&num(sh))cav.push('The optimum was drawn about '+Math.round(po*sh)+' times in '+sh+' shots'+(num(pu)?'; a uniform random guess would draw it about '+Math.max(1,Math.round(pu*sh))+' time(s)':'')+'.');
+    if(cav.length)cav.push('So at this size, sampling alone nearly finds it.');
+    res.innerHTML=statGrid([
+      ['Total fibre (km), before → after',ba(B.total_km,F.total_km,2)],
+      ['Max links on one span, before → after',ba(B.max_edge_load,F.max_edge_load,0)],
+      ['Over capacity, before → after',ba(B.paths_over_capacity,F.paths_over_capacity,0)],
+      ['P(optimal), QAOA',pct(po)],
+      ['P(optimal), uniform guess',pct(pu)],
+      ['Valid shots',pct(pv,1)],
+      ['Qubits',R.n_qubits],
+      ['Circuit depth',Q.depth]
+    ])+'<p class="qc-legend">Simulation results. Brute force checks the optimum exactly'+(Q.found_optimal===true?'; QAOA’s best sample matches it':'')+'.</p>'+
+      '<p class="qc-note">Caveat: '+esc(cav.join(' '))+' '+(R.caveat?esc(R.caveat):'')+'</p>';
+    var nodes=G.nodes||[];if(!nodes.length)return;
+    var pos={};nodes.forEach(function(nd,i){var id=nd.site!=null?nd.site:i;if(num(nd.x)&&num(nd.y))pos[id]=nd;});
+    var ids=Object.keys(pos);if(!ids.length)return;
+    var xs=ids.map(function(k){return pos[k].x}),ys=ids.map(function(k){return pos[k].y});
+    var xa=Math.min.apply(0,xs),xb=Math.max.apply(0,xs),ya=Math.min.apply(0,ys),yb=Math.max.apply(0,ys);
+    var W=560,H=420,m=34,sc=Math.min((W-2*m)/((xb-xa)||1),(H-2*m)/((yb-ya)||1));
+    var ox=(W-(xb-xa)*sc)/2,oy=(H-(yb-ya)*sc)/2;
+    function X(x){return ox+(x-xa)*sc;}function Y(y){return H-oy-(y-ya)*sc;}  // y is north-positive
+    function ek(a,b){return a<b?a+'-'+b:b+'-'+a;}
+    function chosen(v){
+      var pc=(R[v]||{}).path_choice;
+      if(pc&&pc.length)return pc.map(function(c,i){var k=Array.isArray(c)?c[0]:c;var p=cand[i]&&cand[i].paths&&cand[i].paths[k];return p?p.sites:null;});
+      if(v==='after'&&A.pairs)return A.pairs.map(function(p){return p.path_sites||null;});
+      return [];
+    }
+    box.innerHTML='<h3>Fibre graph between relay sites</h3>'+toggleHTML('Before or after optimisation')+'<svg class="qc-map" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Fibre graph with the chosen key-link paths"></svg><p class="qc-legend" id="fr-cap2"></p><ul class="qc-list" id="fr-paths"></ul><p class="qc-legend">Thin pale lines: spans in the graph (straight-line km). Line width grows with the number of key links on a span; numbers show that count. Before: grey, an overloaded span in vermilion. After: cobalt. Positions from scene metres, north up. Simulation.</p>';
+    var svg=box.querySelector('svg');
+    function show(v){
+      var ch=chosen(v),load={};
+      ch.forEach(function(p){if(!p)return;for(var i=0;i<p.length-1;i++){var k=ek(p[i],p[i+1]);load[k]=(load[k]||0)+1;}});
+      var h='';
+      (G.edges||[]).forEach(function(e){var a=pos[e.a],b=pos[e.b];if(!a||!b)return;
+        h+='<line x1="'+X(a.x).toFixed(1)+'" y1="'+Y(a.y).toFixed(1)+'" x2="'+X(b.x).toFixed(1)+'" y2="'+Y(b.y).toFixed(1)+'" stroke="#e3e6ee" stroke-width="2"/>';});
+      Object.keys(load).forEach(function(k){var ab=k.split('-'),a=pos[ab[0]],b=pos[ab[1]];if(!a||!b)return;
+        var over=num(cap)&&load[k]>cap,col=v==='before'?(over?'#d9401e':'#8a90a0'):(over?'#d9401e':'#1f45d6');
+        var x1=X(a.x),y1=Y(a.y),x2=X(b.x),y2=Y(b.y);
+        h+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+col+'" stroke-width="'+(2+2.5*load[k])+'" stroke-linecap="round"'+(over?' class="a-pulse"':'')+'><title>'+load[k]+' link(s) on this span'+(over?' (over capacity)':'')+'</title></line>';
+        h+='<g><circle cx="'+((x1+x2)/2).toFixed(1)+'" cy="'+((y1+y2)/2).toFixed(1)+'" r="10" fill="#fff" stroke="'+col+'" stroke-width="1.5"/><text x="'+((x1+x2)/2).toFixed(1)+'" y="'+((y1+y2)/2+4).toFixed(1)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="'+col+'">'+load[k]+'</text></g>';});
+      var ends={};cand.forEach(function(c){ends[c.from]=1;ends[c.to]=1;});
+      ids.forEach(function(k){var nd=pos[k],e=ends[k];
+        h+='<circle cx="'+X(nd.x).toFixed(1)+'" cy="'+Y(nd.y).toFixed(1)+'" r="'+(e?8:5)+'" fill="'+(e?'#e8edfc':'#fff')+'" stroke="'+(e?'#1f45d6':'#8a90a0')+'" stroke-width="2"/><text x="'+(X(nd.x)+11).toFixed(1)+'" y="'+(Y(nd.y)-9).toFixed(1)+'" font-family="JetBrains Mono,monospace" font-size="11" fill="#5b6170">'+k+'</text>';});
+      svg.innerHTML=h;
+      box.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')});
+      var r=R[v]||{},t=[v==='before'?'Before: '+(r.rule||'shortest paths'):'After: '+(r.rule||'optimised paths')];
+      if(num(r.total_km))t.push(fmt(r.total_km,2)+' km of fibre');
+      if(num(r.max_edge_load))t.push('max '+r.max_edge_load+' links on a span'+(num(cap)?(r.max_edge_load>cap?' (over capacity '+cap+')':' (within capacity '+cap+')'):''));
+      if(!ch.length)t.push('No paths for this view in the result.');
+      document.getElementById('fr-cap2').textContent=t.join(' · ');
+      document.getElementById('fr-paths').innerHTML=ch.map(function(p,i){var c=cand[i]||{},km;
+        if(p&&c.paths)c.paths.forEach(function(q){if(q.sites&&q.sites.join()===p.join())km=q.km;});
+        return '<li>Link '+esc(c.from!=null?c.from:'?')+' → '+esc(c.to!=null?c.to:'?')+': '+(p?'sites '+esc(p.join(' – ')):'no valid path')+(num(km)?' ('+fmt(km,2)+' km)':'')+'</li>';}).join('');
     }
     box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
     show('after');

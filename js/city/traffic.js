@@ -186,6 +186,8 @@ function buildGraph(roads) {
 // ---------- main
 export function startTraffic(api) {
   const ctl = { stats: () => ({ vehicles: 0, moving: 0, stopped: 0, lights: 0, lightSource: 'junctions', drawCalls: 0 }), dispose() {} };
+  // before the lights exist, offsets are queued and applied once init() has built them
+  ctl.setSignalOffsets = (list) => { ctl._pendingOffsets = list || []; return 0; };
   try { init(api, ctl).catch((e) => console.warn('traffic off', e)); } catch (e) { console.warn('traffic off', e); }
   return ctl;
 }
@@ -199,7 +201,7 @@ async function init(api, ctl) {
 
   // ---- vehicle geometry (optional shared models from vehicles.js)
   let geos = null;
-  try { const m = await import('./vehicles.js?v=0805'); if (m && typeof m.vehicleGeometries === 'function') geos = m.vehicleGeometries(THREE); } catch (e) { /* use our own */ }
+  try { const m = await import('./vehicles.js?v=0900'); if (m && typeof m.vehicleGeometries === 'function') geos = m.vehicleGeometries(THREE); } catch (e) { /* use our own */ }
   const own = (!geos || TYPES.some((t) => !geos[t])) ? ownVehicles(THREE) : null;
   if (own) geos = Object.assign({}, own, geos || {});
 
@@ -240,6 +242,23 @@ async function init(api, ctl) {
   const lights = [];
   for (const [ni, li] of sigNodes) { let h = (ni * 2654435761) >>> 0; lights[li] = { node: ni, off: (h % 5000) / 100, state: -1 }; }
   de.forEach((d) => { const li = sigNodes.get(d.to); if (li != null) d.sig = li; });
+  // signal-timing hook: shift the phase of the light nearest each {x, y, offset_s} (scene metres, same frame
+  // as signals.json). An empty list restores the original phases. Returns how many lights were shifted.
+  lights.forEach((L) => { L.off0 = L.off; });
+  ctl.setSignalOffsets = (list) => {
+    lights.forEach((L) => { L.off = L.off0; });
+    let n = 0;
+    for (const o of list || []) {
+      const x = Number(o && o.x), y = Number(o && o.y), off = Number(o && (o.offset_s != null ? o.offset_s : o.offset));
+      if (!isFinite(x) || !isFinite(y) || !isFinite(off)) continue;
+      let best = null, bd = 150; // only lights within 150 m
+      for (const L of lights) { const nd = nodes[L.node], d = Math.hypot(nd.x - x, nd.y - y); if (d < bd) { bd = d; best = L; } }
+      if (best) { best.off = best.off0 + off; n++; }
+    }
+    if (api.invalidate) api.invalidate();
+    return n;
+  };
+  if (ctl._pendingOffsets) { ctl.setSignalOffsets(ctl._pendingOffsets); ctl._pendingOffsets = null; }
   // light state for an approach group at time t: 0 green, 1 amber, 2 red
   const lightState = (L, grp, t) => {
     let u = ((t + L.off) % PERIOD + PERIOD) % PERIOD; const half = PERIOD / 2;
@@ -457,7 +476,13 @@ async function init(api, ctl) {
       let mini = false; try { mini = !!(ls && ls.getItem('qq-traffic-min') === '1'); } catch (e) { /* ignore */ }
       setMin(mini);
       on(minBtn, 'click', () => { mini = !mini; setMin(mini); });
-      if (document.body && typeof document.body.appendChild === 'function') document.body.appendChild(root);
+      // inside the right-side drawer of city.html when its Traffic pane exists, else a floating card as before
+      const pane = document.getElementById && document.getElementById('pane-traffic');
+      if (pane && typeof pane.appendChild === 'function') {
+        if (root.style) Object.assign(root.style, { position: 'static', left: '', bottom: '', border: '0', borderRadius: '0', padding: '0', minWidth: '0', maxWidth: 'none', background: 'transparent', zIndex: '' });
+        if (minBtn.style) minBtn.style.display = 'none'; setMin(false);
+        pane.appendChild(root);
+      } else if (document.body && typeof document.body.appendChild === 'function') document.body.appendChild(root);
       return o;
     } catch (e) { console.warn('traffic card off', e); return null; }
   }
@@ -499,3 +524,7 @@ async function init(api, ctl) {
   ctl._debug = { V, de, meshes, lamps, step, writeInstances, lights, get simT() { return simT; } };
   ctl.ready = true;
 }
+
+// Small exported setter for other modules (city.js quantum layer): shift the phase of the light nearest each
+// {x, y, offset_s}. Works before the lights are built (queued). Returns how many lights were shifted.
+export function setSignalOffsets(ctl, list) { return ctl && typeof ctl.setSignalOffsets === 'function' ? ctl.setSignalOffsets(list) : 0; }

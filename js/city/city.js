@@ -19,7 +19,7 @@ async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error
 async function boot() {
   let meta, B, R, RL;
   try {
-    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json?v=0805')));
+    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json?v=0900')));
   } catch (e) {
     status('Map data is loading or not available yet. This page only draws real OpenStreetMap data, so nothing is shown until it arrives.');
     return;
@@ -76,7 +76,7 @@ async function boot() {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   // optional detailed-building kit (js/city/buildings.js): roofs, windows, floors near the camera
   let kit = null;
-  try { const m = await import('./buildings.js?v=0805'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
+  try { const m = await import('./buildings.js?v=0900'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
   let detailTris = 0;
   let drawableTiles = 0;
   for (const t of tiles.values()) {
@@ -146,8 +146,8 @@ async function boot() {
   for (const r of R.roads) (byKind[r.k] = byKind[r.k] || []).push(r.p);
   let roads3dOk = false;
   try {
-    const rm = await import('./roads3d.js?v=0805');
-    const sig = await fetch('results/osm/signals.json?v=0805').then((r) => r.ok ? r.json() : { signals: [] }).catch(() => ({ signals: [] }));
+    const rm = await import('./roads3d.js?v=0900');
+    const sig = await fetch('results/osm/signals.json?v=0900').then((r) => r.ok ? r.json() : { signals: [] }).catch(() => ({ signals: [] }));
     const roads3d = rm.buildRoads(THREE, R.roads, sig.signals || []);
     scene.add(roads3d); roads3dOk = true; window.__roads3d = roads3d.userData.stats;
   } catch (e) { console.warn('3d roads off', e); }
@@ -309,10 +309,12 @@ async function boot() {
   ['readout', 'net', 'qaoa'].forEach((id) => { $(id).hidden = false; });
   tick(); setInterval(tick, 300);
   requestAnimationFrame(loop);
-  loadQaoa();
-  import('./traffic.js?v=0805').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); }).catch((e) => console.warn('traffic off', e));
-  import('./layers.js?v=0805').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
-  import('./live.js?v=0805').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
+  const quantum = makeQuantumLayer({ THREE, scene, invalidate, ll, traffic: () => trafficApi });
+  window.__city.quantum = quantum.api;
+  loadQuantum(quantum);
+  import('./traffic.js?v=0900').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); quantum.syncTraffic(); }).catch((e) => console.warn('traffic off', e));
+  import('./layers.js?v=0900').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
+  import('./live.js?v=0900').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }
 
 function buildNetwork(ways) {
@@ -368,6 +370,139 @@ function buildNetwork(ways) {
   return { nodes: N2, links, adj: adj2 };
 }
 function growTo(arr, n) { if (arr.length >= n) return arr; const a = new Uint8Array(n * 2); a.set(arr); return a; }
+
+// ---- quantum optimisation results in 3D (results/quantum_city/summary.json, written by sim/quantum_city.py)
+// relays: 10 candidate sites as small grey pillars, the 3 chosen as tall beacons with a 2.5 km coverage ring.
+// signals: phase offsets handed to traffic.js lights. routes: before (grey) vs after (cobalt) paths.
+// One Before/After toggle drives all three. Everything here is a simulation result.
+function makeQuantumLayer(ctx) {
+  const { THREE, scene, invalidate, ll } = ctx;
+  const group = new THREE.Group(); group.name = 'quantum'; scene.add(group);
+  const COBALT = 0x1f45d6, AMBER = 0xc98a1a, GREY = 0x8a90a0, R_KM = 2.5;
+  const m4 = new THREE.Matrix4();
+  let sites = [], relays = null, mode = 'after', pillars = null, beacons = null, rings = null, discs = null;
+  let sigLists = null, routeGroups = null, pulseOn = false;
+  const posOf = (o) => {
+    if (o && typeof o.x === 'number' && typeof o.y === 'number') return { x: o.x, y: o.y }; // scene metres, same frame as signals.json
+    if (Array.isArray(o) && typeof o[0] === 'number') return { x: o[0], y: o[1] };
+    if (o && typeof o.lat === 'number') return ll(o.lat, o.lon);
+    return null;
+  };
+  function setRelays(p) {
+    relays = p; sites = (p.sites || []).map(posOf);
+    const ok = sites.filter(Boolean);
+    const pg = new THREE.CylinderGeometry(9, 9, 70, 8).translate(0, 35, 0);
+    pillars = new THREE.InstancedMesh(pg, new THREE.MeshLambertMaterial({ color: GREY }), Math.max(1, ok.length));
+    ok.forEach((q, i) => { m4.makeTranslation(q.x, 0, -q.y); pillars.setMatrixAt(i, m4); });
+    pillars.count = ok.length; group.add(pillars);
+    const k = Math.max(3, (p.after && p.after.chosen || []).length, (p.before && p.before.chosen || []).length);
+    const bg = new THREE.CylinderGeometry(16, 22, 420, 10).translate(0, 210, 0);
+    beacons = new THREE.InstancedMesh(bg, new THREE.MeshLambertMaterial({ color: COBALT, emissive: COBALT, emissiveIntensity: 0.25 }), k);
+    const rg = new THREE.RingGeometry(R_KM * 1000 - 22, R_KM * 1000, 128).rotateX(-Math.PI / 2).translate(0, 3, 0);
+    rings = new THREE.InstancedMesh(rg, new THREE.MeshBasicMaterial({ color: COBALT, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }), k);
+    const dg = new THREE.CircleGeometry(R_KM * 1000, 96).rotateX(-Math.PI / 2).translate(0, 2, 0);
+    discs = new THREE.InstancedMesh(dg, new THREE.MeshBasicMaterial({ color: COBALT, transparent: true, opacity: 0.05, depthWrite: false }), k);
+    for (const m of [beacons, rings, discs]) { m.frustumCulled = false; group.add(m); }
+  }
+  function showChosen() {
+    if (!relays) return;
+    const st = relays[mode] || {}, list = (st.chosen || []).map((i) => sites[i]).filter(Boolean);
+    const c = mode === 'after' ? COBALT : AMBER;
+    list.forEach((q, i) => { m4.makeTranslation(q.x, 0, -q.y); beacons.setMatrixAt(i, m4); rings.setMatrixAt(i, m4); discs.setMatrixAt(i, m4); });
+    for (const m of [beacons, rings, discs]) { m.count = list.length; m.instanceMatrix.needsUpdate = true; m.material.color.setHex(c); }
+    beacons.material.emissive.setHex(c);
+  }
+  // signals: lists of {x, y, offset_s} (or lat/lon) for before and after
+  function setSignals(p) {
+    const norm = (l) => (Array.isArray(l) ? l : []).map((o) => { const q = posOf(o); return q ? { x: q.x, y: q.y, offset_s: Number(o.offset_s != null ? o.offset_s : o.offset) || 0 } : null; }).filter(Boolean);
+    const pick = (st) => st && (st.offsets || st.signals || st.lights);
+    const ap = p.apply && p.apply.signals;
+    sigLists = { before: norm(pick(p.before) || (ap ? ap.map((o) => Object.assign({}, o, { offset_s: 0 })) : null)), after: norm(pick(p.after) || ap || p.offsets || p.signals) };
+  }
+  let lastOffsets = null;
+  function setSignalOffsets(list) { lastOffsets = list || []; syncTraffic(); }
+  function syncTraffic() { const t = ctx.traffic && ctx.traffic(); if (t && typeof t.setSignalOffsets === 'function' && lastOffsets) t.setSignalOffsets(lastOffsets); }
+  // routes: pairs with before/after paths; a path is a list of [x, y], {x, y} or {lat, lon}
+  function pathPts(r) { const a = r && (r.path || r.pts || r.points || r); return Array.isArray(a) ? a.map(posOf).filter(Boolean) : []; }
+  function tube(paths, color, y, w) {
+    const parts = [];
+    for (const p of paths) for (let i = 0; i + 1 < p.length; i++) {
+      const a = p[i], b = p[i + 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy); if (len < 0.5) continue;
+      const g = new THREE.BoxGeometry(len, 7, w); g.rotateY(Math.atan2(dy, dx)); g.translate((a.x + b.x) / 2, y, -(a.y + b.y) / 2); g.deleteAttribute('uv'); parts.push(g);
+    }
+    if (!parts.length) return null;
+    const m = new THREE.Mesh(mergeGeometries(parts), new THREE.MeshLambertMaterial({ color })); for (const g of parts) g.dispose(); return m;
+  }
+  function showRoutes(pairs) {
+    if (routeGroups) for (const k in routeGroups) if (routeGroups[k]) { group.remove(routeGroups[k]); routeGroups[k].geometry.dispose(); }
+    const list = Array.isArray(pairs) ? pairs : [];
+    const before = list.map((r) => pathPts(r && (r.before || r.path_before))).filter((p) => p.length > 1);
+    const after = list.map((r) => pathPts(r && (r.after || r.path_after || r.path))).filter((p) => p.length > 1);
+    for (const r of list) if (r && r.before_path) { const p = r.before_path.map(posOf).filter(Boolean); if (p.length > 1) before.push(p); }
+    routeGroups = { before: tube(before, GREY, 16, 12), after: tube(after, COBALT, 18, 14) };
+    for (const k in routeGroups) if (routeGroups[k]) group.add(routeGroups[k]);
+    apply(); return before.length + after.length;
+  }
+  function apply() {
+    showChosen();
+    if (routeGroups) { if (routeGroups.before) routeGroups.before.visible = mode === 'before'; if (routeGroups.after) routeGroups.after.visible = mode === 'after'; }
+    if (sigLists) setSignalOffsets(sigLists[mode]);
+    invalidate();
+  }
+  function setMode(m) { mode = m === 'before' ? 'before' : 'after'; apply(); return mode; }
+  // gentle pulse on the beacons, only while they are on screen and the tab is visible (about 12 updates a second)
+  setInterval(() => {
+    if (!pulseOn || !beacons || !group.visible || beacons.count === 0 || (typeof document !== 'undefined' && document.hidden)) return;
+    const t = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000, s = 0.5 + 0.5 * Math.sin(t * 2.2);
+    rings.material.opacity = 0.25 + 0.3 * s; beacons.material.emissiveIntensity = 0.15 + 0.35 * s;
+    invalidate();
+  }, 80);
+  return {
+    group, setRelays, setSignals, showRoutes, setMode, syncTraffic, get mode() { return mode; },
+    start() { pulseOn = true; apply(); },
+    setVisible(v) { group.visible = !!v; invalidate(); },
+    api: { setSignalOffsets, showRoutes, setMode, get mode() { return mode; }, group },
+  };
+}
+
+async function loadQuantum(q) {
+  const body = $('q-body'), line = $('q-line');
+  let S = null;
+  try { S = await getJSON('results/quantum_city/summary.json?v=0900'); } catch (_) { S = null; }
+  const probs = S && Array.isArray(S.problems) ? S.problems : [];
+  const relays = probs.find((p) => p && p.id === 'relays');
+  if (!relays) { if (line) line.textContent = ''; return loadQaoa(); }
+  try {
+    q.setRelays(relays);
+    const sig = probs.find((p) => p && p.id === 'signals'); if (sig) q.setSignals(sig);
+    const rt = probs.find((p) => p && p.id === 'routes');
+    if (rt) q.showRoutes((rt.apply && rt.apply.pairs) || rt.pairs || rt.routes || (rt.after && rt.after.pairs) || []);
+    const b = relays.before || {}, a = relays.after || {};
+    const n2 = (x) => String(Number(Number(x).toFixed(2)));
+    if (line) line.textContent = 'Coverage ' + Math.round(b.coverage_pct) + '% → ' + Math.round(a.coverage_pct) + '%, mean distance ' + n2(b.mean_km) + ' → ' + n2(a.mean_km) + ' km (simulation)';
+    body.innerHTML = '';
+    const add = (t, v) => { const d = document.createElement('div'); d.className = 'row'; const s = document.createElement('span'); s.textContent = t; const x = document.createElement('b'); x.textContent = v; d.append(s, x); body.append(d); return x; };
+    const modeCell = add('Showing', '');
+    add('Candidate sites / relays', (relays.sites || []).length + ' / ' + (a.chosen || []).length);
+    if (relays.qaoa) add('QAOA vs exact cost', Number(relays.qaoa.cost).toFixed(3) + ' / ' + Number(relays.classical && relays.classical.cost).toFixed(3));
+    if (relays.n_qubits) add('Qubits', String(relays.n_qubits));
+    for (const p of [sig, rt]) {
+      if (!p) continue;
+      const pb = p.before || {}, pa = p.after || {};
+      for (const k of Object.keys(pa)) if (typeof pa[k] === 'number' && typeof pb[k] === 'number') add((p.title || p.id) + ': ' + k.replace(/_/g, ' '), n2(pb[k]) + ' → ' + n2(pa[k]));
+    }
+    const note = document.createElement('p'); note.className = 'muted';
+    note.textContent = 'Before: ' + (b.rule || 'baseline') + ' (amber). After: ' + (a.rule || 'QAOA pick') + ' (cobalt). Rings show 2.5 km coverage. ' + String((S && S.note) || 'No quantum speedup is claimed.');
+    body.append(note);
+    const bB = $('q-before'), bA = $('q-after'), bS = $('q-show');
+    const paint = () => { const m = q.mode; if (bB && bB.classList) bB.classList.toggle('on', m === 'before'); if (bA && bA.classList) bA.classList.toggle('on', m === 'after'); modeCell.textContent = m === 'after' ? 'After (QAOA)' : 'Before'; };
+    if (bB) bB.onclick = () => { q.setMode('before'); paint(); };
+    if (bA) bA.onclick = () => { q.setMode('after'); paint(); };
+    if (bS) bS.onclick = () => { const v = !q.group.visible; q.setVisible(v); if (bS.classList) bS.classList.toggle('on', v); bS.textContent = v ? 'On map' : 'Off map'; };
+    const tg = $('q-toggle'); if (tg) tg.hidden = false;
+    q.start(); paint();
+  } catch (e) { console.warn('quantum layer off', e); body.textContent = 'The quantum optimisation results could not be shown.'; }
+}
 
 async function loadQaoa() {
   const body = $('q-body');

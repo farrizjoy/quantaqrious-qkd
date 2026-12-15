@@ -184,7 +184,8 @@ export function startLive(api) {
   }, 33);
 
   $('live').hidden = false; $('envpanel').hidden = false;
-  { const card = $('live'), btn = document.createElement('button'); btn.className = 'mini'; btn.title = 'Collapse (W)';
+  const inDrawer = (() => { try { const c = $('live'); return !!(c && typeof c.closest === 'function' && c.closest('#drawer')); } catch (_) { return false; } })();
+  if (!inDrawer) { const card = $('live'), btn = document.createElement('button'); btn.className = 'mini'; btn.title = 'Collapse (W)';
     const setMin = (v) => { card.classList.toggle('min', v); btn.textContent = v ? '+' : '–'; try { localStorage.setItem('qq-wx-min', v ? '1' : '0'); } catch (_) {} };
     btn.onclick = () => setMin(!card.classList.contains('min')); card.querySelector('h2').append(btn);
     document.addEventListener('keydown', (e) => { if ((e.key === 'w' || e.key === 'W') && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA/.test(e.target.tagName || '')) setMin(!card.classList.contains('min')); });

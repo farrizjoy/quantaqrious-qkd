@@ -17,10 +17,6 @@
     h1{font:600 18px 'Space Grotesk',sans-serif;margin:0;background:#fff;padding:4px 10px;border-radius:8px;border:1px solid #e3e6ee}
     .badge{font-size:12px;font-weight:600;color:#1f45d6;background:#e8edfc;border-radius:99px;padding:3px 10px}
     .card{position:fixed;background:rgba(255,255,255,.95);border:1px solid #e3e6ee;border-radius:12px;padding:12px 14px;max-width:300px;font-size:13px}
-    #readout{left:12px;bottom:12px}
-    #net{right:12px;top:60px}
-    #qaoa{right:12px;bottom:28px}
-    #live{left:12px;top:60px;max-width:340px;max-height:calc(100vh - 330px);overflow:auto}
     .glass{background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 30px rgba(17,19,24,.08)}
     .card.min>:not(h2){display:none!important}
     button.mini{float:right;margin:0;padding:0 8px;line-height:20px}
@@ -45,7 +41,23 @@
     #status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#5b6170;font-size:15px}
     #attr{position:fixed;right:8px;bottom:4px;font-size:11px;color:#5b6170;background:rgba(255,255,255,.9);padding:1px 6px;border-radius:4px}
     #attr a{color:#5b6170}
-    @media (max-width:700px){#qaoa,#live{display:none}#net{top:auto;bottom:150px}}
+    /* right-side drawer: one panel with tabs instead of many floating cards */
+    #drawer{position:fixed;right:12px;top:60px;bottom:26px;display:flex;align-items:flex-start;gap:0;z-index:30;pointer-events:none}
+    #drawer>*{pointer-events:auto}
+    #tabs{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid #e3e6ee;border-right:0;border-radius:10px 0 0 10px;padding:6px 4px}
+    #tabs button{margin:0;writing-mode:vertical-rl;transform:rotate(180deg);padding:10px 5px;border:0;border-radius:6px;font:500 12px Inter,sans-serif;color:#5b6170;background:#fff}
+    #tabs button.on{background:#e8edfc;color:#1f45d6}
+    #tabs #d-toggle{writing-mode:horizontal-tb;transform:none;padding:4px 6px;color:#111318;font-weight:600}
+    #panes{width:min(330px,calc(100vw - 80px));max-height:100%;overflow:auto;background:#ffffff;border:1px solid #e3e6ee;border-radius:0 12px 12px 12px;padding:12px 14px;box-sizing:border-box}
+    #drawer.collapsed #panes{display:none}
+    #drawer.collapsed #tabs{border-right:1px solid #e3e6ee;border-radius:10px}
+    .pane[hidden]{display:none!important}
+    #drawer .card{position:static;max-width:none;background:none;border:0;border-radius:0;padding:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+    #drawer .gc{background:#f3f5fa}
+    .pane h2{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 6px}
+    .qline{font:600 13px 'JetBrains Mono',monospace;margin:8px 0;color:#111318}
+    .pane a.more{display:inline-block;margin-top:8px;color:#1f45d6;text-decoration:none;font-weight:500}
+    .pane .hint{color:#8a90a0;font-size:12px;margin-top:8px}
   </style>
   <script type="importmap">{"imports":{"three":"./twin/vendor/three.module.min.js","three/addons/":"./twin/vendor/"}}</script>
 </head>
@@ -57,50 +69,104 @@
     <h1>Central Chennai: city QKD network</h1>
     <span class="badge">Simulation</span>
   </header>
-  <section id="readout" class="card" aria-label="Measured performance" hidden>
-    <h2>Measured, live</h2>
-    <div class="row"><span>Buildings</span><b id="r-b">–</b></div>
-    <div class="row"><span>Roads / rail</span><b id="r-r">–</b></div>
-    <div class="row"><span>Triangles in scene</span><b id="r-t">–</b></div>
-    <div class="row"><span>Triangles drawn</span><b id="r-td">–</b></div>
-    <div class="row"><span>Draw calls</span><b id="r-dc">–</b></div>
-    <div class="row"><span>FPS while moving</span><b id="r-fps">–</b></div>
-    <div class="row"><span>Build time</span><b id="r-bt">–</b></div>
-    <div class="muted">Tiles merged per 500 m, far tiles swap to box outlines, off-screen tiles are culled, frames only render on change.</div>
-  </section>
-  <section id="net" class="card" aria-label="QKD network" hidden>
-    <h2>QKD fibre network</h2>
-    <div class="row"><span>Relays at junctions</span><b id="n-r">–</b></div>
-    <div class="row"><span>Fibre links</span><b id="n-l">–</b></div>
-    <div class="row"><span>BB84 photons sent</span><b id="n-p">0</b></div>
-    <div class="row"><span>Links secure</span><b id="n-ok" class="ok">–</b></div>
-    <div class="row"><span>Links aborted</span><b id="n-ab" class="bad">0</b></div>
-    <div class="row"><span>Route Egmore → Mylapore</span><b id="n-rt">–</b></div>
-    <div class="muted" id="n-msg">Click a fibre to put Eve on it. Its QBER jumps to about 25%, the link aborts and the route goes round it.</div>
-    <div class="legend"><span><i style="background:#1f45d6"></i>QKD fibre</span><span><i style="background:#12804b"></i>live route</span><span><i style="background:#7a3fd1"></i>Chennai Metro (OSM)</span><span><i style="background:#5b6170"></i>suburban rail (OSM)</span></div>
-    <div id="layer-toggles" hidden></div>
-    <button id="b-clear">Remove Eve</button><button id="b-net" class="on">Fibres on</button>
-  </section>
-  <section id="live" class="card glass" aria-label="Live environment" hidden>
-    <h2>Chennai right now <span id="l-badge" class="live">offline</span></h2>
-    <div id="envpanel" class="gg" hidden>
-      <div class="gc" id="g-t"><span>Temperature</span><b>–</b><em><i></i></em></div><div class="gc" id="g-h"><span>Humidity</span><b>–</b><em><i></i></em></div><div class="gc" id="g-w"><span>Wind</span><b>–</b><em><i></i></em></div><div class="gc" id="g-p"><span>Pressure</span><b>–</b><em><i></i></em></div><div class="gc" id="g-r"><span>Rain</span><b>–</b><em><i></i></em></div><div class="gc" id="g-c"><span>Cloud</span><b>–</b><em><i></i></em></div><div class="gc" id="g-v"><span>Visibility</span><b>–</b><em><i></i></em></div><div class="gc" id="g-u"><span>UV</span><b>–</b><em><i></i></em></div><div class="gc" id="g-a"><span>Air quality</span><b>–</b><em><i></i></em></div><div class="gc" id="g-pm"><span>PM2.5 / PM10</span><b>–</b><em><i></i></em></div>
+  <aside id="drawer" aria-label="Panels">
+    <nav id="tabs" role="tablist" aria-label="Panel tabs">
+      <button id="d-toggle" title="Hide or show panels (D)" aria-label="Hide or show panels">›</button>
+      <button data-pane="net" role="tab">Network</button>
+      <button data-pane="quantum" role="tab">Quantum</button>
+      <button data-pane="live" role="tab">Live</button>
+      <button data-pane="traffic" role="tab">Traffic</button>
+      <button data-pane="perf" role="tab">Performance</button>
+    </nav>
+    <div id="panes">
+      <div class="pane" id="pane-net">
+      <section id="net" class="card" aria-label="QKD network" hidden>
+        <h2>QKD fibre network</h2>
+        <div class="row"><span>Relays at junctions</span><b id="n-r">–</b></div>
+        <div class="row"><span>Fibre links</span><b id="n-l">–</b></div>
+        <div class="row"><span>BB84 photons sent</span><b id="n-p">0</b></div>
+        <div class="row"><span>Links secure</span><b id="n-ok" class="ok">–</b></div>
+        <div class="row"><span>Links aborted</span><b id="n-ab" class="bad">0</b></div>
+        <div class="row"><span>Route Egmore → Mylapore</span><b id="n-rt">–</b></div>
+        <div class="muted" id="n-msg">Click a fibre to put Eve on it. Its QBER jumps to about 25%, the link aborts and the route goes round it.</div>
+        <div class="legend"><span><i style="background:#1f45d6"></i>QKD fibre</span><span><i style="background:#12804b"></i>live route</span><span><i style="background:#7a3fd1"></i>Chennai Metro (OSM)</span><span><i style="background:#5b6170"></i>suburban rail (OSM)</span></div>
+        <div id="layer-toggles" hidden></div>
+        <button id="b-clear">Remove Eve</button><button id="b-net" class="on">Fibres on</button>
+      </section>
+      </div>
+      <div class="pane" id="pane-quantum" hidden>
+      <section id="qaoa" class="card" aria-label="Quantum optimisation" hidden>
+        <h2>Quantum relay placement</h2>
+        <div id="q-toggle" hidden><button id="q-before">Before</button><button id="q-after" class="on">After (QAOA)</button><button id="q-show" class="on">On map</button></div>
+        <div id="q-line" class="qline"></div>
+        <div id="q-body" class="muted">Loading…</div>
+        <a class="more" href="quantum-city.html">How this was optimised →</a>
+      </section>
+      </div>
+      <div class="pane" id="pane-live" hidden>
+      <section id="live" class="card" aria-label="Live environment" hidden>
+        <h2>Chennai right now <span id="l-badge" class="live">offline</span></h2>
+        <div id="envpanel" class="gg" hidden>
+          <div class="gc" id="g-t"><span>Temperature</span><b>–</b><em><i></i></em></div><div class="gc" id="g-h"><span>Humidity</span><b>–</b><em><i></i></em></div><div class="gc" id="g-w"><span>Wind</span><b>–</b><em><i></i></em></div><div class="gc" id="g-p"><span>Pressure</span><b>–</b><em><i></i></em></div><div class="gc" id="g-r"><span>Rain</span><b>–</b><em><i></i></em></div><div class="gc" id="g-c"><span>Cloud</span><b>–</b><em><i></i></em></div><div class="gc" id="g-v"><span>Visibility</span><b>–</b><em><i></i></em></div><div class="gc" id="g-u"><span>UV</span><b>–</b><em><i></i></em></div><div class="gc" id="g-a"><span>Air quality</span><b>–</b><em><i></i></em></div><div class="gc" id="g-pm"><span>PM2.5 / PM10</span><b>–</b><em><i></i></em></div>
+        </div>
+        <div class="row"><span>Rooftop laser QKD link</span><b id="l-fso">–</b></div>
+        <div class="row"><span>Its key rate</span><b id="l-fsor">–</b></div>
+        <div class="muted" id="l-fsob"></div>
+        <div class="row"><span>Live key demand</span><b id="l-ev">–</b></div>
+        <div class="row"><span>Key buffer / spent</span><b id="l-buf">–</b></div>
+        <div class="muted" id="l-sp"></div>
+        <div class="muted">Rain, haze and smog only affect the dashed rooftop laser link; the fibres are underground. Each live Wikipedia edit spends 256 key bits. Rain, clouds, wind streaks, fog, smog tint and sun position on the map follow the live values.</div>
+        <div class="muted" id="l-src"></div><div class="muted" id="l-at"></div>
+      </section>
+      </div>
+      <div class="pane" id="pane-traffic" hidden></div>
+      <div class="pane" id="pane-perf" hidden>
+      <section id="readout" class="card" aria-label="Measured performance" hidden>
+        <h2>Measured, live</h2>
+        <div class="row"><span>Buildings</span><b id="r-b">–</b></div>
+        <div class="row"><span>Roads / rail</span><b id="r-r">–</b></div>
+        <div class="row"><span>Triangles in scene</span><b id="r-t">–</b></div>
+        <div class="row"><span>Triangles drawn</span><b id="r-td">–</b></div>
+        <div class="row"><span>Draw calls</span><b id="r-dc">–</b></div>
+        <div class="row"><span>FPS while moving</span><b id="r-fps">–</b></div>
+        <div class="row"><span>Build time</span><b id="r-bt">–</b></div>
+        <div class="muted">Tiles merged per 500 m, far tiles swap to box outlines, off-screen tiles are culled, frames only render on change.</div>
+      </section>
+      </div>
+      <div class="hint">Press D to hide or show this panel.</div>
     </div>
-    <div class="row"><span>Rooftop laser QKD link</span><b id="l-fso">–</b></div>
-    <div class="row"><span>Its key rate</span><b id="l-fsor">–</b></div>
-    <div class="muted" id="l-fsob"></div>
-    <div class="row"><span>Live key demand</span><b id="l-ev">–</b></div>
-    <div class="row"><span>Key buffer / spent</span><b id="l-buf">–</b></div>
-    <div class="muted" id="l-sp"></div>
-    <div class="muted">Rain, haze and smog only affect the dashed rooftop laser link; the fibres are underground. Each live Wikipedia edit spends 256 key bits. Rain, clouds, wind streaks, fog, smog tint and sun position on the map follow the live values.</div>
-    <div class="muted" id="l-src"></div><div class="muted" id="l-at"></div>
-  </section>
-  <section id="qaoa" class="card" aria-label="Quantum optimisation" hidden>
-    <h2>Relay placement: QAOA vs exact</h2>
-    <div id="q-body" class="muted">Loading…</div>
-  </section>
+  </aside>
+  <script>
+    // drawer: tabs + collapse, state kept in localStorage 'qq-drawer' as {"open":true,"tab":"net"}
+    (function () {
+      var d = document.getElementById('drawer'); if (!d) return;
+      var st = { open: true, tab: 'net' };
+      try { var j = JSON.parse(localStorage.getItem('qq-drawer') || 'null'); if (j) { st.open = j.open !== false; st.tab = j.tab || 'net'; } } catch (e) {}
+      var tabs = d.querySelectorAll('#tabs button[data-pane]'), tg = document.getElementById('d-toggle');
+      function save() { try { localStorage.setItem('qq-drawer', JSON.stringify(st)); } catch (e) {} }
+      function render() {
+        d.classList.toggle('collapsed', !st.open);
+        tg.textContent = st.open ? '›' : '‹'; tg.setAttribute('aria-expanded', String(st.open));
+        for (var i = 0; i < tabs.length; i++) {
+          var k = tabs[i].getAttribute('data-pane'), on = k === st.tab;
+          tabs[i].classList.toggle('on', on && st.open); tabs[i].setAttribute('aria-selected', String(on));
+          var p = document.getElementById('pane-' + k); if (p) p.hidden = !on;
+        }
+      }
+      for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener('click', function (ev) {
+        var k = ev.currentTarget.getAttribute('data-pane');
+        if (st.open && st.tab === k) st.open = false; else { st.tab = k; st.open = true; }
+        render(); save();
+      });
+      tg.addEventListener('click', function () { st.open = !st.open; render(); save(); });
+      document.addEventListener('keydown', function (e) {
+        if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { st.open = !st.open; render(); save(); }
+      });
+      render();
+    })();
+  </script>
   <div id="attr">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Everything else is a simulation.</div>
-  <script src="js/qkd.js?v=0805"></script>
-  <script type="module" src="js/city/city.js?v=0805"></script>
+  <script src="js/qkd.js?v=0900"></script>
+  <script type="module" src="js/city/city.js?v=0900"></script>
 </body>
 </html>

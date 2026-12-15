@@ -1,7 +1,7 @@
 {
   "simulation": true,
   "simulator": "Qiskit Aer (classical CPU)",
-  "note": "Small instance (10 qubits). No quantum speedup is claimed.",
+  "note": "Small instances (10-12 qubits), exact answers known by brute force. No quantum speedup is claimed.",
   "seed": 2026,
   "problems": [
     {
@@ -14,7 +14,7 @@
         "method": "brute force 1024 states",
         "best": "0000011100",
         "cost": -0.9333,
-        "time_ms": 10.49
+        "time_ms": 11.23
       },
       "qaoa": {
         "p": 2,
@@ -34,7 +34,7 @@
           -0.1253
         ],
         "optimizer": "COBYLA, 4 starts, maxiter 100, statevector expectation",
-        "time_s": 2.51,
+        "time_s": 1.8,
         "shots": 4096,
         "depth": 87
       },
@@ -42,176 +42,256 @@
       "bitstring_order": "character i = x_i (site i)",
       "sites": [
         {
-          "lat": 13.077362,
+          "lat": 13.077411,
           "lon": 80.240713,
+          "x": -1549.3,
+          "y": 1654.4,
           "w": 0.2667
         },
         {
-          "lat": 13.026277,
+          "lat": 13.026157,
           "lon": 80.265961,
+          "x": 1188.6,
+          "y": -4032.3,
           "w": 0.2
         },
         {
-          "lat": 13.080051,
+          "lat": 13.08011,
           "lon": 80.288213,
+          "x": 3601.6,
+          "y": 1953.8,
           "w": 0.1667
         },
         {
-          "lat": 13.035026,
+          "lat": 13.034934,
           "lon": 80.230411,
+          "x": -2666.4,
+          "y": -3058.4,
           "w": 0.2
         },
         {
-          "lat": 13.0583,
+          "lat": 13.058286,
           "lon": 80.265407,
+          "x": 1128.5,
+          "y": -467.5,
           "w": 0.4333
         },
         {
-          "lat": 13.080784,
+          "lat": 13.080845,
           "lon": 80.265167,
+          "x": 1102.5,
+          "y": 2035.4,
           "w": 0.3333
         },
         {
-          "lat": 13.043086,
+          "lat": 13.043021,
           "lon": 80.279603,
+          "x": 2667.9,
+          "y": -2161.2,
           "w": 0.2
         },
         {
-          "lat": 13.045407,
+          "lat": 13.04535,
           "lon": 80.248266,
+          "x": -730.2,
+          "y": -1902.8,
           "w": 0.5
         },
         {
-          "lat": 13.097426,
+          "lat": 13.097543,
           "lon": 80.242083,
+          "x": -1400.7,
+          "y": 3888.0,
           "w": 0.1333
         },
         {
-          "lat": 13.052376,
+          "lat": 13.052342,
           "lon": 80.220045,
+          "x": -3790.5,
+          "y": -1127.0,
           "w": 0.0667
         }
       ],
       "demand": [
         {
-          "lat": 13.078878,
-          "lon": 80.2547
+          "lat": 13.078933,
+          "lon": 80.2547,
+          "x": -32.5,
+          "y": 1823.2
         },
         {
-          "lat": 13.050034,
-          "lon": 80.2808
+          "lat": 13.049993,
+          "lon": 80.2808,
+          "x": 2797.7,
+          "y": -1387.7
         },
         {
-          "lat": 13.077834,
-          "lon": 80.244407
+          "lat": 13.077885,
+          "lon": 80.244407,
+          "x": -1148.7,
+          "y": 1707.0
         },
         {
-          "lat": 13.053721,
-          "lon": 80.250182
+          "lat": 13.053692,
+          "lon": 80.250182,
+          "x": -522.5,
+          "y": -977.3
         },
         {
-          "lat": 13.078679,
-          "lon": 80.265457
+          "lat": 13.078733,
+          "lon": 80.265457,
+          "x": 1133.9,
+          "y": 1801.0
         },
         {
-          "lat": 13.044686,
-          "lon": 80.263573
+          "lat": 13.044626,
+          "lon": 80.263573,
+          "x": 929.6,
+          "y": -1983.1
         },
         {
-          "lat": 13.029628,
-          "lon": 80.24577
+          "lat": 13.029518,
+          "lon": 80.24577,
+          "x": -1000.9,
+          "y": -3659.3
         },
         {
-          "lat": 13.057705,
-          "lon": 80.257741
+          "lat": 13.057689,
+          "lon": 80.257741,
+          "x": 297.2,
+          "y": -533.8
         },
         {
-          "lat": 13.052559,
-          "lon": 80.25098
+          "lat": 13.052526,
+          "lon": 80.25098,
+          "x": -435.9,
+          "y": -1106.6
         },
         {
-          "lat": 13.043375,
-          "lon": 80.279459
+          "lat": 13.043311,
+          "lon": 80.279459,
+          "x": 2652.3,
+          "y": -2129.0
         },
         {
-          "lat": 13.053799,
-          "lon": 80.263976
+          "lat": 13.05377,
+          "lon": 80.263976,
+          "x": 973.3,
+          "y": -968.6
         },
         {
-          "lat": 13.082267,
-          "lon": 80.281625
+          "lat": 13.082333,
+          "lon": 80.281625,
+          "x": 2887.2,
+          "y": 2200.5
         },
         {
-          "lat": 13.052038,
-          "lon": 80.25098
+          "lat": 13.052003,
+          "lon": 80.25098,
+          "x": -435.9,
+          "y": -1164.6
         },
         {
-          "lat": 13.033455,
-          "lon": 80.277379
+          "lat": 13.033358,
+          "lon": 80.277379,
+          "x": 2426.8,
+          "y": -3233.3
         },
         {
-          "lat": 13.029637,
-          "lon": 80.245657
+          "lat": 13.029527,
+          "lon": 80.245657,
+          "x": -1013.2,
+          "y": -3658.3
         },
         {
-          "lat": 13.088382,
-          "lon": 80.285374
+          "lat": 13.088468,
+          "lon": 80.285374,
+          "x": 3293.7,
+          "y": 2881.2
         },
         {
-          "lat": 13.079115,
-          "lon": 80.256802
+          "lat": 13.079171,
+          "lon": 80.256802,
+          "x": 195.4,
+          "y": 1849.6
         },
         {
-          "lat": 13.045163,
-          "lon": 80.240168
+          "lat": 13.045105,
+          "lon": 80.240168,
+          "x": -1608.4,
+          "y": -1930.0
         },
         {
-          "lat": 13.078888,
-          "lon": 80.251687
+          "lat": 13.078943,
+          "lon": 80.251687,
+          "x": -359.3,
+          "y": 1824.3
         },
         {
-          "lat": 13.053464,
-          "lon": 80.224116
+          "lat": 13.053434,
+          "lon": 80.224116,
+          "x": -3349.0,
+          "y": -1005.9
         },
         {
-          "lat": 13.068132,
-          "lon": 80.271275
+          "lat": 13.06815,
+          "lon": 80.271275,
+          "x": 1764.8,
+          "y": 626.9
         },
         {
-          "lat": 13.044654,
-          "lon": 80.266911
+          "lat": 13.044595,
+          "lon": 80.266911,
+          "x": 1291.6,
+          "y": -1986.6
         },
         {
-          "lat": 13.07574,
-          "lon": 80.233915
+          "lat": 13.075784,
+          "lon": 80.233915,
+          "x": -2286.5,
+          "y": 1473.9
         },
         {
-          "lat": 13.034384,
-          "lon": 80.237593
+          "lat": 13.03429,
+          "lon": 80.237593,
+          "x": -1887.6,
+          "y": -3129.9
         },
         {
-          "lat": 13.048467,
-          "lon": 80.253665
+          "lat": 13.048421,
+          "lon": 80.253665,
+          "x": -144.8,
+          "y": -1562.1
         },
         {
-          "lat": 13.080868,
-          "lon": 80.270937
+          "lat": 13.080929,
+          "lon": 80.270937,
+          "x": 1728.2,
+          "y": 2044.7
         },
         {
-          "lat": 13.039474,
-          "lon": 80.24705
+          "lat": 13.039398,
+          "lon": 80.24705,
+          "x": -862.1,
+          "y": -2563.2
         },
         {
-          "lat": 13.066001,
-          "lon": 80.243483
+          "lat": 13.066012,
+          "lon": 80.243483,
+          "x": -1248.9,
+          "y": 389.7
         },
         {
-          "lat": 13.065987,
-          "lon": 80.243633
+          "lat": 13.065999,
+          "lon": 80.243633,
+          "x": -1232.6,
+          "y": 388.2
         },
         {
-          "lat": 13.078738,
-          "lon": 80.250077
+          "lat": 13.078792,
+          "lon": 80.250077,
+          "x": -533.9,
+          "y": 1807.6
         }
       ],
       "before": {
@@ -234,6 +314,961 @@
         "mean_km": 1.454,
         "rule": "QAOA best sampled bitstring"
       }
+    },
+    {
+      "id": "signals",
+      "title": "Green-wave signal offsets",
+      "plain": "Set the start-of-green offsets of 5 real traffic signals along one primary road in central Chennai so a car at 30 km/h meets green at each one (90 s cycle, 45 s green).",
+      "n_qubits": 10,
+      "encoding": "2-bit binary per signal (no one-hot penalty needed): offset = [0, 22.5, 45, 67.5][x_2k + 2 x_2k+1]. Cost = sum over consecutive pairs of (m_fwd/22.5)^2 + 0.5*(m_rev/22.5)^2, where m is the circular mismatch (mod 90 s) between the offset difference and the travel time at 30 km/h. Only relative offsets matter, so 4 global shifts of the same plan are equally optimal.",
+      "classical": {
+        "method": "brute force 1024 states",
+        "best": "0100010000",
+        "cost": 1.3062,
+        "time_ms": 4.28
+      },
+      "qaoa": {
+        "p": 2,
+        "cost": 1.3062,
+        "approx_ratio": 1.0,
+        "approx_ratio_expectation": 0.6865,
+        "prob_optimal": 0.0239,
+        "prob_optimal_statevector": 0.0225,
+        "prob_optimal_uniform_guess": 0.0039,
+        "n_optimal_states": 4,
+        "found_optimal": true,
+        "gamma": [
+          0.3703,
+          0.1273
+        ],
+        "beta": [
+          0.6292,
+          0.7073
+        ],
+        "optimizer": "COBYLA, 3 starts, maxiter 100, statevector expectation",
+        "cost_terms": 20,
+        "max_term_order": 4,
+        "time_s": 1.53,
+        "shots": 4096,
+        "depth": 68,
+        "best_bitstring": "1011101111"
+      },
+      "approx_ratio_definition": "(C_max - C) / (C_max - C_min) over all 1024 states; 1 = optimal",
+      "bitstring_order": "character 2k, 2k+1 = the two bits of signal k (low bit first)",
+      "chain": {
+        "road": "OSM primary/trunk ways, path found by Dijkstra between two signals; signals within 30 m",
+        "gaps_m": [
+          455.9,
+          291.7,
+          418.1,
+          626.4
+        ],
+        "travel_s": [
+          54.7,
+          35.0,
+          50.2,
+          75.2
+        ],
+        "path": [
+          [
+            -2289.3,
+            1487.2
+          ],
+          [
+            -2282.4,
+            1488.5
+          ],
+          [
+            -2212.8,
+            1503.5
+          ],
+          [
+            -2129.0,
+            1521.5
+          ],
+          [
+            -2080.3,
+            1530.9
+          ],
+          [
+            -1966.9,
+            1552.6
+          ],
+          [
+            -1842.8,
+            1579.1
+          ],
+          [
+            -1838.1,
+            1580.2
+          ],
+          [
+            -1831.2,
+            1581.9
+          ],
+          [
+            -1794.0,
+            1591.1
+          ],
+          [
+            -1753.0,
+            1601.2
+          ],
+          [
+            -1740.3,
+            1604.3
+          ],
+          [
+            -1685.8,
+            1618.7
+          ],
+          [
+            -1627.0,
+            1634.0
+          ],
+          [
+            -1620.3,
+            1636.1
+          ],
+          [
+            -1593.5,
+            1642.7
+          ],
+          [
+            -1560.2,
+            1651.3
+          ],
+          [
+            -1549.3,
+            1654.4
+          ],
+          [
+            -1525.8,
+            1659.1
+          ],
+          [
+            -1486.9,
+            1666.9
+          ],
+          [
+            -1444.1,
+            1676.7
+          ],
+          [
+            -1428.0,
+            1680.3
+          ],
+          [
+            -1395.2,
+            1686.6
+          ],
+          [
+            -1378.9,
+            1688.6
+          ],
+          [
+            -1311.4,
+            1697.4
+          ],
+          [
+            -1228.7,
+            1708.1
+          ],
+          [
+            -1192.5,
+            1712.9
+          ],
+          [
+            -1148.0,
+            1718.7
+          ],
+          [
+            -1117.7,
+            1721.3
+          ],
+          [
+            -1045.9,
+            1726.6
+          ],
+          [
+            -1028.4,
+            1728.0
+          ],
+          [
+            -973.3,
+            1732.3
+          ],
+          [
+            -967.7,
+            1732.8
+          ],
+          [
+            -964.6,
+            1733.0
+          ],
+          [
+            -948.1,
+            1736.0
+          ],
+          [
+            -935.1,
+            1738.3
+          ],
+          [
+            -881.0,
+            1748.8
+          ],
+          [
+            -872.9,
+            1750.3
+          ],
+          [
+            -848.2,
+            1754.2
+          ],
+          [
+            -798.6,
+            1761.3
+          ],
+          [
+            -770.7,
+            1767.9
+          ],
+          [
+            -743.5,
+            1774.3
+          ],
+          [
+            -668.7,
+            1792.2
+          ],
+          [
+            -664.0,
+            1793.2
+          ],
+          [
+            -648.5,
+            1796.0
+          ],
+          [
+            -595.7,
+            1806.5
+          ],
+          [
+            -550.5,
+            1816.7
+          ],
+          [
+            -545.0,
+            1818.0
+          ],
+          [
+            -531.2,
+            1820.9
+          ]
+        ]
+      },
+      "assumptions": "Fixed 90 s cycle, 45 s green, 30 km/h, no queues or turning traffic; a platoon arriving m seconds off its green has fraction m/45 stopped (uniform platoon over the green).",
+      "before": {
+        "offsets_s": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mismatch_s_forward": [
+          35.3,
+          35.0,
+          39.8,
+          14.8
+        ],
+        "mismatch_s_reverse": [
+          35.3,
+          35.0,
+          39.8,
+          14.8
+        ],
+        "total_mismatch_s": 249.9,
+        "stops_per_vehicle_forward": 2.777,
+        "stops_per_vehicle_reverse": 2.777,
+        "cost": 12.6744,
+        "rule": "all offsets 0 (uncoordinated)"
+      },
+      "after": {
+        "offsets_s": [
+          22.5,
+          67.5,
+          22.5,
+          67.5,
+          67.5
+        ],
+        "mismatch_s_forward": [
+          9.7,
+          10.0,
+          5.2,
+          14.8
+        ],
+        "mismatch_s_reverse": [
+          9.7,
+          10.0,
+          5.2,
+          14.8
+        ],
+        "total_mismatch_s": 79.4,
+        "stops_per_vehicle_forward": 0.882,
+        "stops_per_vehicle_reverse": 0.882,
+        "cost": 1.3062,
+        "rule": "QAOA best sampled bitstring"
+      },
+      "classical_after": {
+        "offsets_s": [
+          45.0,
+          0.0,
+          45.0,
+          0.0,
+          0.0
+        ],
+        "mismatch_s_forward": [
+          9.7,
+          10.0,
+          5.2,
+          14.8
+        ],
+        "mismatch_s_reverse": [
+          9.7,
+          10.0,
+          5.2,
+          14.8
+        ],
+        "total_mismatch_s": 79.4,
+        "stops_per_vehicle_forward": 0.882,
+        "stops_per_vehicle_reverse": 0.882,
+        "cost": 1.3062,
+        "rule": "brute-force optimum"
+      },
+      "apply": {
+        "cycle_s": 90.0,
+        "green_s": 45.0,
+        "speed_kmh": 30,
+        "signals": [
+          {
+            "signal_index": 9,
+            "x": -2289.3,
+            "y": 1487.2,
+            "lat": 13.075904,
+            "lon": 80.233889,
+            "offset_s": 22.5
+          },
+          {
+            "signal_index": 8,
+            "x": -1842.8,
+            "y": 1579.1,
+            "lat": 13.076733,
+            "lon": 80.238006,
+            "offset_s": 67.5
+          },
+          {
+            "signal_index": 7,
+            "x": -1560.2,
+            "y": 1651.3,
+            "lat": 13.077383,
+            "lon": 80.240612,
+            "offset_s": 22.5
+          },
+          {
+            "signal_index": 6,
+            "x": -1148.0,
+            "y": 1718.7,
+            "lat": 13.077991,
+            "lon": 80.244413,
+            "offset_s": 67.5
+          },
+          {
+            "signal_index": 5,
+            "x": -531.2,
+            "y": 1820.9,
+            "lat": 13.078912,
+            "lon": 80.250101,
+            "offset_s": 67.5
+          }
+        ]
+      },
+      "caveat": "QAOA's plan is a global time shift of the brute-force plan (same cost; only relative offsets matter). Compare prob_optimal with prob_optimal_uniform_guess; no quantum speedup is claimed."
+    },
+    {
+      "id": "routes",
+      "title": "Fibre-route selection",
+      "plain": "Route 4 QKD key links between relay sites over a coarse fibre graph. Each link picks one of its 3 shortest paths; no fibre span may carry more than 2 links.",
+      "n_qubits": 12,
+      "encoding": "One-hot: x_(pair,k)=1 means pair uses its k-th shortest path (4 pairs x 3 = 12 qubits). Cost = total km + 3.0*sum_e max(0, load_e - 2) + 20.0*sum_pairs (sum_k x - 1)^2. The capacity term is exact (not a quadratic surrogate): the cost Hamiltonian is taken from the full cost table by a Walsh-Hadamard transform, so it has multi-qubit Z terms (CNOT ladders; see qaoa.max_term_order).",
+      "classical": {
+        "method": "brute force 4096 states",
+        "best": "010100100100",
+        "cost": 20.3188,
+        "time_ms": 16.5
+      },
+      "qaoa": {
+        "p": 2,
+        "cost": 20.3188,
+        "approx_ratio": 1.0,
+        "approx_ratio_expectation": 0.9166,
+        "prob_optimal": 0.0017,
+        "prob_optimal_statevector": 0.0011,
+        "prob_optimal_uniform_guess": 0.0002,
+        "n_optimal_states": 1,
+        "found_optimal": true,
+        "gamma": [
+          2.9407,
+          0.5158
+        ],
+        "beta": [
+          0.5613,
+          -0.453
+        ],
+        "optimizer": "COBYLA, 3 starts, maxiter 100, statevector expectation",
+        "cost_terms": 148,
+        "max_term_order": 7,
+        "time_s": 13.07,
+        "shots": 4096,
+        "depth": 677,
+        "prob_valid": 0.261,
+        "best_bitstring": "010100100100"
+      },
+      "approx_ratio_definition": "(C_max - C) / (C_max - C_min) over all 4096 states; 1 = optimal",
+      "bitstring_order": "character 3*pair + k = path k of pair (pair order as in apply.pairs)",
+      "graph": {
+        "nodes": [
+          {
+            "site": 0,
+            "x": -1549.3,
+            "y": 1654.4,
+            "lat": 13.077411,
+            "lon": 80.240713
+          },
+          {
+            "site": 1,
+            "x": 1188.6,
+            "y": -4032.3,
+            "lat": 13.026157,
+            "lon": 80.265961
+          },
+          {
+            "site": 2,
+            "x": 3601.6,
+            "y": 1953.8,
+            "lat": 13.08011,
+            "lon": 80.288213
+          },
+          {
+            "site": 3,
+            "x": -2666.4,
+            "y": -3058.4,
+            "lat": 13.034934,
+            "lon": 80.230411
+          },
+          {
+            "site": 4,
+            "x": 1128.5,
+            "y": -467.5,
+            "lat": 13.058286,
+            "lon": 80.265407
+          },
+          {
+            "site": 5,
+            "x": 1102.5,
+            "y": 2035.4,
+            "lat": 13.080845,
+            "lon": 80.265167
+          },
+          {
+            "site": 6,
+            "x": 2667.9,
+            "y": -2161.2,
+            "lat": 13.043021,
+            "lon": 80.279603
+          },
+          {
+            "site": 7,
+            "x": -730.2,
+            "y": -1902.8,
+            "lat": 13.04535,
+            "lon": 80.248266
+          },
+          {
+            "site": 8,
+            "x": -1400.7,
+            "y": 3888.0,
+            "lat": 13.097543,
+            "lon": 80.242083
+          },
+          {
+            "site": 9,
+            "x": -3790.5,
+            "y": -1127.0,
+            "lat": 13.052342,
+            "lon": 80.220045
+          }
+        ],
+        "edges": [
+          {
+            "a": 0,
+            "b": 4,
+            "km": 3.417
+          },
+          {
+            "a": 0,
+            "b": 5,
+            "km": 2.679
+          },
+          {
+            "a": 0,
+            "b": 8,
+            "km": 2.239
+          },
+          {
+            "a": 0,
+            "b": 9,
+            "km": 3.572
+          },
+          {
+            "a": 1,
+            "b": 3,
+            "km": 3.976
+          },
+          {
+            "a": 1,
+            "b": 4,
+            "km": 3.565
+          },
+          {
+            "a": 1,
+            "b": 6,
+            "km": 2.385
+          },
+          {
+            "a": 1,
+            "b": 7,
+            "km": 2.866
+          },
+          {
+            "a": 2,
+            "b": 4,
+            "km": 3.461
+          },
+          {
+            "a": 2,
+            "b": 5,
+            "km": 2.5
+          },
+          {
+            "a": 2,
+            "b": 6,
+            "km": 4.22
+          },
+          {
+            "a": 3,
+            "b": 7,
+            "km": 2.255
+          },
+          {
+            "a": 3,
+            "b": 9,
+            "km": 2.235
+          },
+          {
+            "a": 4,
+            "b": 5,
+            "km": 2.503
+          },
+          {
+            "a": 4,
+            "b": 6,
+            "km": 2.289
+          },
+          {
+            "a": 4,
+            "b": 7,
+            "km": 2.348
+          },
+          {
+            "a": 4,
+            "b": 8,
+            "km": 5.037
+          },
+          {
+            "a": 5,
+            "b": 8,
+            "km": 3.114
+          },
+          {
+            "a": 6,
+            "b": 7,
+            "km": 3.408
+          },
+          {
+            "a": 7,
+            "b": 9,
+            "km": 3.157
+          }
+        ],
+        "rule": "3-nearest-neighbour graph over the 10 relay candidate sites, straight-line km"
+      },
+      "pair_selection": "first 4 pairs (among the 3 QAOA relays + next 2 candidate sites) whose shortest paths overload a span, so the instance is not trivial",
+      "candidates": [
+        {
+          "from": 5,
+          "to": 6,
+          "paths": [
+            {
+              "sites": [
+                5,
+                4,
+                6
+              ],
+              "km": 4.792
+            },
+            {
+              "sites": [
+                5,
+                2,
+                6
+              ],
+              "km": 6.72
+            },
+            {
+              "sites": [
+                5,
+                2,
+                4,
+                6
+              ],
+              "km": 8.25
+            }
+          ]
+        },
+        {
+          "from": 5,
+          "to": 7,
+          "paths": [
+            {
+              "sites": [
+                5,
+                4,
+                7
+              ],
+              "km": 4.851
+            },
+            {
+              "sites": [
+                5,
+                4,
+                6,
+                7
+              ],
+              "km": 8.2
+            },
+            {
+              "sites": [
+                5,
+                2,
+                4,
+                7
+              ],
+              "km": 8.31
+            }
+          ]
+        },
+        {
+          "from": 5,
+          "to": 0,
+          "paths": [
+            {
+              "sites": [
+                5,
+                0
+              ],
+              "km": 2.679
+            },
+            {
+              "sites": [
+                5,
+                8,
+                0
+              ],
+              "km": 5.353
+            },
+            {
+              "sites": [
+                5,
+                4,
+                0
+              ],
+              "km": 5.92
+            }
+          ]
+        },
+        {
+          "from": 5,
+          "to": 1,
+          "paths": [
+            {
+              "sites": [
+                5,
+                4,
+                1
+              ],
+              "km": 6.068
+            },
+            {
+              "sites": [
+                5,
+                4,
+                6,
+                1
+              ],
+              "km": 7.177
+            },
+            {
+              "sites": [
+                5,
+                4,
+                7,
+                1
+              ],
+              "km": 7.718
+            }
+          ]
+        }
+      ],
+      "before": {
+        "total_km": 18.391,
+        "max_edge_load": 3,
+        "paths_over_capacity": 1,
+        "one_hot_ok": true,
+        "path_choice": [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "cost": 21.3906,
+        "rule": "every pair takes its shortest path"
+      },
+      "after": {
+        "total_km": 20.319,
+        "max_edge_load": 2,
+        "paths_over_capacity": 0,
+        "one_hot_ok": true,
+        "path_choice": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "cost": 20.3188,
+        "rule": "QAOA best sampled bitstring"
+      },
+      "classical_after": {
+        "total_km": 20.319,
+        "max_edge_load": 2,
+        "paths_over_capacity": 0,
+        "one_hot_ok": true,
+        "path_choice": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ]
+        ],
+        "cost": 20.3188,
+        "rule": "brute-force optimum"
+      },
+      "apply": {
+        "capacity": 2,
+        "pairs": [
+          {
+            "from": 5,
+            "to": 6,
+            "path_sites": [
+              5,
+              2,
+              6
+            ],
+            "path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                3601.6,
+                1953.8
+              ],
+              [
+                2667.9,
+                -2161.2
+              ]
+            ],
+            "km": 6.72,
+            "candidate": 1,
+            "before_path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                1128.5,
+                -467.5
+              ],
+              [
+                2667.9,
+                -2161.2
+              ]
+            ],
+            "before_km": 4.792,
+            "valid_choice": true
+          },
+          {
+            "from": 5,
+            "to": 7,
+            "path_sites": [
+              5,
+              4,
+              7
+            ],
+            "path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                1128.5,
+                -467.5
+              ],
+              [
+                -730.2,
+                -1902.8
+              ]
+            ],
+            "km": 4.851,
+            "candidate": 0,
+            "before_path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                1128.5,
+                -467.5
+              ],
+              [
+                -730.2,
+                -1902.8
+              ]
+            ],
+            "before_km": 4.851,
+            "valid_choice": true
+          },
+          {
+            "from": 5,
+            "to": 0,
+            "path_sites": [
+              5,
+              0
+            ],
+            "path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                -1549.3,
+                1654.4
+              ]
+            ],
+            "km": 2.679,
+            "candidate": 0,
+            "before_path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                -1549.3,
+                1654.4
+              ]
+            ],
+            "before_km": 2.679,
+            "valid_choice": true
+          },
+          {
+            "from": 5,
+            "to": 1,
+            "path_sites": [
+              5,
+              4,
+              1
+            ],
+            "path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                1128.5,
+                -467.5
+              ],
+              [
+                1188.6,
+                -4032.3
+              ]
+            ],
+            "km": 6.068,
+            "candidate": 0,
+            "before_path": [
+              [
+                1102.5,
+                2035.4
+              ],
+              [
+                1128.5,
+                -467.5
+              ],
+              [
+                1188.6,
+                -4032.3
+              ]
+            ],
+            "before_km": 6.068,
+            "valid_choice": true
+          }
+        ]
+      },
+      "caveat": "4096 shots over 4096 states: the best sample can be optimal partly by sampling alone. Compare prob_optimal with prob_optimal_uniform_guess; no quantum speedup is claimed."
     }
-  ]
+  ],
+  "coordinates": "x, y in metres from the bbox centre, x east-positive, y north-positive (same as results/osm/signals.json; three.js scene uses x, z = -y). lat = lat0 + y/110950, lon = lon0 + x/(111320 cos 13.0625), as in js/city/city.js ll()."
 }
