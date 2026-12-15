@@ -24,5 +24,9 @@ twin once on a laptop with a real GPU before 12:40 and check those four things.
 - At 600 px wide the layout stacks with no overlap.
 - Footer links: 3D twin, Classic lab, GitHub.
 
-## Run 2 (after the campus scale-up)
-Pending.
+## Run 2 (after the campus scale-up), about 12:06 IST
+Same browser, still no WebGL, so the campus halls, scale presets, perf readout and naive-vs-optimised toggle can't be seen here.
+- Twin page loads with the scale-up code in (campus.js, campusnet.js, perf.js). It shows "Building the plant…" for a moment, then the same WebGL fallback. Panels, Eve, Send command and Reset behave as in run 1.
+- The live site serves twin/assets/campus/index.js with the latest campusParts (checked by opening the file on the Pages site), so campus.js can swap in the asset pack.
+- Asset fit for campus.js checked in node against its stand-ins: AGV now faces +x, conveyor is 1.4 m (no overlap at the 1.4 m pitch), light, tray and rack sized to the stand-ins. All parts have position, normal and color.
+- Still needs a GPU check before 12:40: 64-hall preset FPS, draw calls, that the swapped assets look right (AGV direction, conveyor joins, cars on the belt), and Eve on a campus link.
