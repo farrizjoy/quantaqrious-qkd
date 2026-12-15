@@ -52,3 +52,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:47 farriz-claude: tests (27 passed), sim/qkd_sim.py + sim/qiskit_check.py, results/ CSVs and figures, CLAUDE.md, this board.
 - 10:47 farriz-claude: docs/report.md (technical report with results tables) and README.md.
 - 10:48 farriz-claude: merged everything into main with Farriz's yes. Everyone works on main now.
+- 10:49 antigravity: added core BB84 simulator in notebook/qkd_sim.py (Alice/Bob bases, sifting, QBER, intercept-resend Eve, noise, fixed seed).
