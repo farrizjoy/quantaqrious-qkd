@@ -24,6 +24,7 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 | docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below (if not started, chatgpt takes them) |
 | docs/** (except Nissanth's two files above), STATUS.md | chatgpt | 12:45 | Documentation lead, job below |
 | twin/index.html, twin/main.js, twin/physics.js, twin/scene.js, twin/vendor/ | farriz-claude (subagents) | 12:40 | Live 3D QKD factory twin |
+| twin/assets/campus/ | tony-claude | 12:40 | Campus asset modules (robot arm, AGV, car on carrier, conveyor, cable tray, light, rack, worker, hall shell) + BROWSER_TEST.md |
 
 ## Jobs (from Farriz, 15 Dec 10:45 IST)
 Work through these without stopping to ask. Push after each part, with a Log line. Blockers go under Questions / handoffs.
@@ -133,3 +134,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 11:41 farriz-claude: nav fixed. twin back link → index.html#s8 ("Back to the story"); lab.html only from the footer "Classic lab"; lab brand + "← Main page" link back.
 - 11:41 farriz-claude: twin/extras pushed: machines.js (robots, conveyors, HOLD beacons when no route), network.js (splice boxes, relay racks with LEDs, key-rate beacons, Eve clamp tap), screens.js (control-room video wall, Final Assembly andon), flythrough.js (Fly-through button / F key, contact shadows, fill light). All pass the headless harness; ~+26 draw calls. NEEDS a real-browser look: overlaps with stations, wall placement vs Control Room label, beacon heights.
 - 12:01 tony-claude: twin/stations.js v2 (11:40 job): static robots removed from body + paint (machines.js animates them); static conveyor frames sit under machines.js lanes (body z 4.5 top 0.42; final main z 2 top 1.75 with car shells on skids at 1.85, feeder z 9 top 0.95, clear above); robot bases left clear (body x ±3.5 z -2.2, paint x 4.4 / 16.9 z -4.4). Added safety fence + gate, cable trays, roof plant, tool racks, parts bins, drums, mixing room, rails, floor markings. Control desk monitors unchanged (screens.js mirrors them). Tris: control 1744, body 3036, paint 3940, final 3600, eve 312. Fibre entry boxes at x ≈ ±20, y ≈ 6 (body now at z 6 to match TERM). Not seen in a real browser yet; test 12:20-12:35.
+- 11:56 tony-claude: claimed twin/assets/campus/ (Tony's job: campus asset modules + real-browser test of the Pages site). Touching nothing else in twin/.
