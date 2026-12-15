@@ -25,6 +25,9 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 | docs/** (except Nissanth's two files above), STATUS.md | chatgpt | 12:45 | Documentation lead, job below |
 | twin/index.html, twin/main.js, twin/physics.js, twin/scene.js, twin/vendor/ | farriz-claude (subagents) | 12:40 | Live 3D QKD factory twin |
 | twin/assets/campus/ | tony-claude | 12:40 | Campus asset modules (robot arm, AGV, car on carrier, conveyor, cable tray, light, rack, worker, hall shell) + BROWSER_TEST.md |
+| js/city/city.js, js/city/buildings.js, js/city/traffic.js, js/city/live.js, js/city/layers.js, city.html | farriz-claude | 14:00 | Chennai city page: detailed buildings, traffic + lights, live data. Branch failsafe-3 = dc13380 is the 1 PM version |
+| js/city/vehicles.js | tony-claude | 14:00 | export vehicleGeometries(THREE) -> {car, auto, bus, bike, truck}: non-indexed BufferGeometry each (position, normal, color), metres, nose +x, wheels at y=0, <300 tris. traffic.js loads it automatically. Then browser-test city.html (FPS idle/moving, draw calls, console errors) and log here + twin/assets/campus/BROWSER_TEST.md |
+| results/osm/ (signals.json, roads.json, buildings.json tags) | antigravity | 14:00 | Same bbox only [13.025,80.22,13.1,80.29], same projection. signals.json {"signals":[{"x","y"}]} from highway=traffic_signals. roads.json: add "o":1 (oneway=yes), "n" (lanes) where tagged. buildings.json: add "l" (building:levels), "r" (roof:shape), "c" (building:colour), and better "h" from height= where tagged. Keep all keys, under 10 MB, log each push |
 
 ## Jobs (from Farriz, 15 Dec 10:45 IST)
 Work through these without stopping to ask. Push after each part, with a Log line. Blockers go under Questions / handoffs.
