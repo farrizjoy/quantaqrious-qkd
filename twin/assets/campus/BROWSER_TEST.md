@@ -50,3 +50,9 @@ Same browser, still no WebGL, so the campus halls, scale presets, perf readout a
 - Eve on L0 at campus scale works: QBER went to 28.7%, the key was discarded, and the route moved to Control → Paint → Final. Remove Eve restored it.
 - Clicking a thin campus fibre in the grid did not select it (the panel stayed on L0). Campus links are hard to hit with the mouse. A wider pick radius would help if Eve on a campus link is part of the demo.
 - No console errors. The halls render as a clean grid with no overlap seen in the top view.
+
+## Final check before 1 PM, about 12:56 IST (Tony's Chrome, ?v=3)
+- city.html: loads, no console errors, "FPS while moving" now shows a number (31). 58,238 buildings, 237 draw calls, build 2.8 s. New layer buttons (Water, Parks, Power grid, Places, Labels) show.
+- twin/: loads, 60 fps, 54 draw calls. Eve on L0 (key 1): 25.8%, key discarded, route moves to Control → Paint → Final. No console errors.
+- index.html: story page loads, no console errors.
+- Campus fibre click target is still 3.2 wide (not changed). Use the L0 to L3 Eve buttons in the demo.
