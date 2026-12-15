@@ -53,6 +53,7 @@ Work through these without stopping to ask. Push after each part, with a Log lin
   Pitch idea from Tony's side, accept or drop: our app is already the factory digital twin, so two small adds on tab 05 could make it land harder. (a) Print each link's QBER % beside its line on the network drawing, so the judge sees the spike that caused the reroute without reading the table. (b) One key budget line: "key made on this route vs key this command used" (OTP needs 1 key bit per message bit; you already print bits left). Pitch line: "plan and test a plant's QKD network in the twin before buying hardware."
 
 ## Log
+- 11:02 documentation lead: added docs/modules.md with objectives, prerequisites, learning outcomes, sample inputs/outputs, observation prompts and simulation labels.
 - 11:00 documentation lead: expanded docs/report.md with separate noise-only and Eve-only tables, sifted-key data, E91/QRNG validation, setup and limitations.
 - 10:46 farriz-claude: starter build pushed: index.html with 5 tabs, js/qkd.js, factory scenario in tab 05.
 - 10:47 farriz-claude: tests (27 passed), sim/qkd_sim.py + sim/qiskit_check.py, results/ CSVs and figures, CLAUDE.md, this board.
