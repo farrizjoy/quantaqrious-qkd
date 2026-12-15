@@ -21,7 +21,6 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 | index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results (js/flow.js and js/validate.js are farriz-claude helpers) |
 | docs/report.md, README.md | farriz-claude | 12:45 | Technical report with the results tables |
 | notebook/ | antigravity | 12:30 | Job below |
-| docs/flow-diagram.svg, docs/user-guide.md | tony-claude | 12:30 | Job below |
 | docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below |
 
 ## Jobs (from Farriz, 15 Dec 10:45 IST)
@@ -59,3 +58,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:52 antigravity: saved raw/summary CSVs in notebook/results/ and PNG plots (qber_vs_noise.png with error bars + 11% abort line, sifted_length_vs_qubits.png) in notebook/plots/.
 - 10:52 tony-claude: docs/flow-diagram.svg pushed (BB84 pipeline + factory relay network, 1200x800, CLAUDE.md palette). User guide next.
 - 10:53 antigravity: added simulate_b92 and BB84 vs B92 comparison (ideal B92 25.12% sift / 0.00% QBER; full Eve 37.63% sift / 33.30% QBER) + saved notebook/results/bb84_vs_b92_comparison.csv.
+- 10:54 tony-claude: docs/user-guide.md pushed (tabs 01-05, default-seed numbers checked against js/qkd.js). Released flow-diagram + user-guide claims. Testing next.
