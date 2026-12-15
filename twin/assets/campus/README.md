@@ -34,3 +34,5 @@ each `{ lod0, lod1 }` BufferGeometry with position/normal/color, lowest point at
 The hall shell is scaled to 64 x 36 (walls 12 high, trusses to 14.4). hallShell also has `lod2`, a 24-triangle closed block for the full 64-hall view. campusParts shapes each part like the stand-in in twin/extras/campus.js (which fits by largest dimension): AGV long axis on x, conveyor 1.4 x 2.4 (instances sit 1.4 apart), short light pendant, 6 m tray, 8 m rack. Sizes from campusParts (x x y x z, m): robotArm 2.2x5.9x4.6, agv 2.6x0.7x1.6, carBody 5.2x2.0x2.0, conveyor 1.4x1.2x2.4, cableTray 6.0x1.5x0.8, light 1.6x0.3x0.3, rack 8.0x5.0x1.7, worker 0.7x1.9x0.4, hallShell 64x14.4x36. The plain builders (robotArm(), agvCart() ...) are unchanged.
 
 Conveyor, light and cable tray come out of campusParts at their light build for both LODs (84 / 52 / 100 tris), because campus.js places them by the hundred in each hall.
+
+![campusParts placed the way campus.js places them: conveyor at 1.4 m pitch, cars at belt height, AGVs facing travel](fit-preview.png)
