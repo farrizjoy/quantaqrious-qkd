@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chennai city QKD network · simulation · QuantaQrious</title>
+  <meta name="theme-color" content="#ffffff">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Space+Grotesk:wght@600&amp;display=swap">
+  <style>
+    html,body{margin:0;height:100%;background:#fff;color:#111318;font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+    #stage{position:fixed;inset:0}
+    .top{position:fixed;left:12px;right:12px;top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;pointer-events:none}
+    .top>*{pointer-events:auto}
+    .top a{color:#1f45d6;text-decoration:none;font-weight:500;background:#fff;border:1px solid #e3e6ee;border-radius:8px;padding:5px 10px}
+    h1{font:600 18px 'Space Grotesk',sans-serif;margin:0;background:#fff;padding:4px 10px;border-radius:8px;border:1px solid #e3e6ee}
+    .badge{font-size:12px;font-weight:600;color:#1f45d6;background:#e8edfc;border-radius:99px;padding:3px 10px}
+    .card{position:fixed;background:rgba(255,255,255,.95);border:1px solid #e3e6ee;border-radius:12px;padding:12px 14px;max-width:300px;font-size:13px}
+    #readout{left:12px;bottom:12px}
+    #net{right:12px;top:60px}
+    #qaoa{right:12px;bottom:28px}
+    .card h2{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 6px}
+    .row{display:flex;justify-content:space-between;gap:16px}
+    .row b{font:600 13px 'JetBrains Mono',monospace}
+    .muted{color:#5b6170;font-size:12px}
+    .ok{color:#12804b;font-weight:600}.bad{color:#c62828;font-weight:600}
+    button{font:500 13px Inter,sans-serif;border:1px solid #e3e6ee;background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer;margin:6px 6px 0 0}
+    button.on{background:#e8edfc;border-color:#1f45d6;color:#1f45d6}
+    #status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#5b6170;font-size:15px}
+    #attr{position:fixed;right:8px;bottom:4px;font-size:11px;color:#5b6170;background:rgba(255,255,255,.9);padding:1px 6px;border-radius:4px}
+    #attr a{color:#5b6170}
+    @media (max-width:700px){#qaoa{display:none}#net{top:auto;bottom:150px}}
+  </style>
+  <script type="importmap">{"imports":{"three":"./twin/vendor/three.module.min.js","three/addons/":"./twin/vendor/"}}</script>
+</head>
+<body>
+  <div id="stage" aria-label="3D map of central Chennai with a simulated QKD fibre network"></div>
+  <div id="status" aria-live="polite">Loading map data…</div>
+  <header class="top">
+    <a href="twin/index.html">← Factory twin</a>
+    <h1>Central Chennai: city QKD network</h1>
+    <span class="badge">Simulation</span>
+  </header>
+  <section id="readout" class="card" aria-label="Measured performance" hidden>
+    <h2>Measured, live</h2>
+    <div class="row"><span>Buildings</span><b id="r-b">–</b></div>
+    <div class="row"><span>Roads / rail</span><b id="r-r">–</b></div>
+    <div class="row"><span>Triangles in scene</span><b id="r-t">–</b></div>
+    <div class="row"><span>Triangles drawn</span><b id="r-td">–</b></div>
+    <div class="row"><span>Draw calls</span><b id="r-dc">–</b></div>
+    <div class="row"><span>FPS while moving</span><b id="r-fps">–</b></div>
+    <div class="row"><span>Build time</span><b id="r-bt">–</b></div>
+    <div class="muted">Tiles merged per 500 m, far tiles swap to box outlines, off-screen tiles are culled, frames only render on change.</div>
+  </section>
+  <section id="net" class="card" aria-label="QKD network" hidden>
+    <h2>QKD fibre network</h2>
+    <div class="row"><span>Relays at junctions</span><b id="n-r">–</b></div>
+    <div class="row"><span>Fibre links</span><b id="n-l">–</b></div>
+    <div class="row"><span>BB84 photons sent</span><b id="n-p">0</b></div>
+    <div class="row"><span>Links secure</span><b id="n-ok" class="ok">–</b></div>
+    <div class="row"><span>Links aborted</span><b id="n-ab" class="bad">0</b></div>
+    <div class="row"><span>Route Egmore → Mylapore</span><b id="n-rt">–</b></div>
+    <div class="muted" id="n-msg">Click a fibre to put Eve on it. Its QBER jumps to about 25%, the link aborts and the route goes round it.</div>
+    <button id="b-clear">Remove Eve</button><button id="b-net" class="on">Fibres on</button>
+  </section>
+  <section id="qaoa" class="card" aria-label="Quantum optimisation" hidden>
+    <h2>Relay placement: QAOA vs exact</h2>
+    <div id="q-body" class="muted">Loading…</div>
+  </section>
+  <div id="attr">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL. Everything else is a simulation.</div>
+  <script src="js/qkd.js"></script>
+  <script type="module" src="js/city/city.js"></script>
+</body>
+</html>
