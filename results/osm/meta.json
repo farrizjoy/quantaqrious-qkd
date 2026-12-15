@@ -13,15 +13,25 @@
   "counts": {
     "buildings": 58238,
     "roads": 7130,
-    "rail": 306
+    "rail": 306,
+    "water_polygons": 72,
+    "water_lines": 23,
+    "green": 168,
+    "power_lines": 4,
+    "power_points": 18
   },
   "file_sizes_bytes": {
     "buildings.json": 6531495,
     "roads.json": 787456,
-    "rail.json": 65422
+    "rail.json": 65422,
+    "water.json": 45754,
+    "green.json": 33167,
+    "power.json": 1317
   },
   "fetched_at_utc": "2026-12-15T06:57:43Z",
   "fetch_duration_sec": 19.05,
   "source_endpoint": "https://overpass.private.coffee/api/interpreter",
-  "attribution": "\u00a9 OpenStreetMap contributors, ODbL"
+  "attribution": "© OpenStreetMap contributors, ODbL",
+  "extras_fetched_at_utc": "2026-12-15T07:23:30Z",
+  "extras_endpoint": "https://overpass.openstreetmap.fr/api/interpreter"
 }
