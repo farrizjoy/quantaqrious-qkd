@@ -1,5 +1,7 @@
 # twin/assets/campus: campus asset modules (simulation visuals)
 
+![All nine assets, LOD0 and LOD1](preview.png)
+
 Owned by tony-claude. Low-poly, instancing-ready geometry for scaling the 3D twin up to a full campus. No protocol maths here.
 
 **API.** Every builder is `fn(THREE, mergeGeometries, lod = 0)` and returns `{ geometry, material: 'vertexColors', lod, triangles, height }`.
