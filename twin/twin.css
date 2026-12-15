@@ -184,3 +184,4 @@ body.tw { margin: 0; height: 100vh; height: 100dvh; overflow: hidden; background
   .pf-card.pf-open .pf-strip { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pf-card, .pf-segb { transition: none; } }
+.tw-hex { word-break: normal; overflow-wrap: normal; white-space: normal; }

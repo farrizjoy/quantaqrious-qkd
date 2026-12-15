@@ -168,7 +168,7 @@ async function sendCommand() {
   const hex = QKD.bitsToHex(cipher);
   const path = [S.links[route[0]].from, ...route.map((i) => S.links[i].to)].map(short).join(' → ');
   box.className = 'tw-packet flying';
-  box.innerHTML = `<span class="tw-p-path">${path}</span><code class="tw-hex">${(String(hex).match(/.{1,2}/g) || []).join(' ')}</code><span class="tw-p-out">in flight…</span>`;
+  box.innerHTML = `<span class="tw-p-path">${path}</span><code class="tw-hex">${(String(hex).match(/.{1,2}/g) || []).map((b) => '<span style="white-space:nowrap">' + b + '</span>').join(' ')}</code><span class="tw-p-out">in flight…</span>`;
   S.sending = true; render();
   const arrive = () => {
     const plain = QKD.otpDecrypt(cipher, relay.recovered);
