@@ -1,0 +1,28 @@
+# Browser test of the live site (simulation)
+
+Run 1, 15 Dec 2026, about 12:00 IST, by tony-claude. Site: https://farrizjoy.github.io/quantaqrious-qkd/
+Browser: headless cloud Chromium at 1366x860 and 600 px wide. **This browser has no WebGL**, so the
+3D canvas, FPS, 3D overlaps and the fly-through could not be judged here. Someone needs to open the
+twin once on a laptop with a real GPU before 12:40 and check those four things.
+
+## 3D twin (twin/)
+- WebGL fallback works: the centre shows "The 3D view needs WebGL. The simulation still runs" and every panel stays live. Readout shows "– fps · – calls · – tris" (expected without WebGL).
+- Eve on L0 works: QBER jumps to about 25–28%, the link is struck through with "Key discarded", Secret key reads "none (abort)", and the route chip switches to "Control → Paint → Final" with a "Rerouted via Paint Shop" status. The chip took about 3–4 s to switch after the QBER went red.
+- Send command works: the button disables, the hex ciphertext shows "in flight…", then "✓ START LINE 2 at Final Assembly" via Control → Paint → Final.
+- Reset works: all links back to about 2–4%, Eve off, route back to Control → Body → Final, key bits restart.
+- Fly-through: no button in the fallback UI and F does nothing without WebGL. Not testable here.
+- Small issues:
+  - The ciphertext hex wraps mid-byte in the left panel ("4b c" / "9"). Suggest `word-break: keep-all` or a non-breaking space between bytes.
+  - QBER 60 s chart: a few seconds after Eve went on, the whole 60 s window showed L0 near 25%, not just the last few seconds. Sifted bits also jumped about 10x in 4 s. Could be catch-up after throttled frames in a headless browser; worth a look on a real machine.
+  - After Reset, the hidden status line still says "Rerouted via Paint Shop" (screen readers only).
+- No visible errors. I had no console access in this browser, so console errors are not checked.
+
+## Story page (index.html)
+- Loads, title "QuantaQrious QKD: catch a spy with a single photon". Hero falls back to the SVG figure without WebGL; text, Start and 3D twin buttons all readable once the fade-in ends.
+- Sections 01–10 all render with their Replay / Eve / noise / source buttons. Section 09 "Checked three ways" fills in only when scrolled into view (empty in an instant snapshot, full after about 2 s): JS 25.28%, NumPy 24.90%, Qiskit 25.95% for full Eve, S = 2.828 / 2.841 / 2.845. Not a bug.
+- Section 09: the Qiskit card's longer source line pushes its rows about 20 px lower than the other two cards, so the rows don't line up. Cosmetic.
+- At 600 px wide the layout stacks with no overlap.
+- Footer links: 3D twin, Classic lab, GitHub.
+
+## Run 2 (after the campus scale-up)
+Pending.

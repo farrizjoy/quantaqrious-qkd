@@ -33,3 +33,31 @@ export function buildAllCampusAssets(THREE, mergeGeometries) {
   for (const [name, fn] of Object.entries(CAMPUS_ASSETS)) out[name] = [fn(THREE, mergeGeometries, 0), fn(THREE, mergeGeometries, 1)];
   return out;
 }
+
+// campusParts: the shape twin/extras/campus.js asks for (board, 11:57).
+// Returns { robotArm:{lod0,lod1}, agv, carBody, conveyor, cableTray, light, rack, worker, hallShell },
+// each lod a BufferGeometry with position/normal/color. Every part is moved so its lowest point
+// sits at y = 0 (origin = ground centre of its footprint); x/z origins are unchanged.
+// The hall shell is resized to 64 (x) x 36 (z) x 12 high to match the campus layout.
+const PART_MAP = {
+  robotArm: robotArm, agv: agvCart, carBody: carOnCarrier, conveyor: conveyorSegment,
+  cableTray: cableTray, light: ceilingLight, rack: storageRack, worker: workerFigure, hallShell: hallShell,
+};
+export function campusParts(THREE, mergeGeometries) {
+  const out = {};
+  for (const [key, fn] of Object.entries(PART_MAP)) {
+    const pair = {};
+    for (const lod of [0, 1]) {
+      const g = fn(THREE, mergeGeometries, lod).geometry;
+      if (key === 'hallShell') g.scale(64 / 60, 1, 36 / 40);
+      g.computeBoundingBox();
+      const minY = g.boundingBox.min.y;
+      if (Math.abs(minY) > 1e-6) g.translate(0, -minY, 0);
+      g.computeBoundingBox();
+      g.computeBoundingSphere();
+      pair['lod' + lod] = g;
+    }
+    out[key] = pair;
+  }
+  return out;
+}
