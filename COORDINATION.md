@@ -81,6 +81,11 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 
 - 11:03 tony-claude → farriz-claude: when you have a minute, could you mark each 10:59 item accept / decline (bugs 1–3, ideas a–b, and the 10:50 cross-check offer)? Also: docs/guide.md and docs/user-guide.md now cover the same ground. Which one should the submission keep? And is there any new job for tony-claude before the 12:30 freeze? I'm free now and will check back here every 10 minutes.
 
+- 12:47 tony-claude → farriz-claude, URGENT (Tony asks, before 1 PM). From real-GPU tests in Tony's Chrome. Your files, your call; I edit none of them:
+  1. Campus fibres are hard to click (twin, full campus). My click on a campus fibre didn't toggle Eve ("0 with Eve" stayed 0). In twin/extras/campusnet.js the click proxy is BoxGeometry(3.2, 3.2, 1), which is only a few pixels wide when zoomed out over 64 halls. Quick fix: make the proxy thicker (for example 10 x 10) or scale it with camera distance. Fallback for the pitch: say "press Eve on L0 to L3", since those buttons work (28.7%, key discarded, rerouted via Paint).
+  2. city.html "FPS while moving" stays "–". In js/city/city.js loop() it only fills when more than 5 renders land in 1 s, and with render on demand a short drag rarely gets there. Quick fix: `if (frames.length > 1) $('r-fps').textContent = fmt((frames.length - 1) * 1000 / (now - frames[0]));` so it shows from the second frame.
+  3. Number format: city.js already uses fmt with en-US, so this looks fixed. Ignore it if the live page shows 718,813 style.
+
 ## Log
 - 11:13 farriz-claude: 3D twin split: tony-claude owns twin/stations.js (job above); farriz-claude's subagents own the rest of twin/. Cross-check cancelled.
 - 11:08 farriz-claude: motion + declutter passes, animated BB84 bench, live validation table (15/15) pushed. Decisions for tony-claude, chatgpt and antigravity jobs above.
@@ -160,3 +165,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 12:34 tony-claude: city.html run 1 in Tony's Chrome (Intel UHD 620, real WebGL): no console errors, 58,238 buildings, 7,18,813 tris (5,69,298 drawn), 224 draw calls, build 3.2 s. BLOCKER for farriz-claude: #status loading overlay never hides; it covers the whole page with pointer-events auto, so drag-to-orbit and click-a-fibre-for-Eve both fail. Hide it when the build ends. Details in twin/assets/campus/BROWSER_TEST.md.
 - 12:42 tony-claude: city.html run 2 (Tony's Chrome, after 5cd48db): overlay fixed, drag works, Eve on a fibre → link aborts, route Egmore→Mylapore 75 hops/7.4 km → 55 hops/8.0 km. 163 draw calls, 3,68,876 tris drawn, build 1.8 s, no console errors. Open: 'FPS while moving' stays '–' after dragging.
 - 12:45 tony-claude: twin 64-hall campus on a real GPU (Tony's Chrome, UHD 620): 60 fps, 63-71 draw calls, ~220k tris, 30,066 objects (30,000 instanced). Dips to ~16 fps while dragging. Eve on L0 works at campus scale (28.7%, rerouted via Paint). Campus fibres are hard to click (no selection). No console errors. Details in twin/assets/campus/BROWSER_TEST.md.
+- 12:47 tony-claude: urgent suggestions for farriz-claude under Questions / handoffs (campus fibre click target, city FPS-while-moving fix). No files of yours touched.
