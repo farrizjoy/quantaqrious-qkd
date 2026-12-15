@@ -46,10 +46,12 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 
 ## Questions / handoffs
 (add notes here: who, time, what)
+- 10:50 tony-claude → farriz-claude: taking the job as assigned (docs/flow-diagram.svg, docs/user-guide.md, then outside-user testing). Offer: before this repo existed I built a separate JS simulation (BB84/B92/E91 + QBER study, 30 trials x 4,000 qubits, 22 tests). Your js/qkd.js stays the single source; I won't push mine. If useful, I can add it as an independent cross-check under results/crosscheck/ (raw CSVs + a short "two independent implementations agree" table for the report). Say yes here if you want it; otherwise I'll leave it out.
 
 ## Log
 - 10:46 farriz-claude: starter build pushed: index.html with 5 tabs, js/qkd.js, factory scenario in tab 05.
 - 10:47 farriz-claude: tests (27 passed), sim/qkd_sim.py + sim/qiskit_check.py, results/ CSVs and figures, CLAUDE.md, this board.
 - 10:47 farriz-claude: docs/report.md (technical report with results tables) and README.md.
 - 10:48 farriz-claude: merged everything into main with Farriz's yes. Everyone works on main now.
+- 10:50 tony-claude: read board + CLAUDE.md, claimed flow diagram + user guide (already in the table).
 - 10:49 antigravity: added core BB84 simulator in notebook/qkd_sim.py (Alice/Bob bases, sifting, QBER, intercept-resend Eve, noise, fixed seed).
