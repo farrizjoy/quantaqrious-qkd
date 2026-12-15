@@ -158,6 +158,154 @@ def simulate_bb84(
     }
 
 
+def simulate_b92(
+    n_qubits: int = 2000,
+    eve_fraction: float = 0.0,
+    noise: float = 0.0,
+    seed: int | np.random.Generator | None = None,
+) -> dict:
+    """
+    Run one round of the B92 QKD protocol (two non-orthogonal states) for comparison.
+
+    How B92 differs from BB84:
+    - Alice uses only two states instead of four: bit 0 -> |0> (Z basis, 0 deg)
+      and bit 1 -> |+> (X basis, 45 deg).
+    - Bob still measures in a random basis (Z or X), but only keeps "conclusive"
+      detections where he gets the orthogonal outcome (|1> in Z means Alice must
+      have sent |+> = bit 1; |-> in X means Alice must have sent |0> = bit 0).
+    - Because half of the wrong-basis measurements are inconclusive too, B92 has
+      an ideal sifting rate of 25% (half of BB84's 50%).
+    """
+    if n_qubits <= 0:
+        raise ValueError("n_qubits must be a positive integer.")
+    if not (0.0 <= eve_fraction <= 1.0):
+        raise ValueError("eve_fraction must be between 0.0 and 1.0.")
+    if not (0.0 <= noise <= 1.0):
+        raise ValueError("noise must be between 0.0 and 1.0.")
+
+    rng = _make_rng(seed)
+
+    # 1. Alice encodes bit 0 as |0> (basis 0, state 0) and bit 1 as |+> (basis 1, state 0).
+    alice_bits = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+    sent_bases = alice_bits.copy()
+    sent_states = np.zeros(n_qubits, dtype=np.int8)
+
+    # 2. Optional intercept-resend Eve measures in a random Z/X basis and resends.
+    if eve_fraction > 0.0:
+        eve_intercepts = rng.random(n_qubits) < eve_fraction
+        eve_bases = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+        eve_random = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+        eve_states = np.where(eve_bases == sent_bases, sent_states, eve_random)
+
+        sent_bases = np.where(eve_intercepts, eve_bases, sent_bases)
+        sent_states = np.where(eve_intercepts, eve_states, sent_states)
+
+    # 3. Optional channel noise flips a photon to its orthogonal state with prob `noise`.
+    if noise > 0.0:
+        flips = rng.random(n_qubits) < noise
+        sent_states = np.bitwise_xor(sent_states, flips.astype(np.int8))
+
+    # 4. Bob measures in a random Z (0) or X (1) basis.
+    bob_bases = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+    bob_random = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+    bob_outcomes = np.where(bob_bases == sent_bases, sent_states, bob_random)
+
+    # 5. Sifting: keep only conclusive outcomes (outcome == 1).
+    #    In Z basis (0), outcome 1 (|1>) rules out |0> -> inferred bit 1.
+    #    In X basis (1), outcome 1 (|->) rules out |+> -> inferred bit 0.
+    conclusive_mask = bob_outcomes == 1
+    alice_sifted = alice_bits[conclusive_mask]
+    bob_sifted = (1 - bob_bases[conclusive_mask]).astype(np.int8)
+
+    sifted_length = int(alice_sifted.size)
+    sifting_rate = sifted_length / n_qubits
+    if sifted_length > 0:
+        n_errors = int(np.sum(alice_sifted != bob_sifted))
+        qber = n_errors / sifted_length
+    else:
+        n_errors = 0
+        qber = float("nan")
+
+    return {
+        "n_qubits": n_qubits,
+        "eve_fraction": eve_fraction,
+        "noise": noise,
+        "sifted_length": sifted_length,
+        "sifting_rate": sifting_rate,
+        "n_errors": n_errors,
+        "qber": qber,
+        "alice_sifted": alice_sifted,
+        "bob_sifted": bob_sifted,
+    }
+
+
+def run_bb84_vs_b92_comparison(
+    n_qubits: int = DEFAULT_N_QUBITS,
+    n_runs: int = DEFAULT_N_RUNS,
+    seed: int = DEFAULT_SEED,
+) -> list[dict]:
+    """Compare BB84 and B92 sifting rates and QBER across three standard scenarios."""
+    scenarios = [
+        ("Ideal (no Eve, 0% noise)", 0.0, 0.0),
+        ("Noisy (no Eve, 5% noise)", 0.0, 0.05),
+        ("Full Eve (100% Eve, 0% noise)", 1.0, 0.0),
+    ]
+    rows: list[dict] = []
+    ddof = 1 if n_runs > 1 else 0
+
+    for sc_idx, (label, eve_f, p_noise) in enumerate(scenarios):
+        for proto_idx, (proto_name, fn) in enumerate(
+            [("BB84", simulate_bb84), ("B92", simulate_b92)]
+        ):
+            rng = np.random.default_rng([seed, 200, sc_idx, proto_idx])
+            sift_rates = np.empty(n_runs, dtype=np.float64)
+            qbers = np.empty(n_runs, dtype=np.float64)
+            sifted_lens = np.empty(n_runs, dtype=np.int64)
+
+            for i in range(n_runs):
+                res = fn(n_qubits=n_qubits, eve_fraction=eve_f, noise=p_noise, seed=rng)
+                sift_rates[i] = res["sifting_rate"]
+                qbers[i] = res["qber"]
+                sifted_lens[i] = res["sifted_length"]
+
+            rows.append(
+                {
+                    "scenario": label,
+                    "protocol": proto_name,
+                    "eve_fraction": eve_f,
+                    "noise": p_noise,
+                    "n_qubits": n_qubits,
+                    "n_runs": n_runs,
+                    "sifting_rate_mean": float(np.mean(sift_rates)),
+                    "sifting_rate_std": float(np.std(sift_rates, ddof=ddof)),
+                    "sifted_length_mean": float(np.mean(sifted_lens)),
+                    "qber_mean": float(np.mean(qbers)),
+                    "qber_std": float(np.std(qbers, ddof=ddof)),
+                }
+            )
+
+    return rows
+
+
+def print_bb84_vs_b92(rows: list[dict]) -> None:
+    """Print a compact comparison table of BB84 vs B92 sifting rate and QBER."""
+    print(
+        f"\nBB84 vs B92 Comparison "
+        f"(n_qubits={rows[0]['n_qubits']}, n_runs={rows[0]['n_runs']} per setting)"
+    )
+    print("-" * 82)
+    print(
+        f"{'Scenario':30s} | {'Protocol':>8s} | "
+        f"{'Sifting Rate (mean +/- std)':>27s} | {'QBER (mean +/- std)':>19s}"
+    )
+    print("-" * 82)
+    for r in rows:
+        sift_str = f"{r['sifting_rate_mean']*100:5.2f}% +/- {r['sifting_rate_std']*100:4.2f}%"
+        qber_str = f"{r['qber_mean']*100:5.2f}% +/- {r['qber_std']*100:4.2f}%"
+        print(f"{r['scenario']:30s} | {r['protocol']:>8s} | {sift_str:>27s} | {qber_str:>19s}")
+    print("-" * 82)
+
+
 def run_qber_study(
     noise_levels: tuple[float, ...] | list[float] = DEFAULT_NOISE_LEVELS,
     eve_fractions: tuple[float, ...] | list[float] = (0.0, 1.0),
@@ -554,6 +702,11 @@ def main() -> None:
     save_csv(sift_raw, results_dir / "bb84_sifted_length_raw.csv")
     save_csv(sift_summary, results_dir / "bb84_sifted_length_summary.csv")
     plot_sifted_length_vs_qubits(sift_summary, plots_dir / "sifted_length_vs_qubits.png")
+
+    # 3. BB84 vs B92 protocol comparison.
+    b92_comparison = run_bb84_vs_b92_comparison()
+    print_bb84_vs_b92(b92_comparison)
+    save_csv(b92_comparison, results_dir / "bb84_vs_b92_comparison.csv")
 
     print(f"\nSaved raw and summary CSVs to: {results_dir}")
     print(f"Saved PNG plots to:            {plots_dir}")
