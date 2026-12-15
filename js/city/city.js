@@ -19,7 +19,7 @@ async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error
 async function boot() {
   let meta, B, R, RL;
   try {
-    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json?v=0900')));
+    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json?v=0905')));
   } catch (e) {
     status('Map data is loading or not available yet. This page only draws real OpenStreetMap data, so nothing is shown until it arrives.');
     return;
@@ -76,7 +76,7 @@ async function boot() {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   // optional detailed-building kit (js/city/buildings.js): roofs, windows, floors near the camera
   let kit = null;
-  try { const m = await import('./buildings.js?v=0900'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
+  try { const m = await import('./buildings.js?v=0905'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
   let detailTris = 0;
   let drawableTiles = 0;
   for (const t of tiles.values()) {
@@ -146,8 +146,8 @@ async function boot() {
   for (const r of R.roads) (byKind[r.k] = byKind[r.k] || []).push(r.p);
   let roads3dOk = false;
   try {
-    const rm = await import('./roads3d.js?v=0900');
-    const sig = await fetch('results/osm/signals.json?v=0900').then((r) => r.ok ? r.json() : { signals: [] }).catch(() => ({ signals: [] }));
+    const rm = await import('./roads3d.js?v=0905');
+    const sig = await fetch('results/osm/signals.json?v=0905').then((r) => r.ok ? r.json() : { signals: [] }).catch(() => ({ signals: [] }));
     const roads3d = rm.buildRoads(THREE, R.roads, sig.signals || []);
     scene.add(roads3d); roads3dOk = true; window.__roads3d = roads3d.userData.stats;
   } catch (e) { console.warn('3d roads off', e); }
@@ -312,9 +312,9 @@ async function boot() {
   const quantum = makeQuantumLayer({ THREE, scene, invalidate, ll, traffic: () => trafficApi });
   window.__city.quantum = quantum.api;
   loadQuantum(quantum);
-  import('./traffic.js?v=0900').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); quantum.syncTraffic(); }).catch((e) => console.warn('traffic off', e));
-  import('./layers.js?v=0900').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
-  import('./live.js?v=0900').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
+  import('./traffic.js?v=0905').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); quantum.syncTraffic(); }).catch((e) => console.warn('traffic off', e));
+  import('./layers.js?v=0905').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
+  import('./live.js?v=0905').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }
 
 function buildNetwork(ways) {
@@ -414,7 +414,8 @@ function makeQuantumLayer(ctx) {
   }
   // signals: lists of {x, y, offset_s} (or lat/lon) for before and after
   function setSignals(p) {
-    const norm = (l) => (Array.isArray(l) ? l : []).map((o) => { const q = posOf(o); return q ? { x: q.x, y: q.y, offset_s: Number(o.offset_s != null ? o.offset_s : o.offset) || 0 } : null; }).filter(Boolean);
+    const cyc = Number(p.apply && p.apply.cycle_s) || 0;
+    const norm = (l) => (Array.isArray(l) ? l : []).map((o) => { const q = posOf(o); return q ? { x: q.x, y: q.y, cycle_s: Number(o.cycle_s) || cyc, offset_s: Number(o.offset_s != null ? o.offset_s : o.offset) || 0 } : null; }).filter(Boolean);
     const pick = (st) => st && (st.offsets || st.signals || st.lights);
     const ap = p.apply && p.apply.signals;
     sigLists = { before: norm(pick(p.before) || (ap ? ap.map((o) => Object.assign({}, o, { offset_s: 0 })) : null)), after: norm(pick(p.after) || ap || p.offsets || p.signals) };
@@ -468,7 +469,7 @@ function makeQuantumLayer(ctx) {
 async function loadQuantum(q) {
   const body = $('q-body'), line = $('q-line');
   let S = null;
-  try { S = await getJSON('results/quantum_city/summary.json?v=0900'); } catch (_) { S = null; }
+  try { S = await getJSON('results/quantum_city/summary.json?v=0905'); } catch (_) { S = null; }
   const probs = S && Array.isArray(S.problems) ? S.problems : [];
   const relays = probs.find((p) => p && p.id === 'relays');
   if (!relays) { if (line) line.textContent = ''; return loadQaoa(); }

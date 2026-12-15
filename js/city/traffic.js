@@ -201,7 +201,7 @@ async function init(api, ctl) {
 
   // ---- vehicle geometry (optional shared models from vehicles.js)
   let geos = null;
-  try { const m = await import('./vehicles.js?v=0900'); if (m && typeof m.vehicleGeometries === 'function') geos = m.vehicleGeometries(THREE); } catch (e) { /* use our own */ }
+  try { const m = await import('./vehicles.js?v=0905'); if (m && typeof m.vehicleGeometries === 'function') geos = m.vehicleGeometries(THREE); } catch (e) { /* use our own */ }
   const own = (!geos || TYPES.some((t) => !geos[t])) ? ownVehicles(THREE) : null;
   if (own) geos = Object.assign({}, own, geos || {});
 
@@ -246,14 +246,14 @@ async function init(api, ctl) {
   // as signals.json). An empty list restores the original phases. Returns how many lights were shifted.
   lights.forEach((L) => { L.off0 = L.off; });
   ctl.setSignalOffsets = (list) => {
-    lights.forEach((L) => { L.off = L.off0; });
+    lights.forEach((L) => { L.off = L.off0; L.per = 0; });
     let n = 0;
     for (const o of list || []) {
       const x = Number(o && o.x), y = Number(o && o.y), off = Number(o && (o.offset_s != null ? o.offset_s : o.offset));
       if (!isFinite(x) || !isFinite(y) || !isFinite(off)) continue;
       let best = null, bd = 150; // only lights within 150 m
       for (const L of lights) { const nd = nodes[L.node], d = Math.hypot(nd.x - x, nd.y - y); if (d < bd) { bd = d; best = L; } }
-      if (best) { best.off = best.off0 + off; n++; }
+      if (best) { const per = Number(o.cycle_s) > 0 ? Number(o.cycle_s) : 0; best.per = per; best.off = per ? -off : best.off0 + off; n++; } // with a plan cycle, main-road green starts at offset_s
     }
     if (api.invalidate) api.invalidate();
     return n;
@@ -261,9 +261,10 @@ async function init(api, ctl) {
   if (ctl._pendingOffsets) { ctl.setSignalOffsets(ctl._pendingOffsets); ctl._pendingOffsets = null; }
   // light state for an approach group at time t: 0 green, 1 amber, 2 red
   const lightState = (L, grp, t) => {
-    let u = ((t + L.off) % PERIOD + PERIOD) % PERIOD; const half = PERIOD / 2;
-    if (grp === 1) u = (u + half) % PERIOD;
-    if (u < CYCLE.green) return 0; if (u < CYCLE.green + CYCLE.amber) return 1; return 2;
+    const P = L.per || PERIOD, k = P / PERIOD;
+    let u = ((t + L.off) % P + P) % P; const half = P / 2;
+    if (grp === 1) u = (u + half) % P;
+    if (u < CYCLE.green * k) return 0; if (u < (CYCLE.green + CYCLE.amber) * k) return 1; return 2;
   };
 
   // ---- meshes
