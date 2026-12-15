@@ -138,7 +138,7 @@ export function install(api) {
   const ledsOf = []; // per link: LED instance indices
   const segMid = new Float32Array(MAXL * 3);
 
-  let levelId = 'one', links = [], relays = [];
+  let levelId = 'plant', links = [], relays = [];
   let batches = 0, qubits = 0, secretBits = 0, rr = 0, tickCount = 0, tpsT0 = now(), tps = 0, ticksSince = 0, seedBase = 20261215;
   let pulseOn = false;
 

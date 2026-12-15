@@ -500,6 +500,6 @@ export function install(api) {
       UB.dispose(); matLight.dispose();
     },
   };
-  setLevel('one');
+  setLevel('plant');
   return handle;
 }
