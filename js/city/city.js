@@ -59,6 +59,9 @@ async function boot() {
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw + 400, gh + 400), new THREE.MeshBasicMaterial({ color: 0xf3f5fa }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.5; scene.add(ground);
 
+  const TYPE = { residential: 0xe8dcc8, house: 0xe8dcc8, apartments: 0xdfd0b6, commercial: 0xc9d4f4, retail: 0xc9d4f4, office: 0xb8c6f0, industrial: 0xd4cbd8, warehouse: 0xd4cbd8, school: 0xcfe3d4, university: 0xcfe3d4, college: 0xcfe3d4, hospital: 0xf2cfcf, religious: 0xf0e0b0, temple: 0xf0e0b0, church: 0xf0e0b0, mosque: 0xf0e0b0, government: 0xd8dde8, train_station: 0xd9cdf2 };
+  let typed = 0;
+  function tint(b, h) { const t = b.t && TYPE[b.t]; if (t) { typed++; tmp.setHex(t).lerp(colB, Math.min(0.5, (h - 3) / 80)); } else tmp.copy(colA).lerp(colB, Math.min(1, (h - 3) / 40)); }
   // ---- buildings, bucketed into tiles
   const tiles = new Map();
   const colA = new THREE.Color(0xdde2ec), colB = new THREE.Color(0x9fb0e6), tmp = new THREE.Color();
@@ -90,7 +93,7 @@ async function boot() {
   function prism(b) {
     const h = Math.max(3, b.h || 6), p = b.p.slice();
     if (p[0][0] === p[p.length - 1][0] && p[0][1] === p[p.length - 1][1]) p.pop();
-    tmp.copy(colA).lerp(colB, Math.min(1, (h - 3) / 40));
+    tint(b, h);
     const pos = [];
     for (let i = 0; i < p.length; i++) {
       const a = p[i], c = p[(i + 1) % p.length];
@@ -106,7 +109,7 @@ async function boot() {
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (const q of b.p) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
     const h = Math.max(3, b.h || 6);
-    tmp.copy(colA).lerp(colB, Math.min(1, (h - 3) / 40));
+    tint(b, h);
     const g = new THREE.BoxGeometry(x1 - x0, h, y1 - y0, 1, 1, 1).toNonIndexed();
     g.deleteAttribute('uv');
     g.translate((x0 + x1) / 2, h / 2, -(y0 + y1) / 2);
@@ -293,6 +296,7 @@ async function boot() {
   tick(); setInterval(tick, 300);
   requestAnimationFrame(loop);
   loadQaoa();
+  import('./layers.js').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
   import('./live.js').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }
 
