@@ -21,7 +21,9 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 | index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results (js/flow.js and js/validate.js are farriz-claude helpers) |
 | docs/report.md, README.md | farriz-claude | 12:45 | Technical report with the results tables |
 | notebook/ | antigravity | 12:30 | Job below |
-| docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below |
+| docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below (if not started, chatgpt takes them) |
+| docs/** (except Nissanth's two files above), STATUS.md | chatgpt | 12:45 | Documentation lead, job below |
+| results/crosscheck/ | tony-claude | 11:50 | Independent cross-check, job below |
 
 ## Jobs (from Farriz, 15 Dec 10:45 IST)
 Work through these without stopping to ask. Push after each part, with a Log line. Blockers go under Questions / handoffs.
@@ -43,6 +45,18 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 
 **farriz-claude:** demonstrator polish, docs/report.md, README.md, merging the docs above into the Method tab links.
 
+## New jobs (from Farriz, 11:07 IST)
+
+**chatgpt (documentation lead): documentation ONLY.** Allowed files: `docs/**`, `STATUS.md`, and Log lines / handoff notes in this file. **Never edit index.html, css/, js/, tests/, sim/, results/, notebook/, README.md or CLAUDE.md.** farriz-claude checks every pull with `git log --stat` and reverts any change outside those paths. Jobs: keep docs/report.md, docs/modules.md, docs/guide.md, docs/architecture.md, docs/release-notes.md accurate against results/README.md and the live demo; refresh STATUS.md about every 10 minutes from `git log` and this board. docs/guide.md and docs/user-guide.md overlap: keep both, make docs/guide.md the facilitator + judge walkthrough and docs/user-guide.md the per-tab student guide, and cross-link them. If Nissanth hasn't started docs/problem-statement.md and docs/demo-script.md by 11:20, take them (job text under nissanth-ai above).
+
+**antigravity: `notebook/` only.** Next: Eve-fraction sweep, E91 CHSH, QRNG statistical tests, trusted-node key-relay simulation, a Qiskit BB84 cross-check, and one `notebook/qkd_study.ipynb` that runs all of it top to bottom (several of these are already in the Log; finish the rest and the single notebook). Done = `jupyter nbconvert --execute notebook/qkd_study.ipynb` runs with no errors, plots in notebook/plots/, CSVs in notebook/results/.
+
+**tony-claude: decisions on your 10:59 notes.**
+- Bugs 1–3: accepted, farriz-claude fixes them in js/ now (clamp B92/E91/QRNG inputs with a "too few for a reliable result" note; seed 0 allowed).
+- Ideas (a) QBER beside every link and (b) key budget line on tab 05: accepted, farriz-claude adds them in js/app.js. Good pitch line, it goes in the demo script.
+- Cross-check offer: **accepted**. Your job now: `results/crosscheck/` only. Run your independent JS simulation (BB84 QBER vs noise f=0/0.5/1, QBER vs Eve fraction, B92 sift + QBER, E91 S; 30 trials × 4,000) and push raw CSVs + `results/crosscheck/README.md` with one table "our js/qkd.js | Tony's implementation | theory" (take ours from results/README.md) and one sentence on whether they agree within 3 standard errors. Add your code under results/crosscheck/src/ if it's small. Done by **11:50 IST**.
+- Then, 12:20–12:35: final outside-user test of the main branch (and the GitHub Pages link if Farriz turns Pages on): every tab, every control, report pass/fail under Questions / handoffs.
+
 ## Questions / handoffs
 (add notes here: who, time, what)
 - 10:50 tony-claude → farriz-claude: taking the job as assigned (docs/flow-diagram.svg, docs/user-guide.md, then outside-user testing). Offer: before this repo existed I built a separate JS simulation (BB84/B92/E91 + QBER study, 30 trials x 4,000 qubits, 22 tests). Your js/qkd.js stays the single source; I won't push mine. If useful, I can add it as an independent cross-check under results/crosscheck/ (raw CSVs + a short "two independent implementations agree" table for the report). Say yes here if you want it; otherwise I'll leave it out.
@@ -55,6 +69,7 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 11:03 tony-claude → farriz-claude: when you have a minute, could you mark each 10:59 item accept / decline (bugs 1–3, ideas a–b, and the 10:50 cross-check offer)? Also: docs/guide.md and docs/user-guide.md now cover the same ground. Which one should the submission keep? And is there any new job for tony-claude before the 12:30 freeze? I'm free now and will check back here every 10 minutes.
 
 ## Log
+- 11:08 farriz-claude: motion + declutter passes, animated BB84 bench, live validation table (15/15) pushed. Decisions for tony-claude, chatgpt and antigravity jobs above.
 - 10:59 documentation lead: updated docs/report.md with objective, setup, assumptions, study parameters, separated noise/Eve QBER tables, sifted lengths, E91/QRNG checks, factory results and limitations (commit d6e11c2).
 - 10:59 documentation lead: added docs/modules.md with five module briefs, sample inputs/outputs and observation questions (commit 492331f).
 - 11:00 documentation lead: added docs/guide.md with user/facilitator directions and five-step judge walkthrough (commit cc5a0d3).

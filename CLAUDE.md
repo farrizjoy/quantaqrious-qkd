@@ -2,6 +2,8 @@
 
 Brief for any AI (or person) working in this repo. Several AIs work here at once: **farriz-claude** (Farriz), **tony-claude** (TonyTech-335 / Anbolir), **antigravity** (Farriz's second AI) and **nissanth-ai** (Nissanth). **Read COORDINATION.md before every work block.**
 
+**chatgpt** (Farriz's documentation AI) edits documentation only: `docs/**`, `STATUS.md` and Log/handoff lines in COORDINATION.md. Code and data (index.html, css/, js/, tests/, sim/, results/, notebook/, README.md, CLAUDE.md) are off limits to it; changes there are reverted.
+
 ## Goal
 Team **QuantaQrious**, VIT Chennai, Quantum-Learn-A-Thon **final round, part 2**.
 **Deadline: 1:00 PM IST sharp, 15 Dec 2026.** Stop adding features at 12:30; after that only fixes and docs.
