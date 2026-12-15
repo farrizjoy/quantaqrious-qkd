@@ -42,3 +42,11 @@ Same browser, still no WebGL, so the campus halls, scale presets, perf readout a
 - Eve works: clicking a 0.4 km fibre on the Egmore → Mylapore route turned it red, Links aborted 0 → 1 (secure 2,115), and the route moved from 75 hops / 7.4 km to 55 hops / 8.0 km.
 - Readout: 58,238 buildings, 7,18,813 tris in scene, 3,68,876 drawn, 163 draw calls, build 1.8 s. No console errors.
 - Still open: "FPS while moving" stays "–" after a drag (it never fills in). Worth showing a number, since FPS is the headline for the optimisation story.
+
+## 3D twin, full campus (64 halls) on a real GPU, about 12:45 IST (Tony's Chrome, Intel UHD 620, twin/?v=2)
+- Plant view before growing: 37 fps measured, 50 draw calls, about 78k triangles, 56 plant meshes.
+- After "Grow to full campus (64 halls)": **60 fps, 63 to 71 draw calls, about 219k to 223k triangles, 30,066 objects (30,000 instanced + 66 plant meshes)**, LOD far 8 chunks, 8 of 8 chunks in view, pixel ratio 1 (cap 1.5), render on demand. Unbatched equivalent shown as 30,000 draw calls. QKD readout: 73 links, 0 aborted.
+- While dragging, the corner readout dipped to 16 fps for a moment, then went back to 60 when the view settled.
+- Eve on L0 at campus scale works: QBER went to 28.7%, the key was discarded, and the route moved to Control → Paint → Final. Remove Eve restored it.
+- Clicking a thin campus fibre in the grid did not select it (the panel stayed on L0). Campus links are hard to hit with the mouse. A wider pick radius would help if Eve on a campus link is part of the demo.
+- No console errors. The halls render as a clean grid with no overlap seen in the top view.
