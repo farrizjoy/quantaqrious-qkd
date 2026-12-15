@@ -16,13 +16,15 @@ export function makeBuildingKit(THREE) {
       cv.width = 64; cv.height = 64;
       const g = cv.getContext && cv.getContext('2d');
       if (g && typeof g.fillRect === 'function') {
+        // Wall area stays near white so the per-building vertex colour shows through (multiply).
         g.fillStyle = '#ffffff'; g.fillRect(0, 0, 64, 64);          // wall (top rows stay solid: roof UVs sample there)
-        g.fillStyle = '#d6d6d6'; g.fillRect(0, 61, 64, 3);           // floor slab line
-        g.fillStyle = '#e9e9e9'; g.fillRect(10, 45, 44, 3);          // sill
-        g.fillStyle = '#4f5d6e'; g.fillRect(13, 17, 38, 28);         // window
-        g.fillStyle = '#7d8ea3'; g.fillRect(15, 19, 16, 11);         // sky reflection
-        g.fillStyle = '#c9cdd3'; g.fillRect(31, 17, 2, 28); g.fillRect(13, 30, 38, 2); // mullions
-        g.fillStyle = '#bfbfbf'; g.fillRect(11, 14, 42, 3);          // lintel / sunshade
+        g.fillStyle = '#eeeeec'; g.fillRect(0, 62, 64, 2);           // floor slab line (subtle)
+        g.fillStyle = '#f4f4f2'; g.fillRect(10, 45, 44, 2);          // sill
+        g.fillStyle = '#e0e1e2'; g.fillRect(12, 16, 40, 30);         // frame (light, takes the wall tint)
+        g.fillStyle = '#2e3a46'; g.fillRect(14, 18, 36, 26);         // dark blue-grey glass, daylight (no lit rooms)
+        g.fillStyle = '#3d4a57'; g.fillRect(15, 19, 15, 10);         // faint sky reflection
+        g.fillStyle = '#d4d6d8'; g.fillRect(31, 18, 2, 26); g.fillRect(14, 30, 36, 2); // mullions
+        g.fillStyle = '#c8c8c4'; g.fillRect(11, 13, 42, 3);          // chajja / sunshade shadow line
         map = new THREE.CanvasTexture(cv);
         map.wrapS = map.wrapT = THREE.RepeatWrapping;
         map.anisotropy = 4;
@@ -37,18 +39,32 @@ export function makeBuildingKit(THREE) {
 
   // ---------- colours ----------
   const C = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
-  const PASTEL = [0xf1e4c8, 0xf3e3a1, 0xcfe5d2, 0xcfdff2, 0xf2cdbd, 0xddd3ee, 0xf4f4f2, 0xdadde3].map(C);
-  const GLASS = [0xa9bdd6, 0x8fa6c4].map(C);
-  const SCHOOL = C(0xe8cf8f), HOSP = C(0xf5f5f5), IND = C(0xc9c9cf), TRIM = C(0xfaf3dc);
-  const CONCRETE = [0xe6e3dc, 0xd9d6ce, 0xeeeae2].map(C);
-  const TERRACOTTA = [0xb5523b, 0xa4472f, 0xc0634a].map(C);
-  const GREYTILE = [0x7d7f86, 0x6a6c72].map(C);
-  const PLINTH = C(0x77726b);
-  const SHOP = [0x3c4a5a, 0x5a3c35, 0x34504a, 0x4b4560].map(C);
+  // Weathered, slightly desaturated Chennai paint, weighted: off-white, cream, grey, sand ~60%.
+  const WALLS = [
+    [0xe9e4d8, 18], [0xe2d6b8, 16], [0xbdbab3, 13], [0xd4c29a, 13], // off-white, cream, grey concrete, sand
+    [0xd9d6cf, 9], [0xe3d28a, 8], [0xc98e6c, 6], [0xd8b0a2, 6],     // aged white, pale yellow, light terracotta, dusty pink
+    [0xb9c9a8, 6], [0xb4c4d4, 5],                                    // pale green, pale blue
+  ].map(([hx, w]) => [C(hx), w]);
+  const WALL_W = WALLS.reduce((s, x) => s + x[1], 0);
+  function pickWall(r) { let k = r * WALL_W; for (const [c, w] of WALLS) { if (k < w) return c; k -= w; } return WALLS[0][0]; }
+  const GLASS = [0x6f8fa3, 0x587a8f].map(C), BAND = C(0xcfcbc2);
+  const SCHOOL = C(0xd9a441), MAROON = C(0x8c3b2e), HOSP = C(0xeeeeea), HOSP_TRIM = C(0x3d6fa8);
+  const IND = C(0x8e9aa6), RAIL = C(0xe0d4b4), WHITE = C(0xeeece6);
+  const CONCRETE = [0xc4c0b6, 0xb9b4a8, 0xcfcbc2].map(C);
+  // flat roof terraces seen from above
+  const ROOF_GREYBEIGE = C(0xb9b4a8), ROOF_WEATHERED = C(0x9e998e), ROOF_WHITE = C(0xe6e4de), ROOF_TILE = C(0xa8664a);
+  const TERRACOTTA = [0xa4553c, 0x9a4b3a].map(C);
+  const GREYTILE = C(0x77787a);
+  const METALSHEET = [0x7d8b99, 0x8e9aa6, 0x74818e].map(C);
+  const PLINTH = C(0x8a857c);
+  const SHOP = [0x3c4a5a, 0x5a3c35, 0x34504a, 0x4b4560, 0x6b6e72].map(C);
   const TANK = [C(0x1d1f22), C(0x2c5aa0), C(0x202a36)];
-  const SAFFRON = [0xd98c2b, 0xe0a53c, 0xc9782a, 0xedc06a].map(C);
-  const GOLD = C(0xe8b84a), DOME = C(0xeef0e8), SPIRE = C(0xb8b2a8), METAL = C(0x8c9098), DARK = C(0x55585e);
+  const SAFFRON = [0xd98c2b, 0xe0a53c, 0xc9782a, 0xd9a441].map(C);
+  const GOLD = C(0xd4a83e), DOME = C(0xeef0e8), GREEN_DOME = C(0x5c8a5a), SPIRE = C(0xb8b2a8), METAL = C(0x8c9098), DARK = C(0x55585e);
   const mul = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
+  const mix = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+  const cl = (x) => (x > 0 ? (x < 1 ? x : 1) : 0); // also maps NaN to 0
+  const INDUSTRIAL = new Set(['industrial', 'warehouse', 'shed', 'garage', 'garages', 'hangar', 'factory', 'manufacture', 'carport']);
 
   function parseColour(s) {
     if (typeof s !== 'string' || !s) return null;
@@ -72,7 +88,8 @@ export function makeBuildingKit(THREE) {
 
   // ---------- geometry buffers (per detail call) ----------
   let P, N, Col, U;
-  function tri(ax, ay, az, bx, by, bz, cx, cy, cz, col, ua, va, ub, vb, uc, vc, wantUp) {
+  function tri(ax, ay, az, bx, by, bz, cx, cy, cz, col, ua, va, ub, vb, uc, vc, wantUp, colB, colC) {
+    let cb = colB || col, cc = colC || col;
     // inputs in world coords
     let ux = bx - ax, uy = by - ay, uz = bz - az, wx = cx - ax, wy = cy - ay, wz = cz - az;
     let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
@@ -82,11 +99,12 @@ export function makeBuildingKit(THREE) {
       let t;
       t = bx; bx = cx; cx = t; t = by; by = cy; cy = t; t = bz; bz = cz; cz = t;
       t = ub; ub = uc; uc = t; t = vb; vb = vc; vc = t;
+      t = cb; cb = cc; cc = t;
       nx = -nx; ny = -ny; nz = -nz;
     }
     P.push(ax, ay, az, bx, by, bz, cx, cy, cz);
     N.push(nx, ny, nz, nx, ny, nz, nx, ny, nz);
-    Col.push(col[0], col[1], col[2], col[0], col[1], col[2], col[0], col[1], col[2]);
+    Col.push(cl(col[0]), cl(col[1]), cl(col[2]), cl(cb[0]), cl(cb[1]), cl(cb[2]), cl(cc[0]), cl(cc[1]), cl(cc[2]));
     U.push(ua, va, ub, vb, uc, vc);
   }
   // 2D (x,y) helpers -> world
@@ -100,6 +118,39 @@ export function makeBuildingKit(THREE) {
     tri(ax, z0, az, bx, z1, bz, ax, z1, az, col, u0, v0, u1, v1, u0, v1);
   }
   function plainWall(a, b, z0, z1, col) { wall(a, b, z0, z1, col, PU, PU, PV, PV); }
+  // vertical quad with a vertical colour gradient c0 (bottom) -> c1 (top)
+  function wallG(a, b, z0, z1, c0, c1, u0, u1, v0, v1) {
+    if (!(z1 > z0 + 1e-3)) return;
+    const ax = a[0], az = -a[1], bx = b[0], bz = -b[1];
+    tri(ax, z0, az, bx, z0, bz, bx, z1, bz, c0, u0, v0, u1, v0, u1, v1, false, c0, c1);
+    tri(ax, z0, az, bx, z1, bz, ax, z1, az, c0, u0, v0, u1, v1, u0, v1, false, c1, c1);
+  }
+  // facade a->b from z0 to z1: dirt gradient at the foot, optional concrete floor bands (glass),
+  // and a top band (lighter paint, or a trim colour). fh = floor height, bays = window columns (0 = plain).
+  function facade(a, b, z0, z1, wc, top, trim, bays, fh, bands) {
+    const segs = []; // [za, zb, colA, colB]
+    const H = z1 - z0;
+    const zd = z0 + Math.min(1.5, H * 0.35);
+    const tb = Math.min(0.7, H * 0.15);
+    const zt = Math.max(zd, z1 - tb);
+    segs.push([z0, zd, mul(wc, 0.9), wc]);
+    if (bands && zt - zd > fh * 3) {
+      let step = fh * 3; const n = Math.floor((zt - zd) / step);
+      if (n > 12) step = (zt - zd) / 12;
+      let prev = zd;
+      for (let k = 1; k <= 12; k++) {
+        const zb = zd + k * step - 0.6;
+        if (zb + 0.6 > zt - 0.5) break;
+        segs.push([prev, zb, wc, wc]); segs.push([zb, zb + 0.6, BAND, BAND]); prev = zb + 0.6;
+      }
+      segs.push([prev, zt, wc, wc]);
+    } else segs.push([zd, zt, wc, wc]);
+    if (trim) segs.push([zt, z1, trim, trim]); else segs.push([zt, z1, wc, top]);
+    for (const [za, zb, ca, cb] of segs) {
+      if (bays) wallG(a, b, za, zb, ca, cb, 0, bays, za / fh, zb / fh);
+      else wallG(a, b, za, zb, ca, cb, PU, PU, PV, PV);
+    }
+  }
   // horizontal polygon cap (CCW pts) via triangulation
   function cap(pts, z, col) {
     if (pts.length === 3) { triFlat(pts[0], pts[1], pts[2], z, col); return; }
@@ -112,6 +163,18 @@ export function makeBuildingKit(THREE) {
     if (faces && faces.length) { for (const f of faces) triFlat(pts[f[0]], pts[f[1]], pts[f[2]], z, col); return; }
     const c = centroid(pts);
     for (let i = 0; i < pts.length; i++) triFlat(c, pts[i], pts[(i + 1) % pts.length], z, col);
+  }
+  // roof slab with per-vertex weathering (mottled concrete seen from above)
+  function capM(pts, z, col, salt, amt) {
+    const f = (q) => mul(col, 1 - amt + amt * 1.4 * hash(q[0], q[1], salt));
+    const tf = (a, b, c) => tri(a[0], z, -a[1], b[0], z, -b[1], c[0], z, -c[1], f(a), PU, PV, PU, PV, PU, PV, true, f(b), f(c));
+    if (pts.length === 3) { tf(pts[0], pts[1], pts[2]); return; }
+    if (pts.length === 4) { tf(pts[0], pts[1], pts[2]); tf(pts[0], pts[2], pts[3]); return; }
+    let faces = null;
+    try { faces = THREE.ShapeUtils.triangulateShape(pts.map((q) => new THREE.Vector2(q[0], q[1])), []); } catch (e) { faces = null; }
+    if (faces && faces.length) { for (const fc of faces) tf(pts[fc[0]], pts[fc[1]], pts[fc[2]]); return; }
+    const c = centroid(pts);
+    for (let i = 0; i < pts.length; i++) tf(c, pts[i], pts[(i + 1) % pts.length]);
   }
   // closed prism of a CCW polygon (walls + top), optional bottom-less
   function prism(pts, z0, z1, col, topCol, windows) {
@@ -230,17 +293,24 @@ export function makeBuildingKit(THREE) {
     const cIn = inside(cen, p);
     const room = cIn ? distToEdges(cen, p) : 0; // free radius around centroid
 
-    // wall colour
-    let wc;
+    const r6 = hash(x0, y0, 6), r7 = hash(x0, y0, 7);
+    // wall colour, trim band and plinth
+    let wc, trim = null, plinthCol = null, glass = false;
     const commercial = t === 'commercial' || t === 'office' || t === 'retail';
-    if (t === 'school' || t === 'college' || t === 'university' || t === 'kindergarten') wc = SCHOOL;
-    else if (t === 'hospital') wc = HOSP;
-    else if (t === 'industrial' || t === 'warehouse' || t === 'train_station') wc = IND;
-    else if (commercial || (h >= 25 && r2 < 0.55)) wc = GLASS[r2 < 0.5 ? 0 : 1];
-    else if (t === 'temple') wc = SAFFRON[3];
-    else wc = PASTEL[Math.floor(r2 * PASTEL.length) % PASTEL.length];
-    const own = parseColour(b.c); if (own) wc = own;
-    const jit = 0.94 + r5 * 0.1; wc = mul(wc, jit);
+    const industrial = INDUSTRIAL.has(t);
+    if (t === 'school' || t === 'college' || t === 'university' || t === 'kindergarten') { wc = SCHOOL; trim = MAROON; plinthCol = MAROON; }
+    else if (t === 'hospital' || t === 'clinic') { wc = HOSP; trim = HOSP_TRIM; }
+    else if (industrial) wc = IND;
+    else if (t === 'train_station' || t === 'transportation') { wc = RAIL; trim = MAROON; plinthCol = MAROON; }
+    else if (t === 'temple') { wc = SAFFRON[3]; trim = WHITE; }
+    else if (t === 'church' || t === 'cathedral' || t === 'chapel' || t === 'mosque') wc = WHITE;
+    else if (t === 'office' || (h >= 30 && r2 < 0.7) || (commercial && h >= 12 && r2 < 0.6)) { wc = GLASS[r6 < 0.5 ? 0 : 1]; trim = BAND; plinthCol = BAND; glass = true; }
+    else if (commercial && h >= 12) { wc = BAND; }
+    else wc = pickWall(r2);
+    const own = parseColour(b.c); if (own) { wc = own; glass = false; }
+    const jit = 0.94 + r5 * 0.12; wc = mul(wc, jit);           // per-building brightness +-6%
+    const topCol = mul(wc, 1.06);                               // sun-bleached top band
+    if (!plinthCol) plinthCol = mix(mul(wc, 0.78), PLINTH, 0.5);
 
     // roof kind
     const r = (b.r || '').toLowerCase();
@@ -269,10 +339,9 @@ export function makeBuildingKit(THREE) {
       if (t === 'roof') { plainWall(a, c, h - 0.4, h, CONCRETE[0]); continue; }
       if (gh > 0) {
         if (shop && bays) wall(a, c, 0, gh, shopCol, 0, bays, 0.08, 0.95); // big shop windows
-        else plainWall(a, c, 0, gh, PLINTH);
+        else wallG(a, c, 0, gh, mul(plinthCol, 0.9), plinthCol, PU, PU, PV, PV);
       }
-      if (bays) wall(a, c, gh, wallTop, wc, 0, bays, gh / fh, wallTop / fh);
-      else plainWall(a, c, gh, wallTop, wc);
+      facade(a, c, gh, wallTop, wc, topCol, trim, bays, fh, glass);
     }
     if (t === 'roof') { // open canopy: slab + a few posts
       cap(p, h, CONCRETE[1]);
@@ -282,7 +351,8 @@ export function makeBuildingKit(THREE) {
     }
 
     // ---- roofs ----
-    const roofTileCol = r3 < 0.7 ? TERRACOTTA[Math.floor(r4 * 3) % 3] : GREYTILE[Math.floor(r4 * 2) % 2];
+    const roofTileCol = industrial ? METALSHEET[Math.floor(r4 * 3) % 3]
+      : r3 < 0.72 ? TERRACOTTA[r4 < 0.6 ? 0 : 1] : GREYTILE;
     const rise = Math.max(1.5, Math.min(3, Math.sqrt(area) * 0.22));
     if (roof === 'hip') {
       cap(p, h, roofTileCol);
@@ -314,20 +384,24 @@ export function makeBuildingKit(THREE) {
     }
 
     // flat-type roofs: parapet ring + roof slab
-    const roofCol = CONCRETE[Math.floor(r5 * 3) % 3];
+    // terrace: grey-beige concrete, weathered grey, white heat-reflective paint (~20%), tile terrace (~8%)
+    const roofCol = industrial ? METALSHEET[Math.floor(r6 * 3) % 3]
+      : r6 < 0.20 ? ROOF_WHITE : r6 < 0.28 ? ROOF_TILE : r6 < 0.66 ? ROOF_GREYBEIGE : ROOF_WEATHERED;
+    const roofMott = roofCol === ROOF_WHITE ? 0.05 : 0.12;
     const ph = h >= 25 ? 1.2 : 0.9;
     const pin = area > 25 ? inset(p, 0.4) : null;
     if (pin) {
       const pt = h + ph;
-      const parCol = mul(wc, 1.03);
+      const parCol = trim || topCol;            // outer face continues the facade's top band
+      const parIn = mul(roofCol, 1.06), coping = mul(roofCol, 1.12); // parapet a touch lighter than the slab
       for (let i = 0; i < p.length; i++) {
         const a = p[i], c = p[(i + 1) % p.length], ai = pin[i], ci = pin[(i + 1) % p.length];
         plainWall(a, c, h, pt, parCol);           // outer face
-        plainWall(ci, ai, h, pt, roofCol);        // inner face (reversed -> faces inward)
-        triFlat(a, c, ci, pt, TRIM); triFlat(a, ci, ai, pt, TRIM); // coping
+        wallG(ci, ai, h, pt, mul(roofCol, 0.92), parIn, PU, PU, PV, PV); // inner face (reversed -> faces inward), damp foot
+        triFlat(a, c, ci, pt, coping); triFlat(a, ci, ai, pt, coping); // coping
       }
-      cap(pin, h, roofCol);
-    } else cap(p, h, roofCol);
+      capM(pin, h, roofCol, 11 + Math.floor(r7 * 7), roofMott);
+    } else capM(p, h, roofCol, 11 + Math.floor(r7 * 7), roofMott);
 
     if (roof === 'temple') {
       const s0 = Math.max(2.5, Math.min(14, (room || Math.sqrt(area) * 0.35) * 1.3));
@@ -335,7 +409,7 @@ export function makeBuildingKit(THREE) {
       let z = h, s = s0;
       for (let k = 0; k < 4; k++) {
         const th = s0 * 0.32;
-        prism(rect(cen[0], cen[1], s, s, ang), z, z + th, SAFFRON[k % 3], SAFFRON[(k + 1) % 3]);
+        prism(rect(cen[0], cen[1], s, s, ang), z, z + th, k % 2 ? WHITE : SAFFRON[k % 3], k % 2 ? SAFFRON[(k + 1) % 3] : WHITE);
         z += th; s *= 0.74;
       }
       pyramid(rect(cen[0], cen[1], s, s, ang), z, cen, z + s * 1.1, GOLD);       // shikhara cap
@@ -353,12 +427,12 @@ export function makeBuildingKit(THREE) {
     if (roof === 'dome') {
       const rad = Math.max(1.5, Math.min(12, (room || Math.sqrt(area) * 0.3) * 0.9));
       prism(ngon(cen[0], cen[1], rad, 8, 0), h, h + rad * 0.35, wc, roofCol);   // drum
-      dome(cen[0], cen[1], h + rad * 0.35, rad, t === 'mosque' ? (r3 < 0.5 ? DOME : C(0x4c8a6a)) : DOME, 8);
+      dome(cen[0], cen[1], h + rad * 0.35, rad, t === 'mosque' ? (r3 < 0.75 ? GREEN_DOME : DOME) : DOME, 8);
       prism(ngon(cen[0], cen[1], 0.12, 4, 0), h + rad * 1.3, h + rad * 1.3 + 1.5, GOLD);
       if (t === 'mosque') { // corner minaret
         const q = pin ? pin[0] : p[0];
         const mx = q[0] + (cen[0] - q[0]) * 0.08, my = q[1] + (cen[1] - q[1]) * 0.08;
-        prism(ngon(mx, my, 0.9, 8, 0), h, h + Math.max(8, h * 0.8), DOME);
+        prism(ngon(mx, my, 0.9, 8, 0), h, h + Math.max(8, h * 0.8), WHITE);
         pyramid(ngon(mx, my, 1.0, 8, 0), h + Math.max(8, h * 0.8), [mx, my], h + Math.max(8, h * 0.8) + 2.5, GOLD);
       }
       return;
@@ -378,7 +452,7 @@ export function makeBuildingKit(THREE) {
         const s = Math.min(8, room * 0.8);
         prism(rect(cen[0], cen[1], s, s * 0.7, ang), top, top + 3.2, CONCRETE[1], CONCRETE[0]);
         prism(rect(cen[0] + s * 0.25, cen[1], 0.18, 0.18, 0), top + 3.2, top + 3.2 + 6 + r4 * 6, METAL);
-        prism(rect(cen[0] - s * 0.2, cen[1] + s * 0.1, 1.6, 1.0, ang), top + 3.2, top + 4.0, DARK); // AC units
+        prism(rect(cen[0] - s * 0.2, cen[1] + s * 0.1, 1.6, 1.0, ang), top + 3.2, top + 4.0, CONCRETE[0]); // AC units
       }
       return;
     }
