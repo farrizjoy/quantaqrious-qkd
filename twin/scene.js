@@ -38,6 +38,8 @@ const LINKS = [
 ];
 const FIBRE_Y = 3.6; // height where a fibre enters its terminal cabinet
 const PHOTON_MAX = 600, PACKET_MAX = 12, PHOTON_MS = 1200;
+// detail modules loaded from twin/extras/<name>.js (missing ones are skipped)
+const EXTRAS = ['machines', 'network', 'screens', 'flythrough'];
 
 // ---------- small helpers ----------
 function rng(seed) {
@@ -729,6 +731,8 @@ export async function createTwin(container, opts = {}) {
   proxies.updateMatrixWorld(true);
 
   // ---------- state ----------
+  const extras = [];
+  function notifyExtras(i) { for (const x of extras) if (x.onLinkState) { try { x.onLinkState(i); } catch (e) { logOnce(e); } } }
   const st = {
     raf: 0, last: 0, dirty: true, idle: 0, onScreen: true, disposed: false,
     reduced: opts.reducedMotion ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches),
@@ -760,7 +764,7 @@ export async function createTwin(container, opts = {}) {
     st.frames.push(now); st.lastFrame = now;
     while (st.frames.length && now - st.frames[0] > 1000) st.frames.shift();
   }
-  const busy = () => photons.length > 0 || packets.length > 0 || !!st.tween || (st.eveOn > 0 && !st.reduced);
+  const busy = () => photons.length > 0 || packets.length > 0 || !!st.tween || !!st.camAnim || (st.eveOn > 0 && !st.reduced);
   const ambientOn = () => st.ambient && !st.reduced;
   function kick() {
     if (!st.raf && !st.disposed && st.onScreen && !document.hidden) { st.last = performance.now(); st.raf = requestAnimationFrame(tick); }
@@ -772,6 +776,7 @@ export async function createTwin(container, opts = {}) {
     const dt = Math.min(0.1, Math.max(0, (now - st.last) / 1000)); st.last = now;
     try {
       if (st.tween) stepTween(now);
+      if (st.camAnim) { let more = false; try { more = st.camAnim(now, dt); } catch (e) { logOnce(e); } if (!more) st.camAnim = null; st.dirty = true; }
       if (controls.update()) st.dirty = true;
       if (photons.length) { stepPhotons(now); st.dirty = true; }
       if (packets.length) { stepPackets(dt); st.dirty = true; }
@@ -787,14 +792,18 @@ export async function createTwin(container, opts = {}) {
       if (ambientOn()) {
         st.ambAcc += dt;
         // ambient life runs at up to 30 frames a second; faster only when something else is moving
-        if (st.ambAcc >= 1 / 30 || st.dirty) { stepVehicles(st.ambAcc); st.ambAcc = 0; st.dirty = true; }
+        if (st.ambAcc >= 1 / 30 || st.dirty) {
+          stepVehicles(st.ambAcc);
+          for (const x of extras) if (x.update) { try { x.update(now, st.ambAcc); } catch (e) { logOnce(e); } }
+          st.ambAcc = 0; st.dirty = true;
+        }
       }
       if (st.dirty) { render(now); st.dirty = false; st.idle = 0; } else st.idle += dt;
     } catch (e) { logOnce(e); st.dirty = false; }
     if (busy() || ambientOn() || st.idle < 0.5) kick();
   }
   const onCtrlChange = () => invalidate();
-  const onCtrlStart = () => { st.tween = null; st.userMoved = true; };
+  const onCtrlStart = () => { st.tween = null; st.camAnim = null; st.userMoved = true; };
   controls.addEventListener('change', onCtrlChange);
   controls.addEventListener('start', onCtrlStart);
 
@@ -904,8 +913,10 @@ export async function createTwin(container, opts = {}) {
       try {
         for (const k of ['qber', 'status', 'keyBits']) if (s[k] !== undefined) v.state[k] = s[k];
         if (s.eve !== undefined) twin.setEve(v.L.index, !!s.eve);
+        if (s.rate !== undefined) v.state.rate = s.rate;
         applyLinkColor(v);
         redrawGauge(v);
+        notifyExtras(v.L.index);
         invalidate();
       } catch (e) { logOnce(e); }
     },
@@ -916,7 +927,7 @@ export async function createTwin(container, opts = {}) {
       v.eve = on; v.state.eve = on; v.eveGroup.visible = on;
       v.eveTap.position.y = 0; v.eveT0 = performance.now(); v.eveGroup.scale.set(1, st.reduced ? 1 : 0.01, 1);
       st.eveOn = linkView.filter((x) => x.eve).length;
-      applyLinkColor(v); redrawGauge(v); invalidate();
+      applyLinkColor(v); redrawGauge(v); notifyExtras(v.L.index); invalidate();
     },
     emitPhotons(i, count, o = {}) {
       const v = linkAt(i); if (!v || st.reduced) { invalidate(); return 0; }
@@ -960,6 +971,7 @@ export async function createTwin(container, opts = {}) {
       const arr = Array.isArray(linkIdxs) ? linkIdxs : linkIdxs == null ? [] : [linkIdxs];
       st.route = arr.length ? new Set(arr.map((i) => (linkAt(i) ? linkAt(i).L.index : -1))) : null;
       linkView.forEach((v) => applyLinkColor(v));
+      notifyExtras(-1);
       invalidate();
     },
     onPick(cb) { if (typeof cb === 'function') st.pickCbs.push(cb); return () => { st.pickCbs = st.pickCbs.filter((x) => x !== cb); }; },
@@ -976,6 +988,12 @@ export async function createTwin(container, opts = {}) {
       invalidate();
     },
     setAmbient(b) { st.ambient = !!b; invalidate(); },
+    // camera animation driven by the render loop; fn(now, dt) returns true while it wants more frames.
+    // Any user drag cancels it.
+    animateCamera(fn) { st.tween = null; st.camAnim = typeof fn === 'function' ? fn : null; st.userMoved = true; kick(); },
+    stopCamera() { st.camAnim = null; },
+    extras: () => extras.map((x) => x.name || '?'),
+    extra: (name) => extras.find((x) => x.name === name) || null,
     invalidate,
     stats() {
       const now = performance.now();
@@ -989,6 +1007,7 @@ export async function createTwin(container, opts = {}) {
       st.disposed = true;
       if (st.raf) cancelAnimationFrame(st.raf); st.raf = 0;
       for (const p of packets.splice(0)) p.finish();
+      for (const x of extras) { try { x.dispose && x.dispose(); } catch (e) { /* ignore */ } }
       ro.disconnect(); if (io) io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       canvas.removeEventListener('pointerdown', onDown); canvas.removeEventListener('pointerup', onUp);
@@ -1016,6 +1035,27 @@ export async function createTwin(container, opts = {}) {
     camera.position.copy(p0); controls.update();
     st.tween = { intro: true, t0: performance.now() + 150, dur: 1800, p0, p1: homePos(), q0: HOME.target.clone(), q1: HOME.target.clone() };
   }
+  // ---------- extras: optional detail modules in twin/extras/*.js ----------
+  // Each module exports install(api) and returns { name, update(now, dt)?, onLinkState(index)?, dispose()? }.
+  // update runs at ~30 fps only while ambient motion is on and reduced motion is off.
+  // A module that fails to load or install is skipped with a warning; the twin still works.
+  const xapi = {
+    THREE, scene, camera, controls, renderer, COL, STATUS_COL, STATUS_WORD, FONT, matV, keep, bake, P, box, cyl, beam, mergeGeometries,
+    lutAt, lutDir, makeLUT, labelTexture, makeSprite, roundRect, TERM, FIBRE_Y, HOME, homePos,
+    stations: stations.map((s) => ({ id: s.id, name: s.name, pos: s.pos.clone(), height: stationHeight[s.id] || 12 })),
+    links: linkView.map((v) => ({
+      index: v.L.index, id: v.L.id, from: v.L.from, to: v.L.to, lengthKm: v.L.lengthKm, curve: v.L.curve, lut: v.lut, mid: v.mid.clone(), side: v.side.clone(),
+      get state() { return v.state; }, get eve() { return v.eve; }, get inRoute() { return !!(st.route && st.route.has(v.L.index)); },
+    })),
+    reduced: () => st.reduced, ambient: () => st.ambient && !st.reduced, invalidate, twin,
+  };
+  const names = opts.extras ?? EXTRAS;
+  const mods = await Promise.allSettled(names.map((n) => import(`./extras/${n}.js`)));
+  mods.forEach((m, i) => {
+    if (m.status !== 'fulfilled' || typeof m.value.install !== 'function') { console.warn(`[twin] extra '${names[i]}' not loaded`, m.reason || ''); return; }
+    try { const h = m.value.install(xapi); if (h) { h.name = h.name || names[i]; extras.push(h); } } catch (e) { console.warn(`[twin] extra '${names[i]}' failed to install`, e); }
+  });
+  for (const x of extras) if (x.onLinkState) linkView.forEach((v) => { try { x.onLinkState(v.L.index); } catch (e) { logOnce(e); } });
   invalidate();
   return twin;
 }

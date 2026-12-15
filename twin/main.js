@@ -88,7 +88,9 @@ function stepLink(L, i) {
     const k = Math.max(1, Math.min(12, Math.round(BATCH * P.detectionProb(L) / 4)));
     const errs = Math.min(k, Math.round(k * L.qber));
     safe(() => twin.emitPhotons(i, L.status === 'aborted' ? Math.ceil(k / 3) : k, { eve: L.eve ? S.eveF : 0, errors: errs }));
-    safe(() => twin.setLinkState(i, { qber: L.qber, status: L.status, keyBits: L.pool.length, eve: L.eve }));
+    const rt = P.rates(L, { noise: S.noise, eve: L.eve ? S.eveF : 0 });
+    safe(() => twin.setLinkState(i, { qber: L.qber, status: L.status, keyBits: L.pool.length, eve: L.eve,
+      rate: { sifted: rt.sifted, secret: L.status === 'aborted' ? 0 : rt.secret, detections: rt.detections, secretTotal: L.secretTotal, discarded: L.discarded, lengthKm: L.lengthKm } }));
   }
 }
 
