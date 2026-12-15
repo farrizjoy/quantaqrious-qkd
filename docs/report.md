@@ -32,7 +32,7 @@ In the factory digital twin, the Control Room sends production commands to Final
 - The QBER sample reveals 25% of sifted bits; the abort threshold is 11%. Error correction is Cascade-style and privacy amplification uses Toeplitz hashing.
 - The public channel is assumed authenticated. Relays are trusted, honest and physically secure; they learn the keys they forward.
 
-Not modelled: photon loss, detector imperfections, multi-photon attacks, advanced coherent attacks, finite-key proofs, optical hardware or real-time key rates.
+Not modelled in the protocol studies: photon loss, detector imperfections, multi-photon attacks, advanced coherent attacks, finite-key proofs and optical hardware. The 3D factory twin adds a simple link model for illustration only (twin/physics.js: 1 GHz source, 0.2 dB/km fibre loss, detector efficiency 0.2, dark count 1e-6, 1% optical error, 100 ns dead time, asymptotic secret fraction 1 − 2h(Q)); results/links/link_model.json is a separate decoy-state estimate from the notebook.
 
 ## 4. Parameters
 
@@ -41,10 +41,11 @@ Not modelled: photon loss, detector imperfections, multi-photon attacks, advance
 | BB84 noise sweep | 2,000 | 50 | p = 0–15% in 1% steps; f = 0, 0.5, 1 |
 | BB84 Eve sweep | 2,000 | 50 | f = 0–1 in 0.1 steps; p = 0%, 3% |
 | BB84 vs B92 | 2,000 | 50 | ideal, 5% noise, full Eve |
-| E91 validation | 2,000 pairs | 20 | no Eve and full Eve |
-| QRNG validation | 100,000 bits | 1 | 45° and 40° source angles |
-| Qiskit BB84 | 2,000 | 1 | f = 0, 0.5, 1; p = 0%, 5% |
-| Factory network | 4,000 per link | 30 | noise 0–8%; f = 0, 0.3, 1 |
+| E91 validation | 2,000 pairs | 50 | no Eve, half Eve and full Eve |
+| QRNG validation | 100,000 bits | 1 | 45°, 44°, 42° and 40° source angles |
+| Qiskit BB84 sweep (sim/qiskit_check.py) | 2,000 | 1 | f = 0, 0.5, 1; p = 0%, 5% |
+| Qiskit Aer runs (results/qiskit/) | BB84 2,000 qubits; E91 3,600 pairs; QRNG 10,000 bits | 1 | BB84 f = 0 and 1; E91 no Eve and full Eve; depolarising noise sweep 0–15% |
+| Factory network (sim/factory_study.js) | 4,000 per link, 4 links | 30 | noise 0, 2, 5, 8%; f = 0, 0.3, 1 at 2% noise |
 
 ## 5. Results
 
@@ -80,37 +81,40 @@ These are sifted/conclusive lengths before QBER sampling and key distillation.
 | 50% | 12.36 ± 0.99% | 12.50% |
 | 100% | 24.90 ± 1.39% | 25.00% |
 
-Combined check: full Eve plus 5% noise gives 27.52 ± 1.22% (theory 27.50%). The Qiskit cross-check gives 24.16 ± 1.36% for full Eve without noise and 28.79 ± 1.44% with 5% noise.
+Combined check: full Eve plus 5% noise gives 27.52 ± 1.22% (theory 27.50%). The Qiskit sweep (results/qiskit_check.csv) gives 24.16 ± 1.36% for full Eve without noise and 28.79 ± 1.44% with 5% noise; the separate Qiskit Aer run (results/qiskit/bb84.json, 2,000 qubits, 1,021 sifted) gives 25.95 ± 1.37% for full Eve.
 
 ### 5.4 B92, E91 and QRNG
 
 | Check | Measured | Theory / reference |
 |---|---:|---:|
-| B92 ideal conclusive rate | 25.12 ± 1.05% | 25% |
-| B92 full-Eve QBER | 33.30 ± 1.69% | 33.33% |
+| B92 ideal conclusive rate | 25.09 ± 0.98% | 25% |
+| B92 full-Eve QBER | 33.77 ± 1.98% | 33.33% |
 | E91 CHSH S, no Eve | 2.841 ± 0.082 | 2.828 |
 | E91 CHSH S, half Eve | 2.110 ± 0.103 | 2.121 |
 | E91 CHSH S, full Eve | 1.391 ± 0.113 | 1.414; classical bound 2 |
+| E91 CHSH S, Qiskit Aer (no Eve / full Eve) | 2.845 / 1.485 | 2.828 / 1.414 |
 | QRNG, 45°, 100,000 bits | all four tests pass | p ≥ 0.01 |
 
 At 45°, QRNG p-values are monobit 0.95, runs 0.83, 4-bit chi-square 0.39 and lag-1 autocorrelation 0.82. At 44° the source is biased (48.1% ones) and fails monobit, runs and chi-square. Von Neumann extraction makes the tilted source pass the four tests while retaining about 25% of bits.
 
 ### 5.5 Factory network
 
+Source: `node sim/factory_study.js` → results/factory_network.csv (raw, one row per run and link) and results/factory_summary.csv. 30 runs × 4 links = 120 link sessions per setting, 4,000 photons each, seeded.
+
 | Noise | Eve | Aborted links | Final key bits per link (4,000 photons) | Keys match |
 |---:|---|---:|---:|---:|
-| 0% | none | 0/30 | 1,346 ± 29 | 30/30 |
-| 2% | none | 0/30 | 936 ± 85 | 30/30 |
-| 5% | none | 0/30 | 349 ± 122 | 30/30 |
-| 8% | none | 0/30 | 25 ± 45 | 30/30 |
-| 2% | 30% interception | 2/30 | approximately 0 | 28/28 |
-| 2% | full interception | 30/30 | 0 | n/a |
+| 0% | none | 0/120 | 1,350 ± 30 | 120/120 |
+| 2% | none | 0/120 | 910 ± 122 | 120/120 |
+| 5% | none | 0/120 | 384 ± 141 | 120/120 |
+| 8% | none | 0/120 | 35 ± 55 | 120/120 |
+| 2% | 30% interception | 13/120 | 2 ± 10 (of links not aborted) | 107/107 |
+| 2% | full interception | 120/120 | 0 | n/a |
 
-A 75-character command requires 600 key bits. At 2% noise the reported 4,000-photon session produces enough key for one command. Eve on the Body Shop fibre causes an abort and reroute through Paint Shop. If both routes are tapped, no command is sent.
+The default 70-character command needs 560 key bits. At 2% noise one 4,000-photon session gives enough key for one command. At 30% interception most sessions pass the QBER check but leave almost no key after privacy amplification, so in practice the command cannot be sent on that link either. Eve on the Body Shop fibre causes an abort and reroute through Paint Shop. If both routes are tapped, no command is sent.
 
 ## 6. Validation, limitations and conclusion
 
-The BB84 full intercept-resend result (24.90 ± 1.39%) agrees with the 25% prediction. The notebook's no-Eve noise sweep has a maximum deviation of 0.19 percentage points from theory. E91 without Eve gives S = 2.841 ± 0.082, close to 2.828; full Eve lowers it below the classical bound of 2.
+The BB84 full intercept-resend result (24.90 ± 1.39%) agrees with the 25% prediction. The no-Eve noise sweep in results/bb84_summary.csv stays within 0.34 percentage points of theory (0.19 points in the notebook's sweep). E91 without Eve gives S = 2.841 ± 0.082, close to 2.828; full Eve lowers it below the classical bound of 2.
 
 This is a teaching simulation, not a security-certified QKD system. Ideal photons, simplified noise, limited attacks, authenticated public discussion and trusted relays are assumptions. Passing QRNG tests does not prove true randomness. The results show the key QKD ideas and demonstrate how a detected link attack can stop key use and trigger a trusted alternate route.
 
