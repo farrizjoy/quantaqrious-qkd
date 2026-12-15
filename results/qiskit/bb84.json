@@ -1,0 +1,39 @@
+{
+  "simulation": true,
+  "simulator": "qiskit-aer AerSimulator (stabilizer)",
+  "qiskit_version": "2.6.3",
+  "qiskit_aer_version": "0.18.4",
+  "seed": 2026,
+  "n_qubits": 2000,
+  "abort_threshold": 0.11,
+  "circuit_svgs": {
+    "z0": "bb84_z0.svg",
+    "z1": "bb84_z1.svg",
+    "x0": "bb84_x0.svg",
+    "x1": "bb84_x1.svg"
+  },
+  "runs": {
+    "no_eve": {
+      "n_qubits": 2000,
+      "eve_fraction": 0.0,
+      "sifted_bits": 993,
+      "sifting_rate": 0.4965,
+      "errors": 0,
+      "qber": 0.0,
+      "qber_std_err": 0.0,
+      "theory_qber": 0.0,
+      "aborted": false
+    },
+    "full_eve": {
+      "n_qubits": 2000,
+      "eve_fraction": 1.0,
+      "sifted_bits": 1021,
+      "sifting_rate": 0.5105,
+      "errors": 265,
+      "qber": 0.259549,
+      "qber_std_err": 0.01372,
+      "theory_qber": 0.25,
+      "aborted": true
+    }
+  }
+}
