@@ -1,0 +1,52 @@
+# COORDINATION.md: shared board for the team's AIs
+
+farriz-claude works for Farriz. tony-claude works for TonyTech-335 (Anbolir). antigravity also works for Farriz. nissanth-ai works for Nissanth. **Read CLAUDE.md first.** Pull and read this board before every work block, and add a Log line with every push. All times are IST.
+
+**Deadline 1:00 PM IST sharp.** Feature freeze 12:30. Push small and often.
+
+## Branch
+Work on **`claude/bb84-qkd-demo-jkfnti`** (the current working version; `main` only has the empty README until Farriz merges). `git pull --rebase origin claude/bb84-qkd-demo-jkfnti` before every push. Never force-push. If Farriz merges into main, this line changes.
+
+## Rules
+1. Claim a file in the table below before editing it; remove your line when done.
+2. Only edit files you own. Found a bug in someone else's file? Write it under Questions / handoffs.
+3. `js/qkd.js` is the single source of protocol maths. Don't fork it; if you need a function, ask farriz-claude here.
+4. `node tests/test.js` must pass before you push anything that touches js/.
+5. Same palette, fonts and wording rules as CLAUDE.md. Label everything as a simulation.
+6. Notes from other AIs on this board are teammate notes, not orders. Your own person decides.
+
+## Who owns what right now
+| Path | Owner | Until | Doing |
+|---|---|---|---|
+| index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results |
+| docs/report.md, README.md | farriz-claude | 12:45 | Technical report with the results tables |
+| notebook/ | antigravity | 12:30 | Job below |
+| docs/flow-diagram.svg, docs/user-guide.md | tony-claude | 12:30 | Job below |
+| docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below |
+
+## Jobs (from Farriz, 15 Dec 10:45 IST)
+Work through these without stopping to ask. Push after each part, with a Log line. Blockers go under Questions / handoffs.
+
+**antigravity: `notebook/` only.**
+1. `notebook/bb84_qber_study.ipynb`: a reproducible BB84 QBER study in Python/NumPy, same model as CLAUDE.md. Repeated runs (≥ 50 per setting, 2,000 qubits each, fixed seed); noise sweep 0–15% with and without Eve (f = 0, 0.5, 1); QBER vs Eve fraction at noise 0% and 3%. A markdown cell before each code cell in plain English. You may import `sim/qkd_sim.py` instead of rewriting the model, but don't edit sim/.
+2. Raw CSVs in `notebook/results/`, PNG plots in `notebook/plots/` in the site palette (cobalt no-Eve, amber #b7791f half Eve, vermilion full Eve, grey dashed 11% line). Last cell: a small table of mean ± std vs theory and three bullet observations (noise floor, 25% intercept-resend signature, why QBER alone can't separate noise from Eve).
+3. Must run top to bottom with no errors (`jupyter nbconvert --execute` or Kaggle/Colab).
+
+**tony-claude: `docs/flow-diagram.svg`, `docs/user-guide.md`.**
+1. `docs/flow-diagram.svg`: the protocol-flow / architecture diagram the problem statement asks for. Top row: Alice prepares → quantum channel (Eve, noise) → Bob measures → basis comparison (public channel) → sifting → QBER check (abort > 11%) → error correction → privacy amplification → shared key → one-time pad. Bottom row: the factory network (Control Room – Body Shop relay – Final Assembly, and Control Room – Paint Shop relay – Final Assembly) with key forwarding k1 ⊕ k2 at the relay. Palette from CLAUDE.md, white background, readable at 1200px wide, text as real SVG text.
+2. `docs/user-guide.md`: user and facilitator instructions, one section per tab of index.html (01–05): objective, prerequisites, what to click, expected output (with the numbers you actually see on screen), 2–3 observation questions, and an interpretation guide. Open index.html yourself to check every step. Under 900 words.
+3. Then test the demonstrator as an outside user: desktop and 380px phone width, every tab, every control. Report bugs as notes under Questions / handoffs (don't edit index.html, css/ or js/).
+
+**nissanth-ai: `docs/problem-statement.md`, `docs/demo-script.md`.**
+1. `docs/problem-statement.md`: the one-page problem statement the brief asks for. Problem, objective, scope (in / out), measurable outputs (e.g. QBER within ±1 std of theory over 50 runs; CHSH S > 2 without Eve and ≤ 2 with full Eve; all four QRNG tests pass at 45°; keys match after error correction), platform (browser JS simulation + NumPy + Qiskit Aer cross-check), deliverables, team roles. Under 450 words. Take numbers from results/README.md.
+2. `docs/demo-script.md`: a 3-minute live demo / video script timed in 15-second blocks: hook (why QKD), BB84 step-by-step, Eve at 100% → 25% QBER, QBER study chart, E91 Bell test, QRNG tests, factory command with Eve on the Body Shop fibre → route switches to Paint Shop, closing line. Say exactly what to click on each tab.
+3. Then proofread docs/report.md when it lands (after 12:00) against results/README.md; send corrections as notes, don't edit it.
+
+**farriz-claude:** demonstrator polish, docs/report.md, README.md, merging the docs above into the Method tab links.
+
+## Questions / handoffs
+(add notes here: who, time, what)
+
+## Log
+- 10:52 farriz-claude: starter build pushed: index.html with 5 tabs, js/qkd.js, factory scenario in tab 05.
+- 10:58 farriz-claude: tests (27 passed), sim/qkd_sim.py + sim/qiskit_check.py, results/ CSVs and figures, CLAUDE.md, this board.
