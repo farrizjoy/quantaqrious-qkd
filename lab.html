@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuantaQrious QKD: an educational BB84, B92, E91 and QRNG demonstrator</title>
+<meta name="claude:search" content="Interactive educational simulation of quantum key distribution. Step through BB84 with an eavesdropper and channel noise, run a QBER study, compare B92 and E91 with a Bell test, test a quantum random number generator, and send encrypted factory commands over a trusted-relay network.">
+<meta name="description" content="Interactive simulation of BB84 with eavesdropping and noise, a QBER study, B92, E91, a QRNG and a secure-message demo over a trusted-node network.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cline x1='4' y1='16' x2='28' y2='16' stroke='%231f45d6' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9401e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand"><b>Quanta</b><i>Qrious</i> · QKD</div>
+    <span class="simbadge" title="Everything here is a software simulation of ideal single photons">Simulation</span>
+    <nav class="tabs" role="tablist" aria-label="Modules">
+      <button role="tab" data-tab="bb84" aria-selected="true"><span>01</span>BB84</button>
+      <button role="tab" data-tab="qber"><span>02</span>Eve &amp; QBER</button>
+      <button role="tab" data-tab="second"><span>03</span>B92 &amp; E91</button>
+      <button role="tab" data-tab="qrng"><span>04</span>QRNG</button>
+      <button role="tab" data-tab="secure"><span>05</span>Factory</button>
+      <button role="tab" data-tab="about"><span>i</span>Method</button>
+      <a class="tablink" href="twin/" style="align-self:center;font:600 14px var(--body);color:var(--q);padding:8px 12px;text-decoration:none;white-space:nowrap">3D twin ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <div class="hero">
+    <div class="hero-text">
+      <h1>Share a key with <span class="q">photons</span>. Catch <span class="eve">Eve</span>.</h1>
+      <p class="lede">An interactive <b>simulation</b> of quantum key distribution: BB84, B92, E91, a QRNG and a QKD-secured factory network.</p>
+    </div>
+    <figure class="hero-vis" aria-hidden="false">
+      <svg viewBox="0 0 460 170" role="img" aria-label="Illustration: Alice sends single photons along a fibre to Bob; Eve taps the fibre in the middle.">
+        <line class="fibre" x1="74" y1="70" x2="386" y2="70"/>
+        <path class="tap" d="M230 70 L230 118"/>
+        <g class="photons">
+          <circle class="ph ph1" cx="0" cy="70" r="5"/>
+          <circle class="ph ph2" cx="0" cy="70" r="5"/>
+          <circle class="ph ph3" cx="0" cy="70" r="5"/>
+        </g>
+        <g class="node">
+          <circle cx="46" cy="70" r="28" class="n-alice"/>
+          <text x="46" y="76" text-anchor="middle" class="n-letter">A</text>
+          <text x="46" y="124" text-anchor="middle" class="n-name">Alice</text>
+        </g>
+        <g class="node">
+          <circle cx="414" cy="70" r="28" class="n-bob"/>
+          <text x="414" y="76" text-anchor="middle" class="n-letter">B</text>
+          <text x="414" y="124" text-anchor="middle" class="n-name">Bob</text>
+        </g>
+        <g class="node">
+          <circle cx="230" cy="70" r="6" class="n-tap"/>
+          <circle cx="230" cy="134" r="18" class="n-eve"/>
+          <text x="230" y="139" text-anchor="middle" class="n-letter n-small">E</text>
+          <text x="262" y="139" class="n-name n-evename">Eve</text>
+        </g>
+        <text x="150" y="58" text-anchor="middle" class="n-cap">quantum channel</text>
+      </svg>
+    </figure>
+  </div>
+
+  <!-- 01 BB84 -->
+  <section class="panel active" id="bb84" role="tabpanel">
+    <header class="mod-head">
+      <h2><span class="mod-n">01</span>BB84, step by step <span class="chip">Simulation</span></h2>
+      <p class="objective"><b>Objective</b> Build a key photon by photon, then see Eve show up as errors.</p>
+      <details class="about"><summary>About this module</summary>
+        <div class="about-body">
+          <dl>
+            <div><dt>Prerequisites</dt><dd>A qubit, a measurement basis, and the idea that measuring in the wrong basis gives a random result.</dd></div>
+            <div><dt>Learning outcome</dt><dd>Explain why about half the bits are sifted away and why an eavesdropper raises the QBER.</dd></div>
+            <div><dt>Model</dt><dd>Ideal single photons. Bases Z (0°/90°) and X (45°/135°). Intercept-resend Eve, bit-flip noise, seeded random numbers.</dd></div>
+            <div><dt>Expected output</dt><dd>About 50% of bits survive sifting. No Eve, no noise: QBER 0%, key accepted. Eve on 100%: QBER ≈ 25%, key aborted (threshold 11%).</dd></div>
+          </dl>
+          <h4>Observation questions</h4>
+          <ol>
+            <li>With no Eve and no noise, why do Alice's and Bob's sifted keys match exactly?</li>
+            <li>Why is the sifted key about half the number of qubits sent?</li>
+            <li>Turn Eve to 100%. Why do errors appear only where Eve's basis differs from Alice's?</li>
+            <li>Set noise to 5% and Eve to 0%. Can Alice and Bob tell noise from Eve using QBER alone?</li>
+          </ol>
+        </div>
+      </details>
+    </header>
+    <div class="controls">
+      <div class="ctl-fields">
+        <label>Qubits <input type="number" id="b-n" value="24" min="8" max="200"></label>
+        <label class="ctl-range">Eve <output id="b-eve-o">0%</output><input type="range" class="evesl" id="b-eve" min="0" max="100" value="0"></label>
+        <label class="ctl-range">Noise <output id="b-noise-o">0%</output><input type="range" id="b-noise" min="0" max="20" value="0" step="0.5"></label>
+        <label>Seed <input type="number" id="b-seed" value="42"></label>
+      </div>
+      <div class="ctl-actions">
+        <button class="btn" id="b-step">Next step →</button>
+        <button class="btn ghost" id="b-all">Show all</button>
+        <button class="btn ghost" id="b-new">New run</button>
+      </div>
+    </div>
+    <ol class="flow" id="b-flow"></ol>
+    <p class="explain" id="b-explain"></p>
+    <div id="b-anim" class="anim"></div>
+    <div class="tablewrap"><table class="qt" id="b-table"></table></div>
+    <div class="stats" id="b-stats"></div>
+    <div id="b-verdict"></div>
+    <h3 class="sub">Same settings, 4,000 qubits</h3>
+    <p class="small">The table above is for reading. These are the numbers Alice and Bob would rely on.</p>
+    <div class="stats" id="b-big"></div>
+  </section>
+
+  <!-- 02 QBER -->
+  <section class="panel" id="qber" role="tabpanel">
+    <header class="mod-head">
+      <h2><span class="mod-n">02</span>Eavesdropping and QBER study <span class="chip">Simulation</span></h2>
+      <p class="objective"><b>Objective</b> Measure QBER over many repeated runs and separate noise from Eve.</p>
+      <details class="about"><summary>About this module</summary>
+        <div class="about-body">
+          <dl>
+            <div><dt>Prerequisites</dt><dd>Module 01: sifting and what QBER means.</dd></div>
+            <div><dt>Learning outcome</dt><dd>Read a QBER value: tell the noise floor from Eve's 25% signature and see where the 11% abort threshold sits.</dd></div>
+            <div><dt>Model</dt><dd>Intercept-resend Eve on a fraction f of qubits (random basis); bit-flip noise p. Theory: Q = e(1−p) + (1−e)p with e = f/4.</dd></div>
+            <div><dt>Expected output</dt><dd>Noise only: QBER ≈ p. Eve on 100%: QBER ≈ 25%. Eve on 44% alone already reaches the 11% line. Dots sit on the dashed theory lines within error bars.</dd></div>
+          </dl>
+          <h4>Observation questions</h4>
+          <ol>
+            <li>Why does full intercept-resend give 25%, not 50%?</li>
+            <li>At 3% noise, how large a fraction can Eve intercept before the 11% line is crossed?</li>
+            <li>Why must Alice and Bob treat every error as if Eve caused it?</li>
+          </ol>
+          <h4>How to read it</h4>
+          <ul>
+            <li><b>Noise only</b> raises QBER linearly: Q = p. Real links have a known noise floor.</li>
+            <li><b>Full intercept-resend</b>: Eve picks the wrong basis half the time, then Bob is wrong half of those times, so Q ≈ 25%.</li>
+            <li>One QBER number cannot tell noise from Eve. Above about 11% no secret key can be distilled with one-way post-processing.</li>
+          </ul>
+        </div>
+      </details>
+    </header>
+    <div class="controls">
+      <div class="ctl-fields">
+        <label>Qubits per run <input type="number" id="q-n" value="2000" min="100" max="20000" step="100"></label>
+        <label>Runs per point <input type="number" id="q-runs" value="30" min="3" max="200"></label>
+        <label>Seed <input type="number" id="q-seed" value="1000"></label>
+      </div>
+      <div class="ctl-actions">
+        <button class="btn" id="q-run">Run study</button>
+        <button class="btn ghost" id="q-csv">Download CSV</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><h3>QBER vs channel noise</h3><div class="legend" id="q-leg1"></div><canvas class="chart" id="q-c1"></canvas></div>
+      <div><h3>QBER vs Eve's fraction</h3><div class="legend" id="q-leg2"></div><canvas class="chart" id="q-c2"></canvas></div>
+    </div>
+    <p class="small">Dots: mean over runs. Bars: ±1 std. Dashed: theory. Grey line: 11% abort threshold.</p>
+    <div id="q-table"></div>
+  </section>
+
+  <!-- 03 B92 & E91 -->
+  <section class="panel" id="second" role="tabpanel">
+    <header class="mod-head">
+      <h2><span class="mod-n">03</span>B92 and E91 <span class="chip">Simulation</span></h2>
+      <p class="objective"><b>Objective</b> Compare two more protocols with BB84: one with two states, one with entangled pairs.</p>
+      <details class="about"><summary>About this module</summary>
+        <div class="about-body">
+          <dl>
+            <div><dt>Prerequisites</dt><dd>Module 01 (bases, sifting, QBER). For E91: what an entangled pair is.</dd></div>
+            <div><dt>Learning outcome</dt><dd>Explain why B92 keeps only conclusive results, and how a Bell test (CHSH S) reveals Eve without trusting the source.</dd></div>
+            <div><dt>Model</dt><dd>B92: bit 0 → 0°, bit 1 → 45°, keep conclusive results. E91: |Φ+⟩ pairs, Alice 0/22.5/45°, Bob 22.5/45/67.5°; Eve measures and resends.</dd></div>
+            <div><dt>Expected output</dt><dd>B92: about 25% of photons conclusive, QBER 0% honest, ≈ 33% with full Eve. E91: S ≈ 2.83 honest, ≈ 1.41 with full Eve; the classical bound is 2.</dd></div>
+          </dl>
+          <h4>Observation questions</h4>
+          <ol>
+            <li>Why does B92 keep only about a quarter of the photons?</li>
+            <li>Turn Eve to 100% in E91. Does S fall below 2? What does that say about the pairs?</li>
+            <li>Which protocol gives the most key bits per photon, and which needs the fewest states?</li>
+          </ol>
+        </div>
+      </details>
+    </header>
+    <div class="grid2">
+      <div class="card">
+        <h3>B92 <span class="small">two non-orthogonal states</span></h3>
+        <p class="small">Bit 0 is <span class="pol">↕</span> (0°), bit 1 is <span class="pol">⤢</span> (45°). Bob keeps only <b>conclusive</b> results.</p>
+        <div class="controls">
+          <div class="ctl-fields">
+            <label>Photons <input type="number" id="b92-n" value="4000" min="100" max="50000" step="100"></label>
+            <label class="ctl-range">Eve <output id="b92-eve-o">0%</output><input type="range" class="evesl" id="b92-eve" min="0" max="100" value="0"></label>
+            <label class="ctl-range">Noise <output id="b92-noise-o">0%</output><input type="range" id="b92-noise" min="0" max="20" value="0" step="0.5"></label>
+          </div>
+          <div class="ctl-actions"><button class="btn" id="b92-run">Run B92</button></div>
+        </div>
+        <div class="stats" id="b92-stats"></div>
+        <div class="tablewrap tall"><table class="qt" id="b92-table"></table></div>
+      </div>
+      <div class="card">
+        <h3>E91 <span class="small">entangled pairs + Bell test</span></h3>
+        <p class="small">Matching angles make the key. The others give CHSH S: entanglement gives S ≈ 2.83; anything Eve prepares by measuring gives S ≤ 2.</p>
+        <div class="controls">
+          <div class="ctl-fields">
+            <label>Pairs <input type="number" id="e91-n" value="9000" min="300" max="90000" step="300"></label>
+            <label class="ctl-range">Eve <output id="e91-eve-o">0%</output><input type="range" class="evesl" id="e91-eve" min="0" max="100" value="0"></label>
+            <label class="ctl-range">Noise <output id="e91-noise-o">0%</output><input type="range" id="e91-noise" min="0" max="20" value="0" step="0.5"></label>
+          </div>
+          <div class="ctl-actions"><button class="btn" id="e91-run">Run E91</button></div>
+        </div>
+        <div class="gauge" id="e91-gauge"></div>
+        <div class="stats" id="e91-stats"></div>
+        <div id="e91-corr"></div>
+      </div>
+    </div>
+    <h3 class="sub">Compared with BB84 <span class="small">simulated, 20 runs each</span></h3>
+    <div id="cmp-table"></div>
+    <p class="small" id="cmp-note"></p>
+  </section>
+
+  <!-- 04 QRNG -->
+  <section class="panel" id="qrng" role="tabpanel">
+    <header class="mod-head">
+      <h2><span class="mod-n">04</span>Quantum random numbers <span class="chip">Simulation</span></h2>
+      <p class="objective"><b>Objective</b> Make random bits by measuring |+⟩ in the H/V basis, then test them.</p>
+      <details class="about"><summary>About this module</summary>
+        <div class="about-body">
+          <dl>
+            <div><dt>Prerequisites</dt><dd>Measurement probability cos²θ; what a biased coin is.</dd></div>
+            <div><dt>Learning outcome</dt><dd>See how statistical tests catch bias and how a von Neumann extractor removes it. Passing tests is necessary, not proof of randomness.</dd></div>
+            <div><dt>Model</dt><dd>Simulated measurement of a polarised photon. Tilting the source away from 45° models a misaligned, biased device.</dd></div>
+            <div><dt>Expected output</dt><dd>At 45° all four tests pass (p ≥ 0.01). Tilted (e.g. 40°) the tests fail. The von Neumann extractor makes them pass again, at the cost of most of the bits.</dd></div>
+          </dl>
+          <h4>Observation questions</h4>
+          <ol>
+            <li>At 45°, do all tests pass for several seeds? How often should one fail by chance at p = 0.01?</li>
+            <li>Tilt to 40°. Which test fails first, and why?</li>
+            <li>Turn on the extractor. What does it cost you in bits?</li>
+          </ol>
+        </div>
+      </details>
+    </header>
+    <div class="controls">
+      <div class="ctl-fields">
+        <label>Bits <input type="number" id="r-n" value="20000" min="1000" max="200000" step="1000"></label>
+        <label class="ctl-range">Source angle <output id="r-ang-o">45°</output><input type="range" id="r-ang" min="20" max="70" value="45" step="0.5"></label>
+        <label>Seed <input type="number" id="r-seed" value="7"></label>
+        <label class="ctl-check"><input type="checkbox" id="r-vn"><span>Von Neumann extractor</span></label>
+      </div>
+      <div class="ctl-actions"><button class="btn" id="r-run">Generate</button></div>
+    </div>
+    <div class="grid2">
+      <div><h3>First 4,096 bits</h3><canvas class="bitimg" id="r-img" width="64" height="64"></canvas><div class="stats" id="r-stats"></div></div>
+      <div><h3>Tests <span class="small">pass if p ≥ 0.01</span></h3><div id="r-tests"></div><h3 class="sub">4-bit block counts</h3><canvas class="chart short" id="r-hist"></canvas></div>
+    </div>
+  </section>
+
+  <!-- 05 Factory -->
+  <section class="panel" id="secure" role="tabpanel">
+    <header class="mod-head">
+      <h2><span class="mod-n">05</span>QKD-secured factory commands <span class="chip">Simulation</span></h2>
+      <p><a class="btn" href="twin/" style="display:inline-block;text-decoration:none">Open the live 3D factory twin →</a></p>
+      <p class="objective"><b>Objective</b> Send a production command from the Control Room to Final Assembly, one-time-pad encrypted with QKD keys.</p>
+      <details class="about"><summary>About this module</summary>
+        <div class="about-body">
+          <dl>
+            <div><dt>Prerequisites</dt><dd>Modules 01 and 02; XOR and the one-time pad.</dd></div>
+            <div><dt>Learning outcome</dt><dd>Explain trusted-relay key forwarding, why a tapped link is discarded, and how the network routes around it.</dd></div>
+            <div><dt>Scenario</dt><dd>Our factory digital twin. No direct fibre, so keys travel through trusted relays in the Body Shop or the Paint Shop.</dd></div>
+            <div><dt>Workflow</dt><dd>BB84 on each link → QBER check (abort above 11%) → error correction → privacy amplification → XOR key forwarding at relays → one-time pad.</dd></div>
+            <div><dt>Trust assumption</dt><dd>Relays are physically secured and honest, and each learns the key it forwards. Eve taps fibre between buildings, not relay racks. The public channel is authenticated.</dd></div>
+            <div><dt>Expected output</dt><dd>At 2% noise and 4,000 photons each link gives ≈ 940 final key bits. A tapped link shows ≈ 25% QBER, aborts, and the route switches to the Paint Shop relay. Tap both paths: no command is sent.</dd></div>
+          </dl>
+          <h4>Observation questions</h4>
+          <ol>
+            <li>Tap the Control Room – Body Shop link. Which route does the command take now?</li>
+            <li>What does each relay learn, and why must it be trusted?</li>
+            <li>Why does the one-time pad need a key as long as the message?</li>
+          </ol>
+        </div>
+      </details>
+    </header>
+    <div class="grid2">
+      <div class="card">
+        <h3>Network</h3>
+        <p class="small">Tap a link to put Eve on it.</p>
+        <svg class="net" id="n-svg" viewBox="0 0 440 260"></svg>
+        <div class="controls">
+          <div class="ctl-fields">
+            <label>Qubits per link <input type="number" id="n-n" value="4000" min="1000" max="20000" step="500"></label>
+            <label class="ctl-range">Noise <output id="n-noise-o">2%</output><input type="range" id="n-noise" min="0" max="10" value="2" step="0.5"></label>
+            <label>Seed <input type="number" id="n-seed" value="11"></label>
+          </div>
+          <div class="ctl-actions"><button class="btn" id="n-run">Distribute keys</button></div>
+        </div>
+        <div id="n-links"></div>
+      </div>
+      <div class="card">
+        <h3>Encrypt the command</h3>
+        <label class="small" for="m-text">Command from the Control Room</label>
+        <textarea id="m-text">LINE 3: set welder robot R7 speed 80%. HOLD paint booth 2 until 14:00.</textarea>
+        <ol class="steps" id="m-steps"></ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="panel" id="about" role="tabpanel">
+    <header class="mod-head">
+      <h2>Method and reproducibility <span class="chip">Simulation</span></h2>
+      <p class="objective">A <b>software simulation</b> of ideal polarised single photons. No hardware or optical setup was used.</p>
+    </header>
+    <div class="grid2">
+      <div>
+        <h3>Demo instructions <span class="small">3 minutes</span></h3>
+        <ol class="tight">
+          <li><b>01</b>: press Next step through the flow, then set Eve to 100%: QBER ≈ 25%, key aborted.</li>
+          <li><b>02</b>: Run study. Point at the 25% line and the 11% threshold.</li>
+          <li><b>03</b>: Run E91 with Eve at 0%, then 100%: S drops from ≈ 2.83 to ≈ 1.41, below 2.</li>
+          <li><b>04</b>: Generate at 45° (all pass), tilt to 40° (fail), turn on the extractor (pass).</li>
+          <li><b>05</b>: tap the Control Room – Body Shop link: its key is discarded and the route switches to the Paint Shop.</li>
+        </ol>
+        <h3>Facilitator notes</h3>
+        <ul class="tight">
+          <li>Open <span class="mono">index.html</span> in any browser. No install; works offline (fonts fall back).</li>
+          <li>Same seed, same result: use the seeds shown to reproduce a run exactly.</li>
+          <li>Each module's "About this module" holds its prerequisites, expected output and questions.</li>
+          <li>Stress that everything here is a simulation with ideal photons.</li>
+        </ul>
+        <p class="files"><b>Files</b> <span class="mono">docs/report.md</span> · <span class="mono">docs/user-guide.md</span> · <span class="mono">results/README.md</span> · <span class="mono">notebook/</span></p>
+      </div>
+      <div>
+        <h3>Physical model</h3>
+        <ul class="tight">
+          <li>Polarisation encoding: a photon at φ through a polariser at θ passes with probability cos²(φ−θ).</li>
+          <li>BB84 bases: 0°/90° and 45°/135°.</li>
+          <li>Noise: flip to the orthogonal state with probability p. No loss, dark counts or multi-photon pulses.</li>
+          <li>Eve: intercept-resend in a random basis on a fraction f. In E91 she measures each pair and resends product states.</li>
+          <li>Post-processing: 25% of the sifted key estimates QBER; abort above 11%; Cascade-style parity correction; Toeplitz-hash privacy amplification to n(1−h(Q)) − leaked − 10 bits.</li>
+          <li>Seeded mulberry32 PRNG in JavaScript (<span class="mono">js/qkd.js</span>); NumPy re-implementation in <span class="mono">sim/qkd_sim.py</span>; Qiskit Aer cross-check in <span class="mono">sim/qiskit_check.py</span>.</li>
+        </ul>
+        <h3>Not modelled</h3>
+        <ul class="tight"><li>Photon loss, distance and key rate.</li><li>Finite-key proofs (we use the asymptotic idea).</li><li>Photon-number-splitting and other attacks beyond intercept-resend.</li><li>Public-channel authentication (assumed).</li></ul>
+        <p class="small">Tests: <span class="mono">node tests/test.js</span></p>
+      </div>
+    </div>
+    <h3 class="sub">Validation against reference cases</h3>
+    <p class="small">Each row runs the simulator live with a fixed seed and checks it against theory.</p>
+    <div id="validation"></div>
+  </section>
+</main>
+<footer><div class="wrap">Team QuantaQrious · VIT Chennai · Quantum-Learn-A-Thon final round. Simulation only: ideal photons, seeded pseudo-randomness.</div></footer>
+<script src="js/qkd.js"></script>
+<script src="js/chart.js"></script>
+<script src="js/app.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/anim.js"></script>
+</body>
+</html>
