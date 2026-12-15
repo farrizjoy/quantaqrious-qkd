@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" role="img" aria-labelledby="t d">
+<title id="t">QuantaQrious QKD: protocol flow and factory network</title>
+<desc id="d">Top: the BB84 key pipeline from Alice to a one-time pad. Bottom: the factory network with trusted relays forwarding keys as k1 XOR k2. Simulation only.</desc>
+<defs>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f45d6"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6170"/></marker>
+<marker id="ae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9401e"/></marker>
+</defs>
+<rect width="1200" height="800" fill="#ffffff"/>
+<text x="30" y="40" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#111318" text-anchor="start">QuantaQrious QKD: protocol flow and factory network</text>
+<text x="30" y="62" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="400" fill="#5b6170" text-anchor="start">Simulation only: ideal single photons, seeded pseudo-randomness. Not a hardware experiment.</text>
+<text x="30" y="104" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#111318" text-anchor="start">A · BB84 key pipeline</text>
+<rect x="30" y="124" width="196" height="78" rx="8" fill="#e8edfc" stroke="#1f45d6" stroke-width="1.5"/>
+<text x="42" y="148" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">1  Alice prepares</text>
+<text x="42" y="170" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">random bit + random basis</text>
+<text x="42" y="188" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">Z: 0° / 90°   X: 45° / 135°</text>
+<rect x="266" y="124" width="196" height="78" rx="8" fill="#e8edfc" stroke="#1f45d6" stroke-width="1.5"/>
+<text x="278" y="148" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">2  Quantum channel</text>
+<text x="278" y="170" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">single photons over fibre</text>
+<text x="278" y="188" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">noise flips a bit with prob. p</text>
+<rect x="502" y="124" width="196" height="78" rx="8" fill="#e8edfc" stroke="#1f45d6" stroke-width="1.5"/>
+<text x="514" y="148" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">3  Bob measures</text>
+<text x="514" y="170" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">random basis, Z or X</text>
+<text x="514" y="188" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">wrong basis gives a random bit</text>
+<rect x="738" y="124" width="196" height="78" rx="8" fill="#f3f5fa" stroke="#e3e6ee" stroke-width="1.5"/>
+<text x="750" y="148" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">4  Basis comparison</text>
+<text x="750" y="170" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">public channel (authenticated)</text>
+<text x="750" y="188" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">bases announced, never bits</text>
+<rect x="974" y="124" width="196" height="78" rx="8" fill="#f3f5fa" stroke="#e3e6ee" stroke-width="1.5"/>
+<text x="986" y="148" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">5  Sifting</text>
+<text x="986" y="170" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">keep matching bases (~50%)</text>
+<text x="986" y="188" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">result: sifted key</text>
+<rect x="30" y="248" width="196" height="78" rx="8" fill="#f3f5fa" stroke="#e3e6ee" stroke-width="1.5"/>
+<text x="42" y="272" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">6  QBER check</text>
+<text x="42" y="294" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">compare a random sample</text>
+<text x="42" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#c62828" text-anchor="start">QBER &gt; 11% → abort</text>
+<rect x="266" y="248" width="196" height="78" rx="8" fill="#f3f5fa" stroke="#e3e6ee" stroke-width="1.5"/>
+<text x="278" y="272" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">7  Error correction</text>
+<text x="278" y="294" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">Cascade-style parity checks</text>
+<text x="278" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">Bob’s key = Alice’s key</text>
+<rect x="502" y="248" width="196" height="78" rx="8" fill="#f3f5fa" stroke="#e3e6ee" stroke-width="1.5"/>
+<text x="514" y="272" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">8  Privacy amplification</text>
+<text x="514" y="294" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">Toeplitz hashing</text>
+<text x="514" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">removes what Eve may know</text>
+<rect x="738" y="248" width="196" height="78" rx="8" fill="#e7f4ed" stroke="#12804b" stroke-width="1.5"/>
+<text x="750" y="272" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">9  Shared secret key k</text>
+<text x="750" y="294" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">identical at both ends</text>
+<text x="750" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">used once, then discarded</text>
+<rect x="974" y="248" width="196" height="78" rx="8" fill="#e7f4ed" stroke="#12804b" stroke-width="1.5"/>
+<text x="986" y="272" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="14" font-weight="600" fill="#111318" text-anchor="start">10  One-time pad</text>
+<text x="986" y="294" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">ciphertext = message ⊕ k</text>
+<text x="986" y="312" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">sent over the public channel</text>
+<line x1="229" y1="163.0" x2="262" y2="163.0" stroke="#1f45d6" stroke-width="2" marker-end="url(#ac)"/>
+<line x1="229" y1="287.0" x2="262" y2="287.0" stroke="#5b6170" stroke-width="2" marker-end="url(#ag)"/>
+<line x1="465" y1="163.0" x2="498" y2="163.0" stroke="#1f45d6" stroke-width="2" marker-end="url(#ac)"/>
+<line x1="465" y1="287.0" x2="498" y2="287.0" stroke="#5b6170" stroke-width="2" marker-end="url(#ag)"/>
+<line x1="701" y1="163.0" x2="734" y2="163.0" stroke="#5b6170" stroke-width="2" marker-end="url(#ag)"/>
+<line x1="701" y1="287.0" x2="734" y2="287.0" stroke="#5b6170" stroke-width="2" marker-end="url(#ag)"/>
+<line x1="937" y1="163.0" x2="970" y2="163.0" stroke="#5b6170" stroke-width="2" marker-end="url(#ag)"/>
+<line x1="937" y1="287.0" x2="970" y2="287.0" stroke="#5b6170" stroke-width="2" marker-end="url(#ag)"/>
+<path d="M1072.0,204 V224 H128.0 V243" fill="none" stroke="#5b6170" stroke-width="2" marker-end="url(#ag)"/>
+<rect x="274" y="232" width="180" height="0" fill="none"/>
+<rect x="260" y="80" width="208" height="30" rx="15" fill="#fbe9e4" stroke="#d9401e" stroke-width="1.5"/>
+<text x="364.0" y="100" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#d9401e" text-anchor="middle">Eve: intercept-resend on fraction f</text>
+<line x1="364.0" y1="110" x2="364.0" y2="121" stroke="#d9401e" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ae)"/>
+<text x="474" y="100" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#d9401e" text-anchor="start">adds f/4 to QBER</text>
+<text x="30" y="348" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#c62828" text-anchor="start">Abort: key discarded, nothing is encrypted. Noise and Eve both raise QBER, so every error is treated as Eve.</text>
+<line x1="30" y1="362" x2="1170" y2="362" stroke="#e3e6ee" stroke-width="1"/>
+<text x="30" y="386" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#111318" text-anchor="start">B · Factory network: trusted-node relays (tab 05)</text>
+<text x="30" y="405" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">Each fibre runs pipeline A on its own and gets its own key. Relays forward the key; Final Assembly decrypts the command.</text>
+<line x1="250.0" y1="560" x2="500.0" y2="465" stroke="#d9401e" stroke-width="3" stroke-dasharray="8 5"/>
+<rect x="335.0" y="498.5" width="80" height="26" rx="13" fill="#ffffff" stroke="#d9401e" stroke-width="1.5"/>
+<text x="375.0" y="516.5" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#d9401e" text-anchor="middle">k1</text>
+<line x1="700.0" y1="465" x2="950.0" y2="560" stroke="#1f45d6" stroke-width="3" />
+<rect x="785.0" y="498.5" width="80" height="26" rx="13" fill="#ffffff" stroke="#1f45d6" stroke-width="1.5"/>
+<text x="825.0" y="516.5" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1f45d6" text-anchor="middle">k2</text>
+<line x1="250.0" y1="560" x2="500.0" y2="655" stroke="#1f45d6" stroke-width="3" />
+<rect x="335.0" y="593.5" width="80" height="26" rx="13" fill="#ffffff" stroke="#1f45d6" stroke-width="1.5"/>
+<text x="375.0" y="611.5" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1f45d6" text-anchor="middle">k3</text>
+<line x1="700.0" y1="655" x2="950.0" y2="560" stroke="#1f45d6" stroke-width="3" />
+<rect x="785.0" y="593.5" width="80" height="26" rx="13" fill="#ffffff" stroke="#1f45d6" stroke-width="1.5"/>
+<text x="825.0" y="611.5" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="600" fill="#1f45d6" text-anchor="middle">k4</text>
+<rect x="50.0" y="529.0" width="200" height="62" rx="10" fill="#ffffff" stroke="#1f45d6" stroke-width="2"/>
+<text x="150" y="556" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#111318" text-anchor="middle">Control Room</text>
+<text x="150" y="576" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="middle">sends the command</text>
+<rect x="500.0" y="434.0" width="200" height="62" rx="10" fill="#ffffff" stroke="#1f45d6" stroke-width="2"/>
+<text x="600" y="461" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#111318" text-anchor="middle">Body Shop relay</text>
+<text x="600" y="481" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="middle">trusted node</text>
+<rect x="500.0" y="624.0" width="200" height="62" rx="10" fill="#ffffff" stroke="#1f45d6" stroke-width="2"/>
+<text x="600" y="651" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#111318" text-anchor="middle">Paint Shop relay</text>
+<text x="600" y="671" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="middle">trusted node</text>
+<rect x="950.0" y="529.0" width="200" height="62" rx="10" fill="#ffffff" stroke="#1f45d6" stroke-width="2"/>
+<text x="1050" y="556" font-family="Space Grotesk, Inter, Arial, sans-serif" font-size="15" font-weight="600" fill="#111318" text-anchor="middle">Final Assembly</text>
+<text x="1050" y="576" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="middle">decrypts the command</text>
+<text x="708" y="440" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">announces k1 ⊕ k2 publicly</text>
+<text x="600" y="705" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="400" fill="#5b6170" text-anchor="middle">announces k3 ⊕ k4 publicly</text>
+<text x="1050" y="612" font-family="JetBrains Mono, Consolas, monospace" font-size="12" font-weight="600" fill="#111318" text-anchor="middle">k1 = (k1 ⊕ k2) ⊕ k2</text>
+<text x="1050" y="630" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="middle">then decrypts with the OTP</text>
+<text x="150" y="612" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="middle">encrypts with k1 (OTP)</text>
+<rect x="40" y="440" width="250" height="50" rx="10" fill="#fbe9e4" stroke="#d9401e" stroke-width="1.5"/>
+<text x="165" y="460" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#d9401e" text-anchor="middle">Eve taps this fibre: QBER spikes,</text>
+<text x="165" y="477" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#d9401e" text-anchor="middle">k1 discarded, route switches to Paint Shop</text>
+<rect x="730" y="660" width="440" height="56" rx="10" fill="#f3f5fa" stroke="#e3e6ee"/>
+<text x="745" y="682" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#111318" text-anchor="start">Trust assumption: each relay holds the key in the clear</text>
+<text x="745" y="701" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">and must be physically secure. QKD protects fibres, not relays.</text>
+<line x1="30" y1="752" x2="60" y2="752" stroke="#1f45d6" stroke-width="3"/>
+<text x="68" y="756" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">quantum link / honest parties</text>
+<line x1="280" y1="752" x2="310" y2="752" stroke="#d9401e" stroke-width="3" stroke-dasharray="8 5"/>
+<text x="318" y="756" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">Eve / attacked link</text>
+<rect x="478" y="743" width="22" height="18" rx="4" fill="#f3f5fa" stroke="#e3e6ee"/>
+<text x="508" y="756" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">classical post-processing (public channel)</text>
+<rect x="790" y="743" width="22" height="18" rx="4" fill="#e7f4ed" stroke="#12804b"/>
+<text x="820" y="756" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="400" fill="#5b6170" text-anchor="start">secret key and its use</text>
+<text x="30" y="782" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="400" fill="#8a90a0" text-anchor="start">⊕ = bitwise XOR.  QBER = quantum bit error rate.  Abort threshold 11%.</text>
+</svg>
