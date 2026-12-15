@@ -57,6 +57,14 @@ export function campusParts(THREE, mergeGeometries) {
       g.computeBoundingSphere();
       pair['lod' + lod] = g;
     }
+    if (key === 'hallShell') {
+      // extra far LOD (24 tris) for the full campus view: a closed block, same footprint
+      const g = fn(THREE, mergeGeometries, 2).geometry;
+      g.scale(64 / 60, 1, 36 / 40);
+      g.computeBoundingBox(); g.translate(0, -g.boundingBox.min.y, 0);
+      g.computeBoundingBox(); g.computeBoundingSphere();
+      pair.lod2 = g;
+    }
     out[key] = pair;
   }
   return out;

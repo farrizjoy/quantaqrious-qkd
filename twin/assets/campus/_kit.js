@@ -127,8 +127,9 @@ export function finish(h, mergeGeometries) {
 // Standard asset result: { geometry, material, lod, triangles, height }
 export function asset(build, THREE, mergeGeometries, lod = 0) {
   const h = kit(THREE);
-  build(h, lod ? 1 : 0);
+  const L = lod >= 2 ? 2 : lod ? 1 : 0;  // 2 = optional far impostor (hall shell only); others treat it as 1
+  build(h, L);
   const geometry = finish(h, mergeGeometries);
   const bb = geometry.boundingBox;
-  return { geometry, material: 'vertexColors', lod: lod ? 1 : 0, triangles: geometry.attributes.position.count / 3, height: bb.max.y - bb.min.y };
+  return { geometry, material: 'vertexColors', lod: L, triangles: geometry.attributes.position.count / 3, height: bb.max.y - bb.min.y };
 }

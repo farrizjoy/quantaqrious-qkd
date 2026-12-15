@@ -5,6 +5,12 @@ import { asset } from './_kit.js';
 
 function build(h, lod) {
   const P = h.P, W = 60, D = 40, H = 12, T = 0.5;
+  if (lod >= 2) {
+    // LOD2: far impostor for the full 64-hall view, a closed block with a darker roof band
+    h.box(W, H, D, 0, 0, 0, P.wall);
+    h.box(W + 0.2, 0.3, D * 0.4, 0, H, -D * 0.2, P.wall2);
+    return;
+  }
   // floor slab
   h.box(W, 0.3, D, 0, 0, 0, P.slab);
   // walls

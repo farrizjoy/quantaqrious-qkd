@@ -29,6 +29,6 @@ Check: `node <probe> twin/assets/campus/index.js` prints the counts above (any s
 ## campusParts (for twin/extras/campus.js)
 `campusParts(THREE, mergeGeometries)` returns `{ robotArm, agv, carBody, conveyor, cableTray, light, rack, worker, hallShell }`,
 each `{ lod0, lod1 }` BufferGeometry with position/normal/color, lowest point at y = 0, x/z origin at footprint centre.
-The hall shell is scaled to 64 x 36 (walls 12 high, trusses to 14.4). Sizes (x x y x z, m): robotArm 2.2x5.9x4.6,
+The hall shell is scaled to 64 x 36 (walls 12 high, trusses to 14.4). hallShell also has `lod2`, a 24-triangle closed block for the full 64-hall view. Sizes (x x y x z, m): robotArm 2.2x5.9x4.6,
 agv 1.6x0.7x2.6, carBody 5.2x2.0x2.0, conveyor 4.0x1.2x2.8, cableTray 4.0x1.5x0.8, light 1.6x1.2x0.3, rack 6.3x5.0x1.7,
 worker 0.7x1.9x0.4, hallShell 64x14.4x36.
