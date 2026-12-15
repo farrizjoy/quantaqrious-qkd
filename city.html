@@ -20,7 +20,15 @@
     #readout{left:12px;bottom:12px}
     #net{right:12px;top:60px}
     #qaoa{right:12px;bottom:28px}
-    #live{left:12px;top:60px;max-width:330px}
+    #live{left:12px;top:60px;max-width:340px;max-height:calc(100vh - 330px);overflow:auto}
+    .glass{background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 30px rgba(17,19,24,.08)}
+    .gg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+    .gc{background:rgba(243,245,250,.85);border:1px solid #e3e6ee;border-radius:9px;padding:5px 8px}
+    .gc span{display:block;font-size:11px;color:#5b6170}.gc b{font:600 13px 'JetBrains Mono',monospace}
+    .gc em{display:block;height:4px;background:#e3e6ee;border-radius:2px;margin-top:4px;overflow:hidden}.gc i{display:block;height:100%;width:2%;background:#1f45d6;border-radius:2px;transition:width .8s}
+    #g-a i,#g-pm i{background:#d9401e}
+    body.night .card{background:rgba(255,255,255,.86)}
+    .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#5b6170;margin-top:4px}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
     #live .row b{text-align:right}
     .live{font:600 11px Inter,sans-serif;color:#5b6170;background:#f3f5fa;border-radius:99px;padding:2px 8px;margin-left:6px}
     .live.on{color:#fff;background:#c62828}
@@ -67,17 +75,22 @@
     <div class="row"><span>Links aborted</span><b id="n-ab" class="bad">0</b></div>
     <div class="row"><span>Route Egmore → Mylapore</span><b id="n-rt">–</b></div>
     <div class="muted" id="n-msg">Click a fibre to put Eve on it. Its QBER jumps to about 25%, the link aborts and the route goes round it.</div>
+    <div class="legend"><span><i style="background:#1f45d6"></i>QKD fibre</span><span><i style="background:#12804b"></i>live route</span><span><i style="background:#7a3fd1"></i>Chennai Metro (OSM)</span><span><i style="background:#5b6170"></i>suburban rail (OSM)</span></div>
     <button id="b-clear">Remove Eve</button><button id="b-net" class="on">Fibres on</button>
   </section>
-  <section id="live" class="card" aria-label="Live data" hidden>
-    <h2>Live data <span id="l-badge" class="live">offline</span></h2>
-    <div class="row"><span>Chennai weather</span><b id="l-wx">–</b></div>
-    <div class="row"><span>Rooftop laser link</span><b id="l-fso">–</b></div>
+  <section id="live" class="card glass" aria-label="Live environment" hidden>
+    <h2>Chennai right now <span id="l-badge" class="live">offline</span></h2>
+    <div id="envpanel" class="gg" hidden>
+      <div class="gc" id="g-t"><span>Temperature</span><b>–</b><em><i></i></em></div><div class="gc" id="g-h"><span>Humidity</span><b>–</b><em><i></i></em></div><div class="gc" id="g-w"><span>Wind</span><b>–</b><em><i></i></em></div><div class="gc" id="g-p"><span>Pressure</span><b>–</b><em><i></i></em></div><div class="gc" id="g-r"><span>Rain</span><b>–</b><em><i></i></em></div><div class="gc" id="g-c"><span>Cloud</span><b>–</b><em><i></i></em></div><div class="gc" id="g-v"><span>Visibility</span><b>–</b><em><i></i></em></div><div class="gc" id="g-u"><span>UV</span><b>–</b><em><i></i></em></div><div class="gc" id="g-a"><span>Air quality</span><b>–</b><em><i></i></em></div><div class="gc" id="g-pm"><span>PM2.5 / PM10</span><b>–</b><em><i></i></em></div>
+    </div>
+    <div class="row"><span>Rooftop laser QKD link</span><b id="l-fso">–</b></div>
     <div class="row"><span>Its key rate</span><b id="l-fsor">–</b></div>
-    <div class="row"><span>Key demand</span><b id="l-ev">–</b></div>
-    <div class="row"><span>Key buffer</span><b id="l-buf">–</b></div>
-    <div class="row"><span>Key spent</span><b id="l-sp">–</b></div>
-    <div class="muted">Sources: Open-Meteo (weather, every 60 s) and Wikimedia EventStreams (each live Wikipedia edit spends 256 key bits). Rain and cloud only affect the dashed rooftop laser link; the fibres are underground. <span id="l-at"></span></div>
+    <div class="muted" id="l-fsob"></div>
+    <div class="row"><span>Live key demand</span><b id="l-ev">–</b></div>
+    <div class="row"><span>Key buffer / spent</span><b id="l-buf">–</b></div>
+    <div class="muted" id="l-sp"></div>
+    <div class="muted">Rain, haze and smog only affect the dashed rooftop laser link; the fibres are underground. Each live Wikipedia edit spends 256 key bits. Rain, clouds, wind streaks, fog, smog tint and sun position on the map follow the live values.</div>
+    <div class="muted" id="l-src"></div><div class="muted" id="l-at"></div>
   </section>
   <section id="qaoa" class="card" aria-label="Quantum optimisation" hidden>
     <h2>Relay placement: QAOA vs exact</h2>

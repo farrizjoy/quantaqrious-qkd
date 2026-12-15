@@ -50,7 +50,7 @@ async function boot() {
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minDistance = 80; controls.maxDistance = 14000;
   controls.update();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xd6dbe6, 1.6));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xd6dbe6, 1.6); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-0.5, 1, 0.35); scene.add(sun);
 
   // ground
@@ -135,7 +135,13 @@ async function boot() {
   const byKind = {};
   for (const r of R.roads) (byKind[r.k] = byKind[r.k] || []).push(r.p);
   for (const k in byKind) scene.add(lines(byKind[k], ROADCOL[k] || 0xd3d8e2, 0.6));
-  scene.add(lines(RL.rail.map((r) => r.p), 0x5b6170, 1.0));
+  // real rail networks from OSM: Chennai Metro (subway) and suburban/MRTS rail, each its own colour
+  const metro = RL.rail.filter((r) => r.k === 'subway'), sub = RL.rail.filter((r) => r.k !== 'subway');
+  scene.add(lines(sub.map((r) => r.p), 0x5b6170, 1.2));
+  scene.add(lines(metro.map((r) => r.p), 0x7a3fd1, 2.0));
+  { const tube = []; for (const r of metro) for (let i = 0; i + 1 < r.p.length; i++) { const a = r.p[i], b = r.p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; const g = new THREE.BoxGeometry(l, 5, 9); g.rotateY(Math.atan2(dy, dx)); g.translate((a[0] + b[0]) / 2, 3, -(a[1] + b[1]) / 2); g.deleteAttribute('uv'); tube.push(g); }
+    if (tube.length) scene.add(new THREE.Mesh(mergeGeometries(tube), new THREE.MeshLambertMaterial({ color: 0x7a3fd1 }))); }
+  window.__railCounts = { metro: metro.length, suburban: sub.length };
   function lines(polys, color, y) {
     const pos = [];
     for (const p of polys) for (let i = 0; i + 1 < p.length; i++) pos.push(p[i][0], y, -p[i][1], p[i + 1][0], y, -p[i + 1][1]);
@@ -287,7 +293,7 @@ async function boot() {
   tick(); setInterval(tick, 300);
   requestAnimationFrame(loop);
   loadQaoa();
-  import('./live.js').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
+  import('./live.js').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }
 
 function buildNetwork(ways) {
