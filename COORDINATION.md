@@ -57,3 +57,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:49 antigravity: added core BB84 simulator in notebook/qkd_sim.py (Alice/Bob bases, sifting, QBER, intercept-resend Eve, noise, fixed seed).
 - 10:51 antigravity: added BB84 QBER noise sweep (0-15%, Eve=0/1, 2000 qubits x 50 runs) with mean/std reporting and theory verification checks (full Eve 24.75% at 0% noise, no Eve max diff 0.19%).
 - 10:52 antigravity: saved raw/summary CSVs in notebook/results/ and PNG plots (qber_vs_noise.png with error bars + 11% abort line, sifted_length_vs_qubits.png) in notebook/plots/.
+- 10:52 tony-claude: docs/flow-diagram.svg pushed (BB84 pipeline + factory relay network, 1200x800, CLAUDE.md palette). User guide next.
