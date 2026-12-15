@@ -41,6 +41,12 @@ export function install(api) {
   if (more) { more.type = 'button'; attr(more, 'aria-expanded', 'false'); }
   on(more, 'click', () => { const open = !(card.classList && card.classList.contains('pf-open')); toggle(card, 'pf-open', open); attr(more, 'aria-expanded', String(open)); setText(more, open ? 'less' : 'details'); });
 
+  // collapse to one line (button or O key), remembered in localStorage
+  const mini = add(head, el('button', 'pf-more pf-mini', '–'));
+  if (mini) { mini.type = 'button'; mini.title = 'Collapse (O)'; attr(mini, 'aria-label', 'Collapse or expand the readout'); }
+  const setMini = (v) => { toggle(card, 'pf-collapsed', v); setText(mini, v ? '+' : '–'); try { localStorage.setItem('qq-perf-min', v ? '1' : '0'); } catch (e) { /* private mode */ } };
+  on(mini, 'click', () => setMini(!(card.classList && card.classList.contains('pf-collapsed'))));
+  try { if (localStorage.getItem('qq-perf-min') === '1') setTimeout(() => setMini(true), 0); } catch (e) { /* ignore */ }
   // compact strip (visible only on narrow screens)
   const grow = add(card, el('button', 'btn pf-grow', 'Grow to full campus (64 halls) →'));
   if (grow) grow.type = 'button';
@@ -199,6 +205,7 @@ export function install(api) {
     const m = /^Digit([1-4])$/.exec(e.code || '');
     if (e.shiftKey && m) { const L = LEVELS[+m[1] - 1]; if (L) { choose(L.id); e.preventDefault(); } return; }
     if (!e.shiftKey && (e.key === 'n' || e.key === 'N')) { setNaive(!naive); e.preventDefault(); }
+    if (!e.shiftKey && (e.key === 'o' || e.key === 'O')) { setMini(!(card.classList && card.classList.contains('pf-collapsed'))); e.preventDefault(); }
   };
   if (doc && typeof doc.addEventListener === 'function') doc.addEventListener('keydown', onKey);
 

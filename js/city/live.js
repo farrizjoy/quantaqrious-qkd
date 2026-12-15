@@ -184,6 +184,11 @@ export function startLive(api) {
   }, 33);
 
   $('live').hidden = false; $('envpanel').hidden = false;
+  { const card = $('live'), btn = document.createElement('button'); btn.className = 'mini'; btn.title = 'Collapse (W)';
+    const setMin = (v) => { card.classList.toggle('min', v); btn.textContent = v ? '+' : '–'; try { localStorage.setItem('qq-wx-min', v ? '1' : '0'); } catch (_) {} };
+    btn.onclick = () => setMin(!card.classList.contains('min')); card.querySelector('h2').append(btn);
+    document.addEventListener('keydown', (e) => { if ((e.key === 'w' || e.key === 'W') && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA/.test(e.target.tagName || '')) setMin(!card.classList.contains('min')); });
+    let m0 = false; try { m0 = localStorage.getItem('qq-wx-min') === '1'; } catch (_) {} setMin(m0); }
   setLive('wx', false);
   applyScene();
   pullWeather(); pullAir(); setInterval(pullWeather, 60000); setInterval(pullAir, 300000);
