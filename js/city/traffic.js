@@ -5,7 +5,7 @@
 // No imports: THREE comes in through the api argument. Optional: ./vehicles.js, results/osm/signals.json.
 
 const GRID = 6;                       // metres, junction snap grid
-const BASE_VEHICLES = 6000;           // at 100 % density
+const BASE_VEHICLES = 30000;          // at 100 % density (peak); a dense Chennai peak, simulated
 const MAX_SLIDER = 2;                 // density slider up to 200 %
 const HZ = 30;
 const CYCLE = { green: 20, amber: 3, red: 2 };
@@ -335,7 +335,7 @@ async function init(api, ctl) {
 
   // ---- simulation step
   let simT = 0, paused = false, moving = 0, stopped = 0, avgV = 0, redStopped = 0;
-  const OFF = [1.6, 4.8, 8.0], OFF_MINOR = 1.4;
+  const OFF = [1.75, 5.25, 8.75], OFF_MINOR = 1.5; // 3.5 m lanes (3 m on minor roads), matching roads3d.js widths
   const curLight = new Int8Array(nL * 2).fill(-1);
   function lightFor(d) { return d.sig >= 0 ? lightState(lights[d.sig], d.grp, simT) : 0; }
   function step(dt) {
@@ -400,7 +400,7 @@ async function init(api, ctl) {
       V.seg[i] = g;
       const sl = C[g + 1] - C[g] || 1, u = Math.min(1, Math.max(0, (s - C[g]) / sl));
       const dx = (P[2 * g + 2] - P[2 * g]) / sl, dy = (P[2 * g + 3] - P[2 * g + 1]) / sl;
-      const off = MAJOR[d.cls] || d.lanes > 1 ? OFF[V.lane[i]] : OFF_MINOR;
+      const off = (MAJOR[d.cls] || d.lanes > 1 ? OFF[V.lane[i]] : OFF_MINOR) + (d.cls === 'trunk' || d.cls === 'primary' ? 0.6 : 0);
       const x = P[2 * g] + (P[2 * g + 2] - P[2 * g]) * u - dy * off;   // left of travel = (-dy, dx)
       const y = P[2 * g + 1] + (P[2 * g + 3] - P[2 * g + 1]) * u + dx * off;
       const o = slot[t]++ * 16, A = arrs[t];
