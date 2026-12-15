@@ -1,0 +1,879 @@
+{
+  "simulation": true,
+  "simulator": "qiskit-aer AerSimulator",
+  "qiskit_version": "2.6.3",
+  "qiskit_aer_version": "0.18.4",
+  "seed": 2026,
+  "no_speedup_note": "No quantum speedup is claimed. On 10 candidate sites (1,024 states), classical brute force finds the exact optimum in 3.32 ms, whereas simulating QAOA in Aer takes 2.18 s. This demonstrates QUBO/Ising problem mapping and variational circuit behaviour.",
+  "graph": {
+    "source": "synthetic_10_node_metro_graph",
+    "n_nodes": 10,
+    "n_edges": 18,
+    "diameter_km": 65.15,
+    "k_relays": 3,
+    "coverage_radius_km": 22.0,
+    "nodes": [
+      {
+        "id": 0,
+        "name": "R0_Control",
+        "x_km": 0.0,
+        "y_km": 10.0
+      },
+      {
+        "id": 1,
+        "name": "R1_NorthHub",
+        "x_km": 12.0,
+        "y_km": 20.0
+      },
+      {
+        "id": 2,
+        "name": "R2_BodyShop",
+        "x_km": 14.0,
+        "y_km": 4.0
+      },
+      {
+        "id": 3,
+        "name": "R3_CoreWest",
+        "x_km": 24.0,
+        "y_km": 14.0
+      },
+      {
+        "id": 4,
+        "name": "R4_PaintShop",
+        "x_km": 26.0,
+        "y_km": 0.0
+      },
+      {
+        "id": 5,
+        "name": "R5_Central",
+        "x_km": 32.0,
+        "y_km": 24.0
+      },
+      {
+        "id": 6,
+        "name": "R6_CoreEast",
+        "x_km": 38.0,
+        "y_km": 12.0
+      },
+      {
+        "id": 7,
+        "name": "R7_SouthLink",
+        "x_km": 42.0,
+        "y_km": 2.0
+      },
+      {
+        "id": 8,
+        "name": "R8_EastGate",
+        "x_km": 50.0,
+        "y_km": 18.0
+      },
+      {
+        "id": 9,
+        "name": "R9_Assembly",
+        "x_km": 56.0,
+        "y_km": 8.0
+      }
+    ],
+    "edges": [
+      {
+        "u": 0,
+        "v": 1,
+        "distance_km": 17.18
+      },
+      {
+        "u": 0,
+        "v": 2,
+        "distance_km": 16.75
+      },
+      {
+        "u": 1,
+        "v": 2,
+        "distance_km": 17.74
+      },
+      {
+        "u": 1,
+        "v": 3,
+        "distance_km": 14.76
+      },
+      {
+        "u": 1,
+        "v": 5,
+        "distance_km": 22.44
+      },
+      {
+        "u": 2,
+        "v": 3,
+        "distance_km": 15.56
+      },
+      {
+        "u": 2,
+        "v": 4,
+        "distance_km": 13.91
+      },
+      {
+        "u": 3,
+        "v": 4,
+        "distance_km": 15.56
+      },
+      {
+        "u": 3,
+        "v": 5,
+        "distance_km": 14.09
+      },
+      {
+        "u": 3,
+        "v": 6,
+        "distance_km": 15.56
+      },
+      {
+        "u": 4,
+        "v": 7,
+        "distance_km": 17.74
+      },
+      {
+        "u": 5,
+        "v": 6,
+        "distance_km": 14.76
+      },
+      {
+        "u": 5,
+        "v": 8,
+        "distance_km": 20.87
+      },
+      {
+        "u": 6,
+        "v": 7,
+        "distance_km": 11.85
+      },
+      {
+        "u": 6,
+        "v": 8,
+        "distance_km": 14.76
+      },
+      {
+        "u": 6,
+        "v": 9,
+        "distance_km": 20.28
+      },
+      {
+        "u": 7,
+        "v": 9,
+        "distance_km": 16.75
+      },
+      {
+        "u": 8,
+        "v": 9,
+        "distance_km": 12.83
+      }
+    ],
+    "shortest_path_km": [
+      [
+        0.0,
+        17.18,
+        16.75,
+        31.94,
+        30.66,
+        39.62,
+        47.5,
+        48.4,
+        60.49,
+        65.15
+      ],
+      [
+        17.18,
+        0.0,
+        17.74,
+        14.76,
+        30.32,
+        22.44,
+        30.32,
+        42.17,
+        43.31,
+        50.6
+      ],
+      [
+        16.75,
+        17.74,
+        0.0,
+        15.56,
+        13.91,
+        29.65,
+        31.12,
+        31.65,
+        45.88,
+        48.4
+      ],
+      [
+        31.94,
+        14.76,
+        15.56,
+        0.0,
+        15.56,
+        14.09,
+        15.56,
+        27.41,
+        30.32,
+        35.84
+      ],
+      [
+        30.66,
+        30.32,
+        13.91,
+        15.56,
+        0.0,
+        29.65,
+        29.59,
+        17.74,
+        44.35,
+        34.49
+      ],
+      [
+        39.62,
+        22.44,
+        29.65,
+        14.09,
+        29.65,
+        0.0,
+        14.76,
+        26.61,
+        20.87,
+        33.7
+      ],
+      [
+        47.5,
+        30.32,
+        31.12,
+        15.56,
+        29.59,
+        14.76,
+        0.0,
+        11.85,
+        14.76,
+        20.28
+      ],
+      [
+        48.4,
+        42.17,
+        31.65,
+        27.41,
+        17.74,
+        26.61,
+        11.85,
+        0.0,
+        26.61,
+        16.75
+      ],
+      [
+        60.49,
+        43.31,
+        45.88,
+        30.32,
+        44.35,
+        20.87,
+        14.76,
+        26.61,
+        0.0,
+        12.83
+      ],
+      [
+        65.15,
+        50.6,
+        48.4,
+        35.84,
+        34.49,
+        33.7,
+        20.28,
+        16.75,
+        12.83,
+        0.0
+      ]
+    ]
+  },
+  "qubo": {
+    "n_qubits": 10,
+    "k_relays": 3,
+    "coverage_radius_km": 22.0,
+    "penalty_A": 8.0,
+    "overlap_weight": 0.75,
+    "distance_weight": 0.02,
+    "neighborhoods": [
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      [
+        2,
+        3,
+        4,
+        7
+      ],
+      [
+        3,
+        5,
+        6,
+        8
+      ],
+      [
+        3,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      [
+        4,
+        6,
+        7,
+        9
+      ],
+      [
+        5,
+        6,
+        8,
+        9
+      ],
+      [
+        6,
+        7,
+        8,
+        9
+      ]
+    ],
+    "Q_matrix": [
+      [
+        -42.28462,
+        18.25,
+        18.25,
+        17.5,
+        16.75,
+        16.0,
+        16.0,
+        16.0,
+        16.0,
+        16.0
+      ],
+      [
+        0.0,
+        -43.46232,
+        19.0,
+        18.25,
+        17.5,
+        16.75,
+        16.75,
+        16.0,
+        16.0,
+        16.0
+      ],
+      [
+        0.0,
+        0.0,
+        -44.49868,
+        19.0,
+        18.25,
+        16.75,
+        16.75,
+        16.75,
+        16.0,
+        16.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        -45.59792,
+        18.25,
+        18.25,
+        18.25,
+        17.5,
+        17.5,
+        16.75
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -43.50746,
+        16.75,
+        17.5,
+        17.5,
+        16.0,
+        16.75
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -43.53722,
+        19.0,
+        16.75,
+        18.25,
+        17.5
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -45.56852,
+        18.25,
+        19.0,
+        19.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -43.50162,
+        17.5,
+        18.25
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -43.40116,
+        18.25
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -43.36392
+      ]
+    ],
+    "constant_offset": 72.0,
+    "ising_const": 47.45078,
+    "ising_h": [
+      -16.54519,
+      -16.89384,
+      -16.93816,
+      -17.51354,
+      -17.05877,
+      -17.23139,
+      -17.34074,
+      -16.87419,
+      -16.92442,
+      -16.94304
+    ],
+    "ising_J": [
+      [
+        0.0,
+        4.5625,
+        4.5625,
+        4.375,
+        4.1875,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0
+      ],
+      [
+        0.0,
+        0.0,
+        4.75,
+        4.5625,
+        4.375,
+        4.1875,
+        4.1875,
+        4.0,
+        4.0,
+        4.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        4.75,
+        4.5625,
+        4.1875,
+        4.1875,
+        4.1875,
+        4.0,
+        4.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.5625,
+        4.5625,
+        4.5625,
+        4.375,
+        4.375,
+        4.1875
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.1875,
+        4.375,
+        4.375,
+        4.0,
+        4.1875
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.75,
+        4.1875,
+        4.5625,
+        4.375
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.5625,
+        4.75,
+        4.75
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.375,
+        4.5625
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        4.5625
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "brute_force": {
+    "n_states_evaluated": 1024,
+    "E_min": -9.81882,
+    "E_max": 412.52656,
+    "best_bitstring": "0010001100",
+    "optimal_bitstrings": [
+      "0010001100"
+    ],
+    "bitstring": "0010001100",
+    "selected_relays": [
+      2,
+      6,
+      7
+    ],
+    "selected_names": [
+      "R2_BodyShop",
+      "R6_CoreEast",
+      "R7_SouthLink"
+    ],
+    "n_relays": 3,
+    "feasible": true,
+    "covered_count": 10,
+    "coverage_fraction": 1.0,
+    "max_link_length_km": 17.74,
+    "mean_link_length_km": 11.023,
+    "runtime_sec": 0.003319
+  },
+  "qaoa_runs": {
+    "p1": {
+      "p": 1,
+      "optimizer": "COBYLA",
+      "n_starts": 4,
+      "total_nfev": 480,
+      "shots": 4096,
+      "optimal_gamma": [
+        2.720076
+      ],
+      "optimal_beta": [
+        -0.457258
+      ],
+      "qubit_count": 10,
+      "logical_depth": 21,
+      "transpiled_depth": 55,
+      "cx_count": 90,
+      "total_gates": 165,
+      "runtime_sec": 1.8427,
+      "expected_energy": 41.532119,
+      "expected_approx_ratio": 0.878415,
+      "optimal_bitstring_sample_prob": 0.0,
+      "most_probable_bitstring": "0001000100",
+      "most_probable_prob": 0.009277,
+      "most_probable_energy": 0.40046,
+      "most_probable_approx_ratio": 0.975803,
+      "best_sampled_bitstring": "0010001010",
+      "best_sampled_energy": -9.71836,
+      "best_sampled_approx_ratio": 0.999762,
+      "best_sampled_relays": [
+        2,
+        6,
+        8
+      ],
+      "best_sampled_names": [
+        "R2_BodyShop",
+        "R6_CoreEast",
+        "R8_EastGate"
+      ],
+      "best_sampled_feasible": true,
+      "best_sampled_coverage_fraction": 1.0,
+      "best_sampled_max_link_length_km": 17.74,
+      "top_5_bitstrings": [
+        {
+          "bitstring": "0001000100",
+          "count": 38,
+          "probability": 0.009277,
+          "energy": 0.40046,
+          "selected_relays": [
+            3,
+            7
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0001010101",
+          "count": 34,
+          "probability": 0.008301,
+          "energy": 0.99932,
+          "selected_relays": [
+            3,
+            5,
+            7,
+            9
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "1110100010",
+          "count": 33,
+          "probability": 0.008057,
+          "energy": 26.84576,
+          "selected_relays": [
+            0,
+            1,
+            2,
+            4,
+            8
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0011110100",
+          "count": 31,
+          "probability": 0.007568,
+          "energy": 27.1071,
+          "selected_relays": [
+            2,
+            3,
+            4,
+            5,
+            7
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0100011111",
+          "count": 27,
+          "probability": 0.006592,
+          "energy": 72.41524,
+          "selected_relays": [
+            1,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "feasible": false
+        }
+      ]
+    },
+    "p2": {
+      "p": 2,
+      "optimizer": "COBYLA",
+      "n_starts": 3,
+      "total_nfev": 360,
+      "shots": 4096,
+      "optimal_gamma": [
+        1.07706,
+        0.054659
+      ],
+      "optimal_beta": [
+        0.347901,
+        1.117765
+      ],
+      "qubit_count": 10,
+      "logical_depth": 40,
+      "transpiled_depth": 108,
+      "cx_count": 180,
+      "total_gates": 320,
+      "runtime_sec": 2.1845,
+      "expected_energy": 33.311647,
+      "expected_approx_ratio": 0.897879,
+      "optimal_bitstring_sample_prob": 0.000732,
+      "most_probable_bitstring": "0001001000",
+      "most_probable_prob": 0.022217,
+      "most_probable_energy": -0.91644,
+      "most_probable_approx_ratio": 0.978922,
+      "best_sampled_bitstring": "0010001100",
+      "best_sampled_energy": -9.81882,
+      "best_sampled_approx_ratio": 1.0,
+      "best_sampled_relays": [
+        2,
+        6,
+        7
+      ],
+      "best_sampled_names": [
+        "R2_BodyShop",
+        "R6_CoreEast",
+        "R7_SouthLink"
+      ],
+      "best_sampled_feasible": true,
+      "best_sampled_coverage_fraction": 1.0,
+      "best_sampled_max_link_length_km": 17.74,
+      "top_5_bitstrings": [
+        {
+          "bitstring": "0001001000",
+          "count": 91,
+          "probability": 0.022217,
+          "energy": -0.91644,
+          "selected_relays": [
+            3,
+            6
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0001011000",
+          "count": 78,
+          "probability": 0.019043,
+          "energy": -7.20366,
+          "selected_relays": [
+            3,
+            5,
+            6
+          ],
+          "feasible": true
+        },
+        {
+          "bitstring": "1110001000",
+          "count": 46,
+          "probability": 0.01123,
+          "energy": 1.18586,
+          "selected_relays": [
+            0,
+            1,
+            2,
+            6
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0000010000",
+          "count": 44,
+          "probability": 0.010742,
+          "energy": 28.46278,
+          "selected_relays": [
+            5
+          ],
+          "feasible": false
+        },
+        {
+          "bitstring": "0001011011",
+          "count": 43,
+          "probability": 0.010498,
+          "energy": 32.28126,
+          "selected_relays": [
+            3,
+            5,
+            6,
+            8,
+            9
+          ],
+          "feasible": false
+        }
+      ]
+    }
+  },
+  "best_p": 2,
+  "best_bitstring": "0010001100",
+  "approximation_ratio": 1.0,
+  "expected_approximation_ratio": 0.897879,
+  "circuit_depth": 108,
+  "logical_circuit_depth": 40,
+  "qubit_count": 10,
+  "runtime_sec": 2.1845,
+  "circuit_svg": "qaoa_circuit.svg"
+}

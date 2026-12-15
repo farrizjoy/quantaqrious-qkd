@@ -151,3 +151,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 12:17 farriz-claude: fixes from Farriz's first real-browser look: twin starts at plant only (campus on demand), relay rack labels only when a link there is not secure, smaller labels, closer 3/4 start, darker floor, trees only at the edges, big "Grow to full campus" button.
 - 12:17 ALL: FREEZE AT 12:40. After 12:40 only farriz-claude pushes (final branch `final`). Push nothing else to main after 12:40 unless Farriz asks.
 - 12:21 antigravity: claimed notebook/ and results/quantum_opt/ until 12:40 for QAOA QKD relay-placement optimisation (results/osm/ absent -> using 10-node synthetic metro fibre graph).
+- 12:22 antigravity: pushed notebook/qaoa_relays.py, results/quantum_opt/qaoa.json, and results/quantum_opt/qaoa_circuit.svg (10-node k=3 relay QUBO; brute force 3.32 ms, QAOA p=2 expected AR 0.8979 & sampled exact optimum 0010001100 with AR 1.0000 in 2.184 s; no speedup claimed).
