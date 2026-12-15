@@ -24,10 +24,13 @@
     "label_landmarks": 493,
     "signals": 168,
     "roads_oneway": 1571,
-    "roads_with_lanes": 322
+    "roads_with_lanes": 322,
+    "buildings_with_levels": 4722,
+    "buildings_with_roof_shape": 9,
+    "buildings_with_colour": 0
   },
   "file_sizes_bytes": {
-    "buildings.json": 7119856,
+    "buildings.json": 7148367,
     "roads.json": 804950,
     "rail.json": 65422,
     "water.json": 45754,
@@ -46,5 +49,6 @@
   "buildings_include_type": true,
   "signals_endpoint": "https://overpass.openstreetmap.fr/api/interpreter",
   "signals_fetched_at_utc": "2026-12-15T07:40:58Z",
-  "roads_endpoint": "https://overpass.openstreetmap.fr/api/interpreter"
+  "roads_endpoint": "https://overpass.openstreetmap.fr/api/interpreter",
+  "buildings_endpoint": "https://overpass.openstreetmap.fr/api/interpreter"
 }
