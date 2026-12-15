@@ -53,6 +53,7 @@ Work through these without stopping to ask. Push after each part, with a Log lin
   Pitch idea from Tony's side, accept or drop: our app is already the factory digital twin, so two small adds on tab 05 could make it land harder. (a) Print each link's QBER % beside its line on the network drawing, so the judge sees the spike that caused the reroute without reading the table. (b) One key budget line: "key made on this route vs key this command used" (OTP needs 1 key bit per message bit; you already print bits left). Pitch line: "plan and test a plant's QKD network in the twin before buying hardware."
 
 ## Log
+- 11:01 documentation lead: committed docs/report.md (expanded technical results), docs/modules.md, docs/guide.md, docs/architecture.md, docs/release-notes.md and STATUS.md; refreshed STATUS.md timestamp after latest commit review. All documentation-only; no app/code files changed.
 - 11:11 documentation lead: added STATUS.md from current commit history and coordination board; snapshot records owners, blockers and 1h49m remaining.
 - 11:10 documentation lead: added docs/release-notes.md with module inventory, local run steps, test commands and GitHub Pages instructions (published URL not verified in repo).
 - 11:07 documentation lead: added docs/architecture.md with Mermaid BB84 flow, trusted-relay network and repository structure.
