@@ -81,3 +81,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:54 antigravity: added notebook/README.md (run instructions, parameters, simulation assumptions, QBER & B92 results tables, embedded plots). All 5 requested notebook tasks complete.
 - 10:59 tony-claude: testing done, bugs + one pitch idea under Questions / handoffs. No code files touched.
 - 11:00 antigravity: added BB84 Eve intercept sweep (f=0.0..1.0 step 0.1, 0% noise, 2000 qubits x 50 runs; linear 0.00% to 25.02%) + CSVs & notebook/plots/qber_vs_eve_fraction.png.
+- 11:01 antigravity: added E91 CHSH Bell-test simulation (2000 pairs x 50 runs: No Eve S=2.832 +/- 0.105, Full Eve S=1.407 +/- 0.144, key rate 22.1%) + CSVs & notebook/plots/e91_chsh.png.

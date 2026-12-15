@@ -27,6 +27,13 @@ import matplotlib.pyplot as plt  # noqa: E402
 # Standard theoretical security threshold for one-way BB84 (Shor-Preskill bound).
 QBER_ABORT_THRESHOLD = 0.11
 
+# Standard E91 angles (in radians) for Alice and Bob, plus Bell / Tsirelson bounds.
+DEG = np.pi / 180.0
+E91_ALICE_ANGLES = np.array([0.0, 22.5, 45.0]) * DEG
+E91_BOB_ANGLES = np.array([22.5, 45.0, 67.5]) * DEG
+BELL_CLASSICAL_LIMIT = 2.0
+TSIRELSON_BOUND = float(2.0 * np.sqrt(2.0))
+
 # Default study parameters: 0% to 15% noise in 1% steps, 2000 qubits, 50 runs each.
 DEFAULT_NOISE_LEVELS = tuple(round(0.01 * i, 2) for i in range(16))
 DEFAULT_EVE_FRACTIONS = tuple(round(0.1 * i, 1) for i in range(11))
@@ -238,6 +245,270 @@ def simulate_b92(
         "alice_sifted": alice_sifted,
         "bob_sifted": bob_sifted,
     }
+
+
+def _born_measure(
+    rng: np.random.Generator, photon_angle: np.ndarray, analyzer_angle: np.ndarray
+) -> np.ndarray:
+    """Measure linearly polarized photons using Malus's law: P(0) = cos^2(phi - theta)."""
+    p_zero = np.cos(photon_angle - analyzer_angle) ** 2
+    return (rng.random(photon_angle.shape) >= p_zero).astype(np.int8)
+
+
+def simulate_e91(
+    n_pairs: int = 2000,
+    eve_fraction: float = 0.0,
+    seed: int | np.random.Generator | None = None,
+) -> dict:
+    """
+    Run one round of the E91 entanglement-based QKD protocol.
+
+    - A source sends entangled |Phi+> pairs to Alice and Bob.
+    - Alice picks randomly from {0 deg, 22.5 deg, 45 deg}.
+    - Bob picks randomly from {22.5 deg, 45 deg, 67.5 deg}.
+    - Matching angles (22.5 deg and 45 deg, 2/9 of pairs) form the raw key.
+    - Non-matching CHSH pairs estimate the Bell parameter S:
+        S = E(0, 22.5) - E(0, 67.5) + E(45, 22.5) + E(45, 67.5).
+      Honest entangled pairs give S ~ 2*sqrt(2) (~2.83); if Eve intercepts and
+      measures each pair, entanglement collapses and S drops to <= 2 (~1.41).
+    """
+    if n_pairs <= 0:
+        raise ValueError("n_pairs must be a positive integer.")
+    if not (0.0 <= eve_fraction <= 1.0):
+        raise ValueError("eve_fraction must be between 0.0 and 1.0.")
+
+    rng = _make_rng(seed)
+
+    # 1. Alice and Bob independently pick one of their 3 measurement angles.
+    alice_idx = rng.integers(0, 3, size=n_pairs)
+    bob_idx = rng.integers(0, 3, size=n_pairs)
+    alice_angles = E91_ALICE_ANGLES[alice_idx]
+    bob_angles = E91_BOB_ANGLES[bob_idx]
+
+    # 2. Honest |Phi+> pair: Alice gets a 50/50 bit; Bob's photon collapses to match.
+    alice_out = rng.integers(0, 2, size=n_pairs, dtype=np.int8)
+    bob_out = _born_measure(rng, alice_angles + alice_out * (90.0 * DEG), bob_angles)
+
+    # 3. Optional Eve measures a fraction of pairs in a random BB84 basis (0 or 45 deg),
+    #    breaking entanglement and sending a separable product state to Alice and Bob.
+    if eve_fraction > 0.0:
+        eve_intercepts = rng.random(n_pairs) < eve_fraction
+        eve_angle = (
+            rng.integers(0, 2, size=n_pairs) * (45.0 * DEG)
+            + rng.integers(0, 2, size=n_pairs) * (90.0 * DEG)
+        )
+        alice_eve = _born_measure(rng, eve_angle, alice_angles)
+        bob_eve = _born_measure(rng, eve_angle, bob_angles)
+        alice_out = np.where(eve_intercepts, alice_eve, alice_out)
+        bob_out = np.where(eve_intercepts, bob_eve, bob_out)
+
+    # 4. Compute CHSH correlation E(a_i, b_j) = <(+1 if equal else -1)>.
+    product = np.where(alice_out == bob_out, 1.0, -1.0)
+
+    def corr(ai: int, bi: int) -> float:
+        mask = (alice_idx == ai) & (bob_idx == bi)
+        return float(np.mean(product[mask])) if np.any(mask) else 0.0
+
+    chsh_s = corr(0, 0) - corr(0, 2) + corr(2, 0) + corr(2, 2)
+
+    # 5. Matching angles (22.5 deg and 45 deg) produce the sifted key bits.
+    key_mask = np.isclose(alice_angles, bob_angles)
+    key_length = int(np.sum(key_mask))
+    key_rate = key_length / n_pairs
+    n_errors = int(np.sum(alice_out[key_mask] != bob_out[key_mask])) if key_length > 0 else 0
+    qber = n_errors / key_length if key_length > 0 else float("nan")
+
+    return {
+        "n_pairs": n_pairs,
+        "eve_fraction": eve_fraction,
+        "chsh_s": chsh_s,
+        "bell_violated": bool(chsh_s > BELL_CLASSICAL_LIMIT),
+        "key_length": key_length,
+        "key_rate": key_rate,
+        "n_errors": n_errors,
+        "qber": qber,
+    }
+
+
+def run_e91_study(
+    n_pairs: int = DEFAULT_N_QUBITS,
+    n_runs: int = DEFAULT_N_RUNS,
+    seed: int = DEFAULT_SEED,
+) -> tuple[list[dict], list[dict]]:
+    """Run E91 over 50 runs each with No Eve (f=0) and Full Eve (f=1)."""
+    raw_rows: list[dict] = []
+    summary_rows: list[dict] = []
+    ddof = 1 if n_runs > 1 else 0
+
+    for idx, (label, eve_f, s_theory) in enumerate(
+        [
+            ("No Eve (entangled pairs)", 0.0, TSIRELSON_BOUND),
+            ("Full Eve (measured pairs)", 1.0, TSIRELSON_BOUND * 0.5),
+        ]
+    ):
+        rng = np.random.default_rng([seed, 400, idx])
+        s_vals = np.empty(n_runs, dtype=np.float64)
+        key_rates = np.empty(n_runs, dtype=np.float64)
+        qbers = np.empty(n_runs, dtype=np.float64)
+        violations = np.empty(n_runs, dtype=np.int8)
+
+        for run_idx in range(n_runs):
+            res = simulate_e91(n_pairs=n_pairs, eve_fraction=eve_f, seed=rng)
+            s_vals[run_idx] = res["chsh_s"]
+            key_rates[run_idx] = res["key_rate"]
+            qbers[run_idx] = res["qber"]
+            violations[run_idx] = int(res["bell_violated"])
+            raw_rows.append(
+                {
+                    "run": run_idx + 1,
+                    "scenario": label,
+                    "eve_fraction": eve_f,
+                    "n_pairs": n_pairs,
+                    "chsh_s": round(res["chsh_s"], 6),
+                    "bell_violated": int(res["bell_violated"]),
+                    "key_length": res["key_length"],
+                    "key_rate": round(res["key_rate"], 6),
+                    "qber": round(res["qber"], 6),
+                }
+            )
+
+        summary_rows.append(
+            {
+                "scenario": label,
+                "eve_fraction": eve_f,
+                "n_pairs": n_pairs,
+                "n_runs": n_runs,
+                "chsh_s_mean": float(np.mean(s_vals)),
+                "chsh_s_std": float(np.std(s_vals, ddof=ddof)),
+                "chsh_s_theory": float(s_theory),
+                "bell_violation_rate": float(np.mean(violations)),
+                "key_rate_mean": float(np.mean(key_rates)),
+                "key_rate_std": float(np.std(key_rates, ddof=ddof)),
+                "qber_mean": float(np.mean(qbers)),
+                "qber_std": float(np.std(qbers, ddof=ddof)),
+            }
+        )
+
+    return raw_rows, summary_rows
+
+
+def print_e91_summary(summary_rows: list[dict]) -> None:
+    """Print the E91 CHSH and key-rate summary table."""
+    print(
+        f"\nE91 Bell-Test Simulation "
+        f"(n_pairs={summary_rows[0]['n_pairs']}, n_runs={summary_rows[0]['n_runs']} per setting)"
+    )
+    print("-" * 88)
+    print(
+        f"{'Scenario':28s} | {'CHSH S (mean +/- std)':>22s} | "
+        f"{'Theory':>6s} | {'Key Rate':>12s} | {'QBER':>8s}"
+    )
+    print("-" * 88)
+    for r in summary_rows:
+        s_str = f"{r['chsh_s_mean']:5.3f} +/- {r['chsh_s_std']:5.3f}"
+        kr_str = f"{r['key_rate_mean']*100:5.2f}%"
+        q_str = f"{r['qber_mean']*100:5.2f}%"
+        print(
+            f"{r['scenario']:28s} | {s_str:>22s} | "
+            f"{r['chsh_s_theory']:6.2f} | {kr_str:>12s} | {q_str:>8s}"
+        )
+    print("-" * 88)
+
+
+def plot_e91_chsh(raw_rows: list[dict], summary_rows: list[dict], output_path: Path) -> None:
+    """
+    Save a PNG plot comparing E91 CHSH S values over 50 runs for No Eve vs Full Eve,
+    showing the classical Bell limit (S = 2) and quantum Tsirelson bound (S = 2*sqrt(2)).
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    n_pairs = summary_rows[0]["n_pairs"]
+    n_runs = summary_rows[0]["n_runs"]
+
+    no_eve_s = [r["chsh_s"] for r in raw_rows if r["eve_fraction"] == 0.0]
+    full_eve_s = [r["chsh_s"] for r in raw_rows if r["eve_fraction"] == 1.0]
+    s0 = next(r for r in summary_rows if r["eve_fraction"] == 0.0)
+    s1 = next(r for r in summary_rows if r["eve_fraction"] == 1.0)
+
+    jitter_rng = np.random.default_rng(7)
+    x0 = np.zeros(len(no_eve_s)) + jitter_rng.uniform(-0.14, 0.14, size=len(no_eve_s))
+    x1 = np.ones(len(full_eve_s)) + jitter_rng.uniform(-0.14, 0.14, size=len(full_eve_s))
+
+    fig, ax = plt.subplots(figsize=(8.2, 5.2), dpi=200)
+    fig.patch.set_facecolor("#ffffff")
+    _style_axes(ax)
+
+    # Individual run dots (50 runs per scenario).
+    ax.scatter(x0, no_eve_s, color=COLOR_HONEST, alpha=0.28, s=26, zorder=2)
+    ax.scatter(x1, full_eve_s, color=COLOR_EVE, alpha=0.28, s=26, zorder=2)
+
+    # Mean +/- 1 std markers on top.
+    ax.errorbar(
+        [0],
+        [s0["chsh_s_mean"]],
+        yerr=[s0["chsh_s_std"]],
+        color=COLOR_HONEST,
+        marker="o",
+        markersize=8,
+        linewidth=2.2,
+        capsize=6,
+        zorder=4,
+        label=f"No Eve: S = {s0['chsh_s_mean']:.2f} +/- {s0['chsh_s_std']:.2f} (key rate {s0['key_rate_mean']*100:.1f}%)",
+    )
+    ax.errorbar(
+        [1],
+        [s1["chsh_s_mean"]],
+        yerr=[s1["chsh_s_std"]],
+        color=COLOR_EVE,
+        marker="s",
+        markersize=8,
+        linewidth=2.2,
+        capsize=6,
+        zorder=4,
+        label=f"Full Eve: S = {s1['chsh_s_mean']:.2f} +/- {s1['chsh_s_std']:.2f} (key rate {s1['key_rate_mean']*100:.1f}%)",
+    )
+
+    # Reference lines: Classical Bell limit (S = 2) and Quantum Tsirelson bound (2*sqrt(2)).
+    ax.axhline(
+        BELL_CLASSICAL_LIMIT,
+        color=COLOR_MUTED,
+        linestyle="--",
+        linewidth=1.6,
+        label="Classical Bell limit (S = 2.00)",
+    )
+    ax.axhline(
+        TSIRELSON_BOUND,
+        color=COLOR_HONEST,
+        linestyle=":",
+        linewidth=1.4,
+        alpha=0.75,
+        label=f"Quantum Tsirelson bound (2*sqrt(2) = {TSIRELSON_BOUND:.2f})",
+    )
+    ax.text(
+        0.5,
+        BELL_CLASSICAL_LIMIT + 0.06,
+        "Bell inequality violated (S > 2) -> secure entanglement",
+        color=COLOR_MUTED,
+        fontsize=9.0,
+        ha="center",
+    )
+
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(["No Eve\n(Entangled |Phi+> pairs)", "Full Eve\n(Intercept-resend on pairs)"], fontsize=10.5)
+    ax.set_xlim(-0.5, 1.5)
+    ax.set_ylim(0.8, 3.25)
+    ax.set_ylabel("CHSH Bell parameter S", color=COLOR_TEXT, fontsize=11)
+    ax.set_title(
+        f"E91 Simulation: CHSH Parameter S Over {n_runs} Runs ({n_pairs:,} pairs/run)",
+        color=COLOR_TEXT,
+        fontsize=12.0,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.legend(loc="lower left", frameon=True, facecolor="#ffffff", edgecolor=COLOR_GRID, fontsize=9.0)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=200)
+    plt.close(fig)
 
 
 def run_bb84_vs_b92_comparison(
@@ -870,6 +1141,13 @@ def main() -> None:
     save_csv(eve_raw, results_dir / "bb84_eve_sweep_raw.csv")
     save_csv(eve_summary, results_dir / "bb84_eve_sweep_summary.csv")
     plot_qber_vs_eve_fraction(eve_summary, plots_dir / "qber_vs_eve_fraction.png")
+
+    # 5. E91 entanglement-based CHSH Bell test study (50 runs, No Eve vs Full Eve).
+    e91_raw, e91_summary = run_e91_study()
+    print_e91_summary(e91_summary)
+    save_csv(e91_raw, results_dir / "e91_raw.csv")
+    save_csv(e91_summary, results_dir / "e91_summary.csv")
+    plot_e91_chsh(e91_raw, e91_summary, plots_dir / "e91_chsh.png")
 
     print(f"\nSaved raw and summary CSVs to: {results_dir}")
     print(f"Saved PNG plots to:            {plots_dir}")
