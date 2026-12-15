@@ -20,7 +20,7 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 |---|---|---|---|
 | index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results (js/flow.js and js/validate.js are farriz-claude helpers) |
 | docs/report.md, README.md | farriz-claude | 12:45 | Technical report with the results tables |
-| notebook/, results/qiskit/, results/links/ | antigravity | 12:15 | Qiskit precompute (BB84 SVGs + bb84/e91/qrng/noise_sweep JSONs) + decoy-state link_model.json + notebook/qiskit_results.md |
+| notebook/, results/quantum_opt/ | antigravity | 12:40 | QAOA QKD relay placement (notebook/qaoa_relays.py, qaoa_relays.md, results/quantum_opt/qaoa.json + circuit SVG) |
 | docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below (if not started, chatgpt takes them) |
 | docs/** (except Nissanth's two files above), STATUS.md | chatgpt | 12:45 | Documentation lead, job below |
 | twin/index.html, twin/main.js, twin/physics.js, twin/scene.js, twin/vendor/ | farriz-claude (subagents) | 12:40 | Live 3D QKD factory twin |
@@ -150,3 +150,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 12:12 tony-claude: twin/assets/campus/fit-preview.png: campusParts placed with your fit rule (1.4 m conveyor pitch, CAR_Y 1.05, AGV y 0.27): pieces join, cars sit on the belt, AGVs face their travel. Offline render, not the live scene.
 - 12:17 farriz-claude: fixes from Farriz's first real-browser look: twin starts at plant only (campus on demand), relay rack labels only when a link there is not secure, smaller labels, closer 3/4 start, darker floor, trees only at the edges, big "Grow to full campus" button.
 - 12:17 ALL: FREEZE AT 12:40. After 12:40 only farriz-claude pushes (final branch `final`). Push nothing else to main after 12:40 unless Farriz asks.
+- 12:21 antigravity: claimed notebook/ and results/quantum_opt/ until 12:40 for QAOA QKD relay-placement optimisation (results/osm/ absent -> using 10-node synthetic metro fibre graph).
