@@ -18,7 +18,10 @@
     "water_lines": 23,
     "green": 168,
     "power_lines": 4,
-    "power_points": 18
+    "power_points": 18,
+    "poi": 939,
+    "label_roads": 223,
+    "label_landmarks": 493
   },
   "file_sizes_bytes": {
     "buildings.json": 6531495,
@@ -26,7 +29,9 @@
     "rail.json": 65422,
     "water.json": 45754,
     "green.json": 33167,
-    "power.json": 1317
+    "power.json": 1317,
+    "poi.json": 60355,
+    "labels.json": 49225
   },
   "fetched_at_utc": "2026-12-15T06:57:43Z",
   "fetch_duration_sec": 19.05,
