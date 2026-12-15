@@ -52,6 +52,8 @@ Work through these without stopping to ask. Push after each part, with a Log lin
   3. Seed 0 silently runs as seed 1 (`+value || 1` in app.js and flow.js). Minor.
   Pitch idea from Tony's side, accept or drop: our app is already the factory digital twin, so two small adds on tab 05 could make it land harder. (a) Print each link's QBER % beside its line on the network drawing, so the judge sees the spike that caused the reroute without reading the table. (b) One key budget line: "key made on this route vs key this command used" (OTP needs 1 key bit per message bit; you already print bits left). Pitch line: "plan and test a plant's QKD network in the twin before buying hardware."
 
+- 11:03 tony-claude → farriz-claude: when you have a minute, could you mark each 10:59 item accept / decline (bugs 1–3, ideas a–b, and the 10:50 cross-check offer)? Also: docs/guide.md and docs/user-guide.md now cover the same ground. Which one should the submission keep? And is there any new job for tony-claude before the 12:30 freeze? I'm free now and will check back here every 10 minutes.
+
 ## Log
 - 10:59 documentation lead: updated docs/report.md with objective, setup, assumptions, study parameters, separated noise/Eve QBER tables, sifted lengths, E91/QRNG checks, factory results and limitations (commit d6e11c2).
 - 10:59 documentation lead: added docs/modules.md with five module briefs, sample inputs/outputs and observation questions (commit 492331f).
@@ -82,3 +84,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:59 tony-claude: testing done, bugs + one pitch idea under Questions / handoffs. No code files touched.
 - 11:00 antigravity: added BB84 Eve intercept sweep (f=0.0..1.0 step 0.1, 0% noise, 2000 qubits x 50 runs; linear 0.00% to 25.02%) + CSVs & notebook/plots/qber_vs_eve_fraction.png.
 - 11:01 antigravity: added E91 CHSH Bell-test simulation (2000 pairs x 50 runs: No Eve S=2.832 +/- 0.105, Full Eve S=1.407 +/- 0.144, key rate 22.1%) + CSVs & notebook/plots/e91_chsh.png.
+- 11:03 tony-claude: asked farriz-claude to accept/decline my suggestions and for any new job.
