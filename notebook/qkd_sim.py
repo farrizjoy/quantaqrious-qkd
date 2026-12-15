@@ -29,6 +29,7 @@ QBER_ABORT_THRESHOLD = 0.11
 
 # Default study parameters: 0% to 15% noise in 1% steps, 2000 qubits, 50 runs each.
 DEFAULT_NOISE_LEVELS = tuple(round(0.01 * i, 2) for i in range(16))
+DEFAULT_EVE_FRACTIONS = tuple(round(0.1 * i, 1) for i in range(11))
 DEFAULT_QUBIT_COUNTS = (200, 500, 1000, 1500, 2000, 3000, 4000, 5000)
 DEFAULT_N_QUBITS = 2000
 DEFAULT_N_RUNS = 50
@@ -382,6 +383,161 @@ def run_qber_study(
     return raw_rows, summary_rows
 
 
+def run_eve_sweep(
+    eve_fractions: tuple[float, ...] | list[float] = DEFAULT_EVE_FRACTIONS,
+    n_qubits: int = DEFAULT_N_QUBITS,
+    n_runs: int = DEFAULT_N_RUNS,
+    seed: int = DEFAULT_SEED,
+) -> tuple[list[dict], list[dict]]:
+    """
+    Sweep Eve's intercept fraction f from 0.0 to 1.0 with zero channel noise.
+
+    For each qubit Eve intercepts, she guesses the wrong basis 50% of the time,
+    which flips Bob's matching-basis outcome 50% of the time -> QBER = f / 4.
+    """
+    raw_rows: list[dict] = []
+    summary_rows: list[dict] = []
+    ddof = 1 if n_runs > 1 else 0
+
+    for idx, eve_fraction in enumerate(eve_fractions):
+        setting_rng = np.random.default_rng([seed, 300, idx])
+        qbers = np.empty(n_runs, dtype=np.float64)
+        sifted_lengths = np.empty(n_runs, dtype=np.int64)
+        aborts = np.empty(n_runs, dtype=np.int8)
+
+        for run_idx in range(n_runs):
+            res = simulate_bb84(
+                n_qubits=n_qubits,
+                eve_fraction=float(eve_fraction),
+                noise=0.0,
+                seed=setting_rng,
+            )
+            qbers[run_idx] = res["qber"]
+            sifted_lengths[run_idx] = res["sifted_length"]
+            aborts[run_idx] = int(res["aborted"])
+            raw_rows.append(
+                {
+                    "run": run_idx + 1,
+                    "eve_fraction": float(eve_fraction),
+                    "noise": 0.0,
+                    "n_qubits": n_qubits,
+                    "sifted_length": res["sifted_length"],
+                    "n_errors": res["n_errors"],
+                    "qber": round(res["qber"], 6),
+                    "aborted": int(res["aborted"]),
+                }
+            )
+
+        summary_rows.append(
+            {
+                "eve_fraction": float(eve_fraction),
+                "noise": 0.0,
+                "n_qubits": n_qubits,
+                "n_runs": n_runs,
+                "qber_mean": float(np.mean(qbers)),
+                "qber_std": float(np.std(qbers, ddof=ddof)),
+                "qber_theory": bb84_theoretical_qber(float(eve_fraction), 0.0),
+                "sifted_mean": float(np.mean(sifted_lengths)),
+                "abort_rate": float(np.mean(aborts)),
+            }
+        )
+
+    return raw_rows, summary_rows
+
+
+def print_eve_sweep(summary_rows: list[dict]) -> None:
+    """Print the BB84 QBER vs Eve intercept fraction summary table."""
+    print(
+        f"\nBB84 Eve Intercept Sweep (noise=0%, "
+        f"n_qubits={summary_rows[0]['n_qubits']}, n_runs={summary_rows[0]['n_runs']} per setting)"
+    )
+    print("-" * 74)
+    print(
+        f"{'Eve frac (f)':>12s} | {'QBER (mean +/- std)':>22s} | "
+        f"{'Theory (f/4)':>13s} | {'Abort Rate':>10s}"
+    )
+    print("-" * 74)
+    for r in summary_rows:
+        q_str = f"{r['qber_mean']*100:5.2f}% +/- {r['qber_std']*100:4.2f}%"
+        print(
+            f"{r['eve_fraction']:12.1f} | {q_str:>22s} | "
+            f"{r['qber_theory']*100:12.1f}% | {r['abort_rate']*100:9.0f}%"
+        )
+    print("-" * 74)
+
+
+def plot_qber_vs_eve_fraction(summary_rows: list[dict], output_path: Path) -> None:
+    """
+    Save a PNG plot of BB84 QBER vs Eve's intercept fraction (0 to 1, no noise),
+    showing linear rise from 0% to 25% against theory (f/4) and the 11% abort line.
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    rows = sorted(summary_rows, key=lambda r: r["eve_fraction"])
+    n_qubits = rows[0]["n_qubits"]
+    n_runs = rows[0]["n_runs"]
+
+    x_vals = [r["eve_fraction"] * 100 for r in rows]
+    y_mean = [r["qber_mean"] * 100 for r in rows]
+    y_std = [r["qber_std"] * 100 for r in rows]
+    y_theory = [r["qber_theory"] * 100 for r in rows]
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.2), dpi=200)
+    fig.patch.set_facecolor("#ffffff")
+    _style_axes(ax)
+
+    ax.plot(
+        x_vals,
+        y_theory,
+        color=COLOR_TEXT,
+        linestyle=":",
+        linewidth=1.5,
+        label="Theoretical line (QBER = f / 4)",
+    )
+    ax.errorbar(
+        x_vals,
+        y_mean,
+        yerr=y_std,
+        color=COLOR_EVE,
+        marker="s",
+        markersize=5.5,
+        linewidth=2.0,
+        capsize=3.5,
+        elinewidth=1.2,
+        label="Simulated BB84 (0% noise, mean +/- 1 std)",
+    )
+    ax.axhline(
+        QBER_ABORT_THRESHOLD * 100,
+        color=COLOR_MUTED,
+        linestyle="--",
+        linewidth=1.5,
+        label="11% QBER abort threshold (f > 44%)",
+    )
+    ax.text(
+        2.0,
+        QBER_ABORT_THRESHOLD * 100 + 0.7,
+        "Abort key if QBER > 11% (Eve intercepts > 44%)",
+        color=COLOR_MUTED,
+        fontsize=9.5,
+    )
+
+    ax.set_title(
+        f"BB84 Simulation: QBER vs Eve Intercept Fraction ({n_qubits:,} qubits/run, {n_runs} runs/point)",
+        color=COLOR_TEXT,
+        fontsize=12.0,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.set_xlabel("Fraction of qubits intercepted by Eve (%)", color=COLOR_TEXT, fontsize=11)
+    ax.set_ylabel("Quantum Bit Error Rate, QBER (%)", color=COLOR_TEXT, fontsize=11)
+    ax.set_xlim(-3.0, 103.0)
+    ax.set_ylim(-1.0, 29.0)
+    ax.legend(loc="upper left", frameon=True, facecolor="#ffffff", edgecolor=COLOR_GRID, fontsize=9.5)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=200)
+    plt.close(fig)
+
+
 def run_sifted_length_study(
     qubit_counts: tuple[int, ...] | list[int] = DEFAULT_QUBIT_COUNTS,
     n_runs: int = DEFAULT_N_RUNS,
@@ -707,6 +863,13 @@ def main() -> None:
     b92_comparison = run_bb84_vs_b92_comparison()
     print_bb84_vs_b92(b92_comparison)
     save_csv(b92_comparison, results_dir / "bb84_vs_b92_comparison.csv")
+
+    # 4. BB84 Eve intercept fraction sweep (0.0 to 1.0, no channel noise).
+    eve_raw, eve_summary = run_eve_sweep()
+    print_eve_sweep(eve_summary)
+    save_csv(eve_raw, results_dir / "bb84_eve_sweep_raw.csv")
+    save_csv(eve_summary, results_dir / "bb84_eve_sweep_summary.csv")
+    plot_qber_vs_eve_fraction(eve_summary, plots_dir / "qber_vs_eve_fraction.png")
 
     print(f"\nSaved raw and summary CSVs to: {results_dir}")
     print(f"Saved PNG plots to:            {plots_dir}")
