@@ -43,13 +43,24 @@ const PART_MAP = {
   robotArm: robotArm, agv: agvCart, carBody: carOnCarrier, conveyor: conveyorSegment,
   cableTray: cableTray, light: ceilingLight, rack: storageRack, worker: workerFigure, hallShell: hallShell,
 };
+// Shape each part like the stand-in campus.js swaps it for, because campus.js fits by the largest
+// dimension only: AGV long axis on x (it drives along +x at yaw 0), conveyor 1.4 long on x (instances
+// sit 1.4 apart, so a longer piece would overlap and flicker), short light pendant, 6 m tray, 8 m rack.
+const ADAPT = {
+  hallShell: (g) => g.scale(64 / 60, 1, 36 / 40),
+  agv: (g) => g.rotateY(Math.PI / 2),
+  conveyor: (g) => g.scale(1.4 / 4.0, 1, 2.4 / 2.8),
+  light: (g) => g.scale(1, 0.25, 1),
+  cableTray: (g) => g.scale(1.5, 1, 1),
+  rack: (g) => g.scale(8 / 6.3, 1, 1),
+};
 export function campusParts(THREE, mergeGeometries) {
   const out = {};
   for (const [key, fn] of Object.entries(PART_MAP)) {
     const pair = {};
     for (const lod of [0, 1]) {
       const g = fn(THREE, mergeGeometries, lod).geometry;
-      if (key === 'hallShell') g.scale(64 / 60, 1, 36 / 40);
+      ADAPT[key]?.(g);
       g.computeBoundingBox();
       const minY = g.boundingBox.min.y;
       if (Math.abs(minY) > 1e-6) g.translate(0, -minY, 0);
