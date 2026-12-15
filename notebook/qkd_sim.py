@@ -19,6 +19,23 @@ import numpy as np
 # Standard theoretical security threshold for one-way BB84 (Shor-Preskill bound).
 QBER_ABORT_THRESHOLD = 0.11
 
+# Default study parameters: 0% to 15% noise in 1% steps, 2000 qubits, 50 runs each.
+DEFAULT_NOISE_LEVELS = tuple(round(0.01 * i, 2) for i in range(16))
+DEFAULT_N_QUBITS = 2000
+DEFAULT_N_RUNS = 50
+DEFAULT_SEED = 2026
+
+
+def bb84_theoretical_qber(eve_fraction: float, noise: float) -> float:
+    """
+    Theoretical expected QBER for BB84 with intercept-resend Eve and bit-flip noise.
+
+    - Without noise, Eve causes an error on 1/4 of intercepted sifted bits (e = f / 4).
+    - Adding independent bit-flip noise p combines as: Q = e * (1 - p) + (1 - e) * p.
+    """
+    eve_error = eve_fraction / 4.0
+    return eve_error * (1.0 - noise) + (1.0 - eve_error) * noise
+
 
 def _make_rng(seed: int | np.random.Generator | None) -> np.random.Generator:
     """Return a NumPy random number generator from an integer seed or existing RNG."""
@@ -116,7 +133,7 @@ def simulate_bb84(
         "eve_fraction": eve_fraction,
         "noise": noise,
         "sifted_length": sifted_length,
-        "sifting_rate": sifting_rate,
+        "sifting_rate": sifted_length / n_qubits,
         "n_errors": n_errors,
         "qber": qber,
         "aborted": bool(qber > QBER_ABORT_THRESHOLD) if sifted_length > 0 else True,
@@ -125,18 +142,162 @@ def simulate_bb84(
     }
 
 
+def run_qber_study(
+    noise_levels: tuple[float, ...] | list[float] = DEFAULT_NOISE_LEVELS,
+    eve_fractions: tuple[float, ...] | list[float] = (0.0, 1.0),
+    n_qubits: int = DEFAULT_N_QUBITS,
+    n_runs: int = DEFAULT_N_RUNS,
+    seed: int = DEFAULT_SEED,
+) -> tuple[list[dict], list[dict]]:
+    """
+    Sweep channel noise with and without Eve across repeated BB84 runs.
+
+    Each (eve_fraction, noise) pair gets its own reproducible random stream
+    derived from `seed`, so results are identical across machines and runs.
+
+    Returns
+    -------
+    raw_rows : list[dict]
+        One record per individual simulation run.
+    summary_rows : list[dict]
+        Mean, sample standard deviation, and theoretical QBER per setting.
+    """
+    raw_rows: list[dict] = []
+    summary_rows: list[dict] = []
+
+    for eve_idx, eve_fraction in enumerate(eve_fractions):
+        for noise_idx, noise in enumerate(noise_levels):
+            # Derive an independent deterministic generator for this setting.
+            setting_rng = np.random.default_rng([seed, eve_idx, noise_idx])
+
+            qbers = np.empty(n_runs, dtype=np.float64)
+            sifted_lengths = np.empty(n_runs, dtype=np.int64)
+            aborts = np.empty(n_runs, dtype=np.int8)
+
+            for run_idx in range(n_runs):
+                res = simulate_bb84(
+                    n_qubits=n_qubits,
+                    eve_fraction=float(eve_fraction),
+                    noise=float(noise),
+                    seed=setting_rng,
+                )
+                qbers[run_idx] = res["qber"]
+                sifted_lengths[run_idx] = res["sifted_length"]
+                aborts[run_idx] = int(res["aborted"])
+
+                raw_rows.append(
+                    {
+                        "run": run_idx + 1,
+                        "eve_fraction": float(eve_fraction),
+                        "noise": float(noise),
+                        "n_qubits": n_qubits,
+                        "sifted_length": res["sifted_length"],
+                        "sifting_rate": round(res["sifting_rate"], 6),
+                        "n_errors": res["n_errors"],
+                        "qber": round(res["qber"], 6),
+                        "aborted": int(res["aborted"]),
+                    }
+                )
+
+            ddof = 1 if n_runs > 1 else 0
+            summary_rows.append(
+                {
+                    "eve_fraction": float(eve_fraction),
+                    "noise": float(noise),
+                    "n_qubits": n_qubits,
+                    "n_runs": n_runs,
+                    "qber_mean": float(np.mean(qbers)),
+                    "qber_std": float(np.std(qbers, ddof=ddof)),
+                    "qber_theory": bb84_theoretical_qber(float(eve_fraction), float(noise)),
+                    "sifted_mean": float(np.mean(sifted_lengths)),
+                    "sifted_std": float(np.std(sifted_lengths, ddof=ddof)),
+                    "abort_rate": float(np.mean(aborts)),
+                }
+            )
+
+    return raw_rows, summary_rows
+
+
+def verify_qber_study(summary_rows: list[dict], tolerance: float = 0.01) -> dict:
+    """
+    Verify two key physics sanity checks from the QBER study:
+    1. Full Eve (eve_fraction = 1.0) at 0% noise gives ~25% QBER.
+    2. No Eve (eve_fraction = 0.0) gives QBER close to the channel noise level.
+    """
+    full_eve_zero_noise = [
+        row for row in summary_rows if row["eve_fraction"] == 1.0 and row["noise"] == 0.0
+    ]
+    no_eve_rows = [row for row in summary_rows if row["eve_fraction"] == 0.0]
+
+    full_eve_qber = full_eve_zero_noise[0]["qber_mean"] if full_eve_zero_noise else float("nan")
+    full_eve_ok = bool(full_eve_zero_noise and abs(full_eve_qber - 0.25) <= tolerance)
+
+    no_eve_max_diff = max(
+        (abs(row["qber_mean"] - row["noise"]) for row in no_eve_rows),
+        default=float("nan"),
+    )
+    no_eve_ok = bool(no_eve_rows and no_eve_max_diff <= tolerance)
+
+    all_theory_max_diff = max(
+        (abs(row["qber_mean"] - row["qber_theory"]) for row in summary_rows),
+        default=float("nan"),
+    )
+    all_theory_ok = bool(summary_rows and all_theory_max_diff <= tolerance)
+
+    return {
+        "full_eve_qber_at_zero_noise": full_eve_qber,
+        "full_eve_ok": full_eve_ok,
+        "no_eve_max_diff_from_noise": no_eve_max_diff,
+        "no_eve_ok": no_eve_ok,
+        "all_theory_max_diff": all_theory_max_diff,
+        "all_theory_ok": all_theory_ok,
+    }
+
+
+def print_qber_summary(summary_rows: list[dict], checks: dict) -> None:
+    """Print a clean plain-text table of the QBER noise sweep and verification checks."""
+    print(
+        f"\nBB84 QBER Study Summary "
+        f"(n_qubits={summary_rows[0]['n_qubits']}, n_runs={summary_rows[0]['n_runs']} per setting)"
+    )
+    print("-" * 82)
+    print(
+        f"{'Noise':>6s} | {'No Eve QBER (mean +/- std)':>27s} | "
+        f"{'Full Eve QBER (mean +/- std)':>28s} | {'Theory (0 / 1)':>14s}"
+    )
+    print("-" * 82)
+
+    by_key = {(row["eve_fraction"], row["noise"]): row for row in summary_rows}
+    noise_levels = sorted({row["noise"] for row in summary_rows})
+
+    for p in noise_levels:
+        r0 = by_key.get((0.0, p))
+        r1 = by_key.get((1.0, p))
+        s0 = f"{r0['qber_mean']*100:5.2f}% +/- {r0['qber_std']*100:4.2f}%" if r0 else "n/a"
+        s1 = f"{r1['qber_mean']*100:5.2f}% +/- {r1['qber_std']*100:4.2f}%" if r1 else "n/a"
+        t0 = f"{r0['qber_theory']*100:4.1f}%" if r0 else "-"
+        t1 = f"{r1['qber_theory']*100:4.1f}%" if r1 else "-"
+        print(f"{p*100:5.0f}% | {s0:>27s} | {s1:>28s} | {t0:>5s} / {t1:>5s}")
+
+    print("-" * 82)
+    print(
+        f"Check 1 (Full Eve at 0% noise ~ 25%):  "
+        f"{checks['full_eve_qber_at_zero_noise']*100:.2f}% "
+        f"[{'PASS' if checks['full_eve_ok'] else 'FAIL'}]"
+    )
+    print(
+        f"Check 2 (No Eve ~ noise level):        "
+        f"max |QBER - noise| = {checks['no_eve_max_diff_from_noise']*100:.2f}% "
+        f"[{'PASS' if checks['no_eve_ok'] else 'FAIL'}]"
+    )
+    print(
+        f"Check 3 (All settings ~ theory):       "
+        f"max |QBER - theory| = {checks['all_theory_max_diff']*100:.2f}% "
+        f"[{'PASS' if checks['all_theory_ok'] else 'FAIL'}]"
+    )
+
+
 if __name__ == "__main__":
-    print("BB84 Single-Run Sanity Check (n_qubits=2000, seed=42)")
-    print("-" * 64)
-    for label, eve_f, p_noise in [
-        ("Ideal channel (no Eve, 0% noise)", 0.0, 0.0),
-        ("Noisy channel (no Eve, 5% noise)", 0.0, 0.05),
-        ("Partial Eve (50% Eve, 0% noise)", 0.5, 0.0),
-        ("Full Eve (100% Eve, 0% noise)", 1.0, 0.0),
-    ]:
-        res = simulate_bb84(n_qubits=2000, eve_fraction=eve_f, noise=p_noise, seed=42)
-        status = "ABORT" if res["aborted"] else "OK"
-        print(
-            f"{label:36s} | sifted={res['sifted_length']:4d} "
-            f"({res['sifting_rate']*100:5.1f}%) | QBER={res['qber']*100:5.2f}% [{status}]"
-        )
+    _, summary = run_qber_study()
+    checks = verify_qber_study(summary)
+    print_qber_summary(summary, checks)

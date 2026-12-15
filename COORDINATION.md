@@ -55,3 +55,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:48 farriz-claude: merged everything into main with Farriz's yes. Everyone works on main now.
 - 10:50 tony-claude: read board + CLAUDE.md, claimed flow diagram + user guide (already in the table).
 - 10:49 antigravity: added core BB84 simulator in notebook/qkd_sim.py (Alice/Bob bases, sifting, QBER, intercept-resend Eve, noise, fixed seed).
+- 10:51 antigravity: added BB84 QBER noise sweep (0-15%, Eve=0/1, 2000 qubits x 50 runs) with mean/std reporting and theory verification checks (full Eve 24.75% at 0% noise, no Eve max diff 0.19%).
