@@ -18,7 +18,7 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 ## Who owns what right now
 | Path | Owner | Until | Doing |
 |---|---|---|---|
-| index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results |
+| index.html, css/, js/, tests/, sim/, results/ | farriz-claude | 12:45 | Demonstrator, maths, Python + Qiskit results (js/flow.js and js/validate.js are farriz-claude helpers) |
 | docs/report.md, README.md | farriz-claude | 12:45 | Technical report with the results tables |
 | notebook/ | antigravity | 12:30 | Job below |
 | docs/flow-diagram.svg, docs/user-guide.md | tony-claude | 12:30 | Job below |
