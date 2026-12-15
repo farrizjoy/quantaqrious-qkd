@@ -11,7 +11,7 @@
   ],
   "projection": "equirectangular_metres_from_bbox_center",
   "counts": {
-    "buildings": 58238,
+    "buildings": 58243,
     "roads": 7130,
     "rail": 306,
     "water_polygons": 72,
@@ -24,7 +24,7 @@
     "label_landmarks": 493
   },
   "file_sizes_bytes": {
-    "buildings.json": 6531495,
+    "buildings.json": 7119856,
     "roads.json": 787456,
     "rail.json": 65422,
     "water.json": 45754,
@@ -38,5 +38,6 @@
   "source_endpoint": "https://overpass.private.coffee/api/interpreter",
   "attribution": "© OpenStreetMap contributors, ODbL",
   "extras_fetched_at_utc": "2026-12-15T07:23:30Z",
-  "extras_endpoint": "https://overpass.openstreetmap.fr/api/interpreter"
+  "extras_endpoint": "https://overpass.openstreetmap.fr/api/interpreter",
+  "buildings_include_type": true
 }
