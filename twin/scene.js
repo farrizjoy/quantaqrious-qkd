@@ -39,7 +39,7 @@ const LINKS = [
 const FIBRE_Y = 3.6; // height where a fibre enters its terminal cabinet
 const PHOTON_MAX = 600, PACKET_MAX = 12, PHOTON_MS = 1200;
 // detail modules loaded from twin/extras/<name>.js (missing ones are skipped)
-const EXTRAS = ['machines', 'network', 'screens', 'flythrough'];
+const EXTRAS = ['machines', 'network', 'screens', 'flythrough', 'campus', 'campusnet', 'perf'];
 
 // ---------- small helpers ----------
 function rng(seed) {
