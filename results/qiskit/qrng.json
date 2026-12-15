@@ -1,0 +1,69 @@
+{
+  "simulation": true,
+  "simulator": "qiskit-aer AerSimulator",
+  "circuit": "QuantumCircuit(1, 1): H -> measure",
+  "qiskit_version": "2.6.3",
+  "qiskit_aer_version": "0.18.4",
+  "seed": 2046,
+  "n_bits": 10000,
+  "ones": 4981,
+  "zeros": 5019,
+  "ones_fraction": 0.4981,
+  "all_passed": true,
+  "tests": [
+    {
+      "test": "Frequency (monobit)",
+      "statistic_name": "z",
+      "statistic": 0.38,
+      "p_value": 0.703945,
+      "alpha": 0.01,
+      "passed": true,
+      "detail": "ones=4981 (49.81%)"
+    },
+    {
+      "test": "Runs test",
+      "statistic_name": "z",
+      "statistic": 0.44145,
+      "p_value": 0.658887,
+      "alpha": 0.01,
+      "passed": true,
+      "detail": "runs=5022 (exp=4999.9)"
+    },
+    {
+      "test": "Chi-square (4-bit blocks)",
+      "statistic_name": "chi2_df15",
+      "statistic": 12.9088,
+      "p_value": 0.609342,
+      "alpha": 0.01,
+      "passed": true,
+      "detail": "blocks=2500 (exp=156.25/bin)"
+    },
+    {
+      "test": "Autocorrelation (lag 1)",
+      "statistic_name": "r1",
+      "statistic": -0.0043,
+      "p_value": 0.66718,
+      "alpha": 0.01,
+      "passed": true,
+      "detail": "r1=-0.00430, z=0.430"
+    }
+  ],
+  "nibble_counts": {
+    "0000": 155,
+    "0001": 164,
+    "0010": 150,
+    "0011": 155,
+    "0100": 186,
+    "0101": 165,
+    "0110": 166,
+    "0111": 155,
+    "1000": 137,
+    "1001": 144,
+    "1010": 147,
+    "1011": 145,
+    "1100": 154,
+    "1101": 163,
+    "1110": 163,
+    "1111": 151
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "simulation": true,
+  "simulator": "qiskit-aer AerSimulator",
+  "qiskit_version": "2.6.3",
+  "qiskit_aer_version": "0.18.4",
+  "seed": 2026,
+  "angles_deg": {
+    "alice": [
+      0.0,
+      22.5,
+      45.0
+    ],
+    "bob": [
+      22.5,
+      45.0,
+      67.5
+    ]
+  },
+  "bell_classical_limit": 2.0,
+  "tsirelson_bound": 2.828427,
+  "runs": {
+    "no_eve": {
+      "total_pairs": 3600,
+      "chsh_s": 2.845,
+      "bell_violated": true,
+      "correlators": {
+        "E_0_22.5": 0.69,
+        "E_0_67.5": -0.7,
+        "E_45_22.5": 0.75,
+        "E_45_67.5": 0.705
+      },
+      "key_bits": 800,
+      "key_rate": 0.222222,
+      "key_errors": 0,
+      "key_qber": 0.0,
+      "chsh_s_theory": 2.828427
+    },
+    "full_eve": {
+      "total_pairs": 3600,
+      "chsh_s": 1.485,
+      "bell_violated": false,
+      "correlators": {
+        "E_0_22.5": 0.42,
+        "E_0_67.5": -0.32,
+        "E_45_22.5": 0.4,
+        "E_45_67.5": 0.345
+      },
+      "key_bits": 800,
+      "key_rate": 0.222222,
+      "key_errors": 208,
+      "key_qber": 0.26,
+      "chsh_s_theory": 1.414214
+    }
+  }
+}
