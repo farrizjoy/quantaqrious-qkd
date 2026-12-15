@@ -1,7 +1,8 @@
 // js/city/vehicles.js: low-poly Chennai street vehicles for city.html traffic (owned by tony-claude).
 // vehicleGeometries(THREE) -> { car, auto, bus, bike, truck }  (simple, under 300 triangles each: the default)
 // vehicleGeometriesNear(THREE) -> same keys, detailed (about 1,700 to 2,500 triangles) for close views
-// vehicleLods(THREE) -> { car: { near, far }, ... } for a distance swap
+// vehicleGeometriesTiny(THREE) -> same keys, 24 to 36 triangles, for crowds at peak density
+// vehicleLods(THREE) -> { car: { near, far, tiny }, ... } for a distance swap
 // Each: one non-indexed BufferGeometry with position, normal, color. Metres, nose along +x,
 // wheels touching y = 0, centred on x/z. Under 300 triangles each. Use with
 // MeshLambertMaterial({ vertexColors: true }) and InstancedMesh (one draw call per type).
@@ -839,7 +840,22 @@ export function vehicleGeometriesNear(THREE) {
 
 // vehicleLods(THREE) -> { car: { near, far }, ... }: near = detailed, far = the simple version from vehicleGeometries.
 export function vehicleLods(THREE) {
-  const far = vehicleGeometries(THREE), near = vehicleGeometriesNear(THREE), o = {};
-  for (const k of Object.keys(far)) o[k] = { near: near[k], far: far[k] };
+  const far = vehicleGeometries(THREE), near = vehicleGeometriesNear(THREE), tiny = vehicleGeometriesTiny(THREE), o = {};
+  for (const k of Object.keys(far)) o[k] = { near: near[k], far: far[k], tiny: tiny[k] };
   return o;
+}
+
+// vehicleGeometriesTiny(THREE) -> same keys, 24 to 36 triangles each (2 or 3 boxes), same size and origin.
+// For crowds: at 20,000+ vehicles the default (168 to 252 tris) costs about 4M drawn triangles;
+// this costs about 0.5M. Use it beyond a few hundred metres from the camera, or for every vehicle at peak density.
+export function vehicleGeometriesTiny(THREE) {
+  const maker = makeMaker(THREE);
+  const one = (fn) => { const m = maker(); fn(m); return m.done(); };
+  return {
+    car: one((m) => { m.box(4.2, 0.85, 1.7, 0, 0.0, 0, C.white); m.box(2.2, 0.6, 1.55, -0.2, 0.85, 0, C.glass); }),
+    auto: one((m) => { m.box(2.5, 0.85, 1.3, 0, 0.0, 0, C.autoY); m.box(2.1, 0.9, 1.35, -0.15, 0.85, 0, C.autoG); }),
+    bus: one((m) => { m.box(11, 1.75, 2.5, 0, 0.0, 0, C.bus); m.box(11, 0.8, 2.52, 0, 1.75, 0, C.glass); m.box(10.4, 0.55, 2.5, 0, 2.55, 0, C.busBand); }),
+    bike: one((m) => { m.box(1.85, 0.75, 0.3, 0, 0.0, 0, C.dark); m.box(0.4, 0.95, 0.45, -0.25, 0.75, 0, C.shirt); }),
+    truck: one((m) => { m.box(1.8, 2.5, 2.3, 2.6, 0.0, 0, C.truck); m.box(5.0, 1.0, 2.3, -0.9, 0.0, 0, C.dark); m.box(5.0, 1.0, 2.3, -0.9, 1.0, 0, C.load); }),
+  };
 }

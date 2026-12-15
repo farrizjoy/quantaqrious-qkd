@@ -63,3 +63,8 @@ Same browser, still no WebGL, so the campus halls, scale presets, perf readout a
 - Readout: 58,243 buildings, 5,235,376 tris in scene (4,516,270 detailed), 1.05M to 1.42M drawn, 177 to 244 draw calls, FPS while moving 33 to 34, build 8.2 s (was 1.8 to 2.8 s before the detailed buildings).
 - Layout bug: the Traffic (simulated) panel sits on top of the "Chennai right now" weather panel at 1366x633, hiding its tiles.
 - Vehicles are only a few pixels at the default and a closer zoom, so the judges may not notice the traffic. A "follow a vehicle" or close-up camera preset would show it off.
+
+## city.html at Chennai-peak traffic (after 7e3dac1), about 13:21 IST (Tony's Chrome)
+- 20,550 vehicles moving, 450 stopped (330 at red), 162 lights. No console errors.
+- Triangles drawn rose to 4,336,896 (was 1.05M to 1.42M with about 4,100 vehicles), FPS while moving fell to 24 (was 33 to 34). Draw calls 183, build 8.6 s.
+- The cost is the vehicles: about 20,000 x 168 to 252 tris is roughly 4M triangles. Added vehicleGeometriesTiny (24 to 36 tris each) to js/city/vehicles.js, which would bring that to about 0.5M.
