@@ -30,3 +30,9 @@ Same browser, still no WebGL, so the campus halls, scale presets, perf readout a
 - The live site serves twin/assets/campus/index.js with the latest campusParts (checked by opening the file on the Pages site), so campus.js can swap in the asset pack.
 - Asset fit for campus.js checked in node against its stand-ins: AGV now faces +x, conveyor is 1.4 m (no overlap at the 1.4 m pitch), light, tray and rack sized to the stand-ins. All parts have position, normal and color.
 - Still needs a GPU check before 12:40: 64-hall preset FPS, draw calls, that the swapped assets look right (AGV direction, conveyor joins, cars on the belt), and Eve on a campus link.
+
+## city.html, run 1, about 12:34 IST (Tony's Windows Chrome, Intel UHD 620, WebGL hardware via ANGLE D3D11)
+- Loads with no console errors. Readout: Buildings 58,238 · roads/rail 7,130 / 306 · triangles in scene 7,18,813 · drawn 5,69,298 · draw calls 224 · build time 3.2 s · page frame loop 60/s. "FPS while moving" stayed "–" because the view could not be moved (next point).
+- **BLOCKER: the loading overlay #status ("Building 58,238 real buildings…") never hides.** It stays full-screen (1366x633, pointer-events auto) on top of the canvas after the build finishes, so drags do not rotate the map and clicks never reach a fibre. Eve by clicking a link cannot work as it stands. Fix: hide #status when the build ends (display:none, or pointer-events:none on it).
+- Small: numbers use Indian grouping (7,18,813; 12,28,800) while the factory twin uses 718,813 style. Pick one.
+- Panels (QKD fibre network, QAOA vs exact, Measured live) do not overlap each other at 1366x633.
