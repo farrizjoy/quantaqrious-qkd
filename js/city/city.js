@@ -19,7 +19,7 @@ async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error
 async function boot() {
   let meta, B, R, RL;
   try {
-    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json')));
+    [meta, B, R, RL] = await Promise.all(['meta', 'buildings', 'roads', 'rail'].map((n) => getJSON('results/osm/' + n + '.json?v=0745')));
   } catch (e) {
     status('Map data is loading or not available yet. This page only draws real OpenStreetMap data, so nothing is shown until it arrives.');
     return;
@@ -76,7 +76,7 @@ async function boot() {
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
   // optional detailed-building kit (js/city/buildings.js): roofs, windows, floors near the camera
   let kit = null;
-  try { const m = await import('./buildings.js'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
+  try { const m = await import('./buildings.js?v=0745'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
   let detailTris = 0;
   let drawableTiles = 0;
   for (const t of tiles.values()) {
@@ -303,9 +303,9 @@ async function boot() {
   tick(); setInterval(tick, 300);
   requestAnimationFrame(loop);
   loadQaoa();
-  import('./traffic.js').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); }).catch((e) => console.warn('traffic off', e));
-  import('./layers.js').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
-  import('./live.js').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
+  import('./traffic.js?v=0745').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); }).catch((e) => console.warn('traffic off', e));
+  import('./layers.js?v=0745').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
+  import('./live.js?v=0745').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }
 
 function buildNetwork(ways) {
