@@ -31,7 +31,6 @@
       <a href="#s9" title="9 · Checked three ways"><span class="sr">Checks</span></a>
     </nav>
     <nav class="toplinks" aria-label="Pages">
-      <a href="lab.html">Lab</a>
       <a href="twin/" class="tl-twin">3D twin</a>
     </nav>
   </div>
@@ -49,7 +48,7 @@
         <p class="line" data-reveal>Quantum key distribution, animated: BB84, B92, E91, a QRNG and a factory network.</p>
         <div class="actions" data-reveal>
           <a class="btn" href="#s1">Start</a>
-          <a class="btn ghost" href="lab.html">Open the lab</a>
+          <a class="btn ghost" href="twin/">3D factory twin</a>
         </div>
         <p class="team" data-reveal>Team QuantaQrious · VIT Chennai · Quantum-Learn-A-Thon 2026</p>
       </div>
@@ -246,7 +245,6 @@
       <h2 data-reveal>Checked <span class="q">three ways</span></h2>
       <p class="line" data-reveal>The same model in your browser, in NumPy and as Qiskit circuits.</p>
       <div id="checks" data-reveal></div>
-      <p class="after-checks" data-reveal><a href="lab.html#about">See all 15 reference checks in the lab →</a></p>
     </div>
   </section>
 
@@ -255,14 +253,8 @@
     <div class="wrap sec-in wide">
       <p class="step-n" data-reveal>10</p>
       <h2 data-reveal>Try it yourself</h2>
-      <p class="line" data-reveal>Every control, every number, and the code to reproduce it.</p>
+      <p class="line" data-reveal>The live factory, and the code to reproduce every number.</p>
       <div class="cards" data-reveal>
-        <a class="card" href="lab.html">
-          <span class="card-k">Lab</span>
-          <b>Open the lab</b>
-          <span>Every control, all five modules, step-by-step tables.</span>
-          <span class="arrow" aria-hidden="true">→</span>
-        </a>
         <a class="card" href="twin/">
           <span class="card-k">3D</span>
           <b>3D factory twin</b>
@@ -284,7 +276,7 @@
           <li>Eve: intercept-resend in a random basis on a fraction f. In E91 she measures each pair and resends product states.</li>
           <li>Post-processing: 25% of the sifted key estimates QBER; abort above 11%; Cascade-style parity correction; Toeplitz-hash privacy amplification.</li>
           <li>Seeded mulberry32 PRNG in JavaScript (<span class="mono">js/qkd.js</span>); NumPy re-implementation (<span class="mono">sim/qkd_sim.py</span>); Qiskit Aer cross-check (<span class="mono">sim/qiskit_check.py</span>).</li>
-          <li><b>Not modelled:</b> photon loss, distance and key rate; finite-key proofs; photon-number-splitting and other attacks beyond intercept-resend; public-channel authentication (assumed).</li>
+          <li><b>Not modelled in the protocol demos:</b> photon loss, distance and key rate (the 3D twin adds a simple fibre-loss and detector model for those); finite-key proofs; photon-number-splitting and other attacks beyond intercept-resend; public-channel authentication (assumed).</li>
         </ul>
       </div></details>
     </div>
@@ -295,8 +287,8 @@
   <div class="wrap">
     <p>Team QuantaQrious · VIT Chennai · Simulation only</p>
     <nav aria-label="Footer">
-      <a href="lab.html">Lab</a>
       <a href="twin/">3D twin</a>
+      <a href="lab.html" class="classic">Classic lab</a>
       <a href="https://github.com/farrizjoy/quantaqrious-qkd" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </div>
