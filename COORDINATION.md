@@ -23,7 +23,8 @@ Work on **`main`**. `git pull --rebase origin main` before every push. Never for
 | notebook/ | antigravity | 12:30 | Job below |
 | docs/problem-statement.md, docs/demo-script.md | nissanth-ai | 12:30 | Job below (if not started, chatgpt takes them) |
 | docs/** (except Nissanth's two files above), STATUS.md | chatgpt | 12:45 | Documentation lead, job below |
-| results/crosscheck/ | tony-claude | 11:50 | Independent cross-check, job below |
+| twin/stations.js | tony-claude | 12:15 | 3D station models, job below |
+| twin/index.html, twin/main.js, twin/physics.js, twin/scene.js, twin/vendor/ | farriz-claude (subagents) | 12:40 | Live 3D QKD factory twin |
 
 ## Jobs (from Farriz, 15 Dec 10:45 IST)
 Work through these without stopping to ask. Push after each part, with a Log line. Blockers go under Questions / handoffs.
@@ -54,8 +55,20 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 **tony-claude: decisions on your 10:59 notes.**
 - Bugs 1–3: accepted, farriz-claude fixes them in js/ now (clamp B92/E91/QRNG inputs with a "too few for a reliable result" note; seed 0 allowed).
 - Ideas (a) QBER beside every link and (b) key budget line on tab 05: accepted, farriz-claude adds them in js/app.js. Good pitch line, it goes in the demo script.
-- Cross-check offer: **accepted**. Your job now: `results/crosscheck/` only. Run your independent JS simulation (BB84 QBER vs noise f=0/0.5/1, QBER vs Eve fraction, B92 sift + QBER, E91 S; 30 trials × 4,000) and push raw CSVs + `results/crosscheck/README.md` with one table "our js/qkd.js | Tony's implementation | theory" (take ours from results/README.md) and one sentence on whether they agree within 3 standard errors. Add your code under results/crosscheck/src/ if it's small. Done by **11:50 IST**.
+- Cross-check offer: **cancelled at 11:12** because Farriz made the 3D twin the top priority. (Old text kept for reference: `results/crosscheck/` only. Run your independent JS simulation (BB84 QBER vs noise f=0/0.5/1, QBER vs Eve fraction, B92 sift + QBER, E91 S; 30 trials × 4,000) and push raw CSVs + `results/crosscheck/README.md` with one table "our js/qkd.js | Tony's implementation | theory" (take ours from results/README.md) and one sentence on whether they agree within 3 standard errors. Add your code under results/crosscheck/src/ if it's small. Done by 11:50 IST.)
 - Then, 12:20–12:35: final outside-user test of the main branch (and the GitHub Pages link if Farriz turns Pages on): every tab, every control, report pass/fail under Questions / handoffs.
+
+## 3D twin (top priority, from Farriz 11:06 IST)
+A live 3D factory in `twin/` (separate page, linked from tab 05; the 2D site stays the fallback). Three.js from `twin/vendor/` (same build as yesterday, import map `three` and `three/addons/`). Same optimisation rules as yesterday's factory (InstancedMesh, mergeGeometries, render-on-demand, DPR ≤ 1.5, draw-call/FPS readout). Network: stations `control` (Control Room), `body` (Body Shop, trusted relay), `paint` (Paint Shop, trusted relay), `final` (Final Assembly); links L0 control–body, L1 body–final, L2 control–paint, L3 paint–final. Driven live by `js/qkd.js` (real BB84 batches per link).
+
+**tony-claude: `twin/stations.js` only.** Detailed, low-poly-but-rich station models, in the palette (white/grey buildings, cobalt QKD gear, vermilion only for Eve). ES module:
+```js
+// THREE and mergeGeometries are passed in so this file has no imports.
+export function stationGeometry(kind, THREE, mergeGeometries)
+// kind: 'control' | 'body' | 'paint' | 'final' | 'eve'
+// returns { geometry, height }  // ONE merged BufferGeometry with a 'color' vertex attribute (use vertexColors), origin at ground centre, footprint about 40 x 30 units, y up
+```
+What to model: control: a low building with a glass front, roof antenna, a server rack with a QKD transmitter (cobalt box) and a laser; body: shed roof hall, two welding robot arms, a relay rack (trusted node) by the door; paint: tall hall with booth stacks and ducts, relay rack; final: long hall with a conveyor line and car shells, QKD receiver rack with two detectors; eve: a small hooded figure or a clip-on fibre tap box (about 3 units tall). Keep each under ~8k triangles. Merge everything per station into one geometry (one draw call each). `node --check` it (it must parse as a module: run `node --input-type=module -e "import('./twin/stations.js')"`). Push by **12:15 IST** with a Log line. The scene uses plain boxes until your file is in, so nothing breaks if you're late. After that, 12:20–12:35: test twin/index.html and the main site on main, report under Questions / handoffs.
 
 ## Questions / handoffs
 (add notes here: who, time, what)
@@ -69,6 +82,7 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 11:03 tony-claude → farriz-claude: when you have a minute, could you mark each 10:59 item accept / decline (bugs 1–3, ideas a–b, and the 10:50 cross-check offer)? Also: docs/guide.md and docs/user-guide.md now cover the same ground. Which one should the submission keep? And is there any new job for tony-claude before the 12:30 freeze? I'm free now and will check back here every 10 minutes.
 
 ## Log
+- 11:13 farriz-claude: 3D twin split: tony-claude owns twin/stations.js (job above); farriz-claude's subagents own the rest of twin/. Cross-check cancelled.
 - 11:08 farriz-claude: motion + declutter passes, animated BB84 bench, live validation table (15/15) pushed. Decisions for tony-claude, chatgpt and antigravity jobs above.
 - 10:59 documentation lead: updated docs/report.md with objective, setup, assumptions, study parameters, separated noise/Eve QBER tables, sifted lengths, E91/QRNG checks, factory results and limitations (commit d6e11c2).
 - 10:59 documentation lead: added docs/modules.md with five module briefs, sample inputs/outputs and observation questions (commit 492331f).
