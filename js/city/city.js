@@ -74,6 +74,10 @@ async function boot() {
     t.list.push(b);
   }
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  // optional detailed-building kit (js/city/buildings.js): roofs, windows, floors near the camera
+  let kit = null;
+  try { const m = await import('./buildings.js'); kit = m.makeBuildingKit(THREE); } catch (e) { console.warn('detailed buildings off', e); kit = null; }
+  let detailTris = 0;
   let drawableTiles = 0;
   for (const t of tiles.values()) {
     const full = [], box = [];
@@ -81,7 +85,10 @@ async function boot() {
     const gFull = concat(full), gBox = concat(box);
     triTotal += gFull.getAttribute('position').count / 3;
     const lod = new THREE.LOD();
-    lod.addLevel(new THREE.Mesh(gFull, mat), 0);
+    let gDet = null;
+    if (kit) { try { gDet = kit.detail(t.list); } catch (e) { console.warn('detail tile failed', e); gDet = null; } }
+    if (gDet) { detailTris += gDet.getAttribute('position').count / 3; lod.addLevel(new THREE.Mesh(gDet, kit.material), 0); lod.addLevel(new THREE.Mesh(gFull, mat), kit.near || 900); }
+    else lod.addLevel(new THREE.Mesh(gFull, mat), 0);
     lod.addLevel(new THREE.Mesh(gBox, mat), LOD_FAR);
     lod.position.set(0, 0, 0);
     // LOD distance is measured from the object's position, so place it at the tile centre
@@ -268,7 +275,7 @@ async function boot() {
   $('b-net').onclick = (ev) => { netGroup.visible = !netGroup.visible; ev.target.classList.toggle('on', netGroup.visible); ev.target.textContent = netGroup.visible ? 'Fibres on' : 'Fibres off'; invalidate(); };
 
   // ---- render on demand + measured readout
-  let need = true; const frames = [];
+  let need = true; const frames = []; let trafficApi = null;
   function invalidate() { need = true; }
   controls.addEventListener('change', invalidate);
   addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); invalidate(); });
@@ -286,7 +293,7 @@ async function boot() {
   const buildMs = performance.now() - t0;
   $('r-b').textContent = fmt(B.buildings.length);
   $('r-r').textContent = fmt(R.roads.length) + ' / ' + fmt(RL.rail.length);
-  $('r-t').textContent = fmt(triTotal);
+  $('r-t').textContent = fmt(triTotal + detailTris) + (detailTris ? ' (' + fmt(detailTris) + ' detailed)' : '');
   $('r-bt').textContent = (buildMs / 1000).toFixed(1) + ' s';
   $('n-r').textContent = fmt(net.nodes.filter((x) => x.deg > 0).length);
   $('n-l').textContent = fmt(L.length);
@@ -296,6 +303,7 @@ async function boot() {
   tick(); setInterval(tick, 300);
   requestAnimationFrame(loop);
   loadQaoa();
+  import('./traffic.js').then((m) => { trafficApi = m.startTraffic({ THREE, scene, invalidate, roads: R.roads, net, camera, controls, renderer, ll }); }).catch((e) => console.warn('traffic off', e));
   import('./layers.js').then((m) => m.loadLayers({ THREE, scene, invalidate, camera, controls })).catch((e) => console.warn('extra layers off', e));
   import('./live.js').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll, hemi, sun, camera, controls, renderer, bbox: meta.bbox }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }

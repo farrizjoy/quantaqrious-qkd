@@ -75,7 +75,7 @@ export async function loadLayers(api) {
     const L = labels.map((f) => ({ p: ptOf(f) || (lineOf(f) && lineOf(f)[Math.floor(lineOf(f).length / 2)]), n: f.name || f.n || f.label })).filter((x) => x.p && x.n).slice(0, 400);
     const grp = [];
     for (const x of L) {
-      const cv = document.createElement('canvas'); const ctx = cv.getContext('2d'); if (!ctx) break;
+      const cv = document.createElement('canvas'); const ctx = cv.getContext('2d'); if (!ctx || !ctx.measureText) break;
       ctx.font = '600 28px Inter, sans-serif'; const w = Math.ceil(ctx.measureText(String(x.n)).width) + 16; cv.width = w; cv.height = 40;
       ctx.font = '600 28px Inter, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(0, 0, w, 40); ctx.fillStyle = '#111318'; ctx.fillText(String(x.n), 8, 29);
       const tex = new THREE.CanvasTexture(cv); const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
