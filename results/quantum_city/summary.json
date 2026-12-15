@@ -1,0 +1,239 @@
+{
+  "simulation": true,
+  "simulator": "Qiskit Aer (classical CPU)",
+  "note": "Small instance (10 qubits). No quantum speedup is claimed.",
+  "seed": 2026,
+  "problems": [
+    {
+      "id": "relays",
+      "title": "Trusted-relay placement",
+      "plain": "Pick 3 of 10 traffic-signal sites in central Chennai to host QKD trusted relays so that as many of 30 other signal sites as possible are within 2.5 km of a relay.",
+      "n_qubits": 10,
+      "encoding": "x_i=1 puts a relay at site i. Minimise A*(sum x_i - K)^2 - sum_i w_i x_i + B*sum_{i<j} overlap_ij x_i x_j with K=3, A=2.0, B=1.0. w_i = share of the 30 demand points within 2.5 km of site i; overlap_ij = share covered by both i and j. A=2 exceeds the largest single gain (w_i<=1) so the K=3 constraint holds.",
+      "classical": {
+        "method": "brute force 1024 states",
+        "best": "0000011100",
+        "cost": -0.9333,
+        "time_ms": 10.49
+      },
+      "qaoa": {
+        "p": 2,
+        "best_bitstring": "0000011100",
+        "cost": -0.9333,
+        "approx_ratio": 1.0,
+        "approx_ratio_expectation": 0.9873,
+        "prob_optimal": 0.0056,
+        "prob_optimal_statevector": 0.0053,
+        "found_optimal": true,
+        "gamma": [
+          0.5994,
+          2.0623
+        ],
+        "beta": [
+          -0.3749,
+          -0.1253
+        ],
+        "optimizer": "COBYLA, 4 starts, maxiter 100, statevector expectation",
+        "time_s": 2.51,
+        "shots": 4096,
+        "depth": 87
+      },
+      "approx_ratio_definition": "(C_max - C) / (C_max - C_min) over all 1024 states; 1 = optimal",
+      "bitstring_order": "character i = x_i (site i)",
+      "sites": [
+        {
+          "lat": 13.077362,
+          "lon": 80.240713,
+          "w": 0.2667
+        },
+        {
+          "lat": 13.026277,
+          "lon": 80.265961,
+          "w": 0.2
+        },
+        {
+          "lat": 13.080051,
+          "lon": 80.288213,
+          "w": 0.1667
+        },
+        {
+          "lat": 13.035026,
+          "lon": 80.230411,
+          "w": 0.2
+        },
+        {
+          "lat": 13.0583,
+          "lon": 80.265407,
+          "w": 0.4333
+        },
+        {
+          "lat": 13.080784,
+          "lon": 80.265167,
+          "w": 0.3333
+        },
+        {
+          "lat": 13.043086,
+          "lon": 80.279603,
+          "w": 0.2
+        },
+        {
+          "lat": 13.045407,
+          "lon": 80.248266,
+          "w": 0.5
+        },
+        {
+          "lat": 13.097426,
+          "lon": 80.242083,
+          "w": 0.1333
+        },
+        {
+          "lat": 13.052376,
+          "lon": 80.220045,
+          "w": 0.0667
+        }
+      ],
+      "demand": [
+        {
+          "lat": 13.078878,
+          "lon": 80.2547
+        },
+        {
+          "lat": 13.050034,
+          "lon": 80.2808
+        },
+        {
+          "lat": 13.077834,
+          "lon": 80.244407
+        },
+        {
+          "lat": 13.053721,
+          "lon": 80.250182
+        },
+        {
+          "lat": 13.078679,
+          "lon": 80.265457
+        },
+        {
+          "lat": 13.044686,
+          "lon": 80.263573
+        },
+        {
+          "lat": 13.029628,
+          "lon": 80.24577
+        },
+        {
+          "lat": 13.057705,
+          "lon": 80.257741
+        },
+        {
+          "lat": 13.052559,
+          "lon": 80.25098
+        },
+        {
+          "lat": 13.043375,
+          "lon": 80.279459
+        },
+        {
+          "lat": 13.053799,
+          "lon": 80.263976
+        },
+        {
+          "lat": 13.082267,
+          "lon": 80.281625
+        },
+        {
+          "lat": 13.052038,
+          "lon": 80.25098
+        },
+        {
+          "lat": 13.033455,
+          "lon": 80.277379
+        },
+        {
+          "lat": 13.029637,
+          "lon": 80.245657
+        },
+        {
+          "lat": 13.088382,
+          "lon": 80.285374
+        },
+        {
+          "lat": 13.079115,
+          "lon": 80.256802
+        },
+        {
+          "lat": 13.045163,
+          "lon": 80.240168
+        },
+        {
+          "lat": 13.078888,
+          "lon": 80.251687
+        },
+        {
+          "lat": 13.053464,
+          "lon": 80.224116
+        },
+        {
+          "lat": 13.068132,
+          "lon": 80.271275
+        },
+        {
+          "lat": 13.044654,
+          "lon": 80.266911
+        },
+        {
+          "lat": 13.07574,
+          "lon": 80.233915
+        },
+        {
+          "lat": 13.034384,
+          "lon": 80.237593
+        },
+        {
+          "lat": 13.048467,
+          "lon": 80.253665
+        },
+        {
+          "lat": 13.080868,
+          "lon": 80.270937
+        },
+        {
+          "lat": 13.039474,
+          "lon": 80.24705
+        },
+        {
+          "lat": 13.066001,
+          "lon": 80.243483
+        },
+        {
+          "lat": 13.065987,
+          "lon": 80.243633
+        },
+        {
+          "lat": 13.078738,
+          "lon": 80.250077
+        }
+      ],
+      "before": {
+        "chosen": [
+          0,
+          1,
+          2
+        ],
+        "coverage_pct": 63.3,
+        "mean_km": 2.106,
+        "rule": "first 3 candidate sites"
+      },
+      "after": {
+        "chosen": [
+          5,
+          6,
+          7
+        ],
+        "coverage_pct": 93.3,
+        "mean_km": 1.454,
+        "rule": "QAOA best sampled bitstring"
+      }
+    }
+  ]
+}

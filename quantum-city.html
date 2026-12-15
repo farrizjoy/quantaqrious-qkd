@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum-optimised Chennai network · QuantaQrious (simulation)</title>
+<meta name="description" content="A simulation on real OpenStreetMap data of central Chennai: trusted-relay placement as a QUBO, solved with QAOA on a simulator, with an honest outlook.">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/story.css">
+<script>document.documentElement.classList.add('js');if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('rm');</script>
+<style>
+  :root{--qc-q:#1f45d6;--qc-qw:#e8edfc;--qc-e:#d9401e;--qc-ew:#fbe9e4;--qc-ink:#111318;--qc-ink2:#5b6170;--qc-ink3:#8a90a0;--qc-line:#e3e6ee;--qc-pale:#f3f5fa;--qc-ok:#12804b}
+  body{background:#fff;color:var(--qc-ink);font-family:Inter,system-ui,sans-serif}
+  .qc-main{max-width:1080px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px}
+  .qc-card{border:1px solid var(--qc-line);border-radius:20px;background:#fff;padding:clamp(22px,3.5vw,40px);margin:28px 0;display:grid;grid-template-columns:1fr 150px;gap:24px;align-items:start}
+  .qc-card.full{grid-template-columns:1fr}
+  .qc-card h1,.qc-card h2,.qc-card h3{font-family:"Space Grotesk",sans-serif;font-weight:600;letter-spacing:-.02em;margin:.2em 0 .4em}
+  .qc-card h1{font-size:clamp(34px,5vw,58px);line-height:1.05}
+  .qc-card h2{font-size:clamp(24px,3vw,34px)}
+  .qc-card h3{font-size:20px}
+  .qc-card p,.qc-card li{color:var(--qc-ink2);line-height:1.6;font-size:16px}
+  .qc-card ul{padding-left:1.2em}
+  .qc-k{font:600 12.5px/1 "JetBrains Mono",monospace;color:var(--qc-q);letter-spacing:.08em;text-transform:uppercase}
+  .qc-k.out{color:var(--qc-e)}
+  .qc-mono,.qc-num{font-family:"JetBrains Mono",monospace}
+  .qc-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+  .qc-icon{width:150px;height:150px}
+  .qc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+  .qc-stat{background:var(--qc-pale);border-radius:12px;padding:12px 14px}
+  .qc-stat b{display:block;font:600 20px/1.2 "JetBrains Mono",monospace;color:var(--qc-ink);word-break:break-all}
+  .qc-stat span{font-size:13px;color:var(--qc-ink3)}
+  .qc-honest{border-color:var(--qc-e);background:var(--qc-ew)}
+  .qc-honest p{color:var(--qc-ink)}
+  .qc-badge{display:inline-block;font:600 12px/1 "JetBrains Mono",monospace;color:#fff;background:var(--qc-e);padding:6px 10px;border-radius:999px;margin-bottom:6px}
+  .qc-map{width:100%;max-width:560px;height:auto;background:var(--qc-pale);border-radius:12px;display:block}
+  .qc-toggle{display:inline-flex;border:1px solid var(--qc-line);border-radius:999px;overflow:hidden;margin:10px 0}
+  .qc-toggle button{font:600 14px/1 Inter,sans-serif;border:0;background:#fff;padding:10px 18px;cursor:pointer;color:var(--qc-ink2)}
+  .qc-toggle button[aria-pressed="true"]{background:var(--qc-q);color:#fff}
+  .qc-legend{font-size:13px;color:var(--qc-ink3)}
+  .qc-wait{color:var(--qc-ink3);font-style:italic}
+  /* light animations */
+  @keyframes qcPulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.25);opacity:.5}}
+  @keyframes qcTravel{from{transform:translateX(0)}to{transform:translateX(120px)}}
+  @keyframes qcSpin{to{transform:rotate(360deg)}}
+  @keyframes qcGrow{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+  .a-pulse{transform-box:fill-box;transform-origin:center;animation:qcPulse 2.4s ease-in-out infinite}
+  .a-travel{animation:qcTravel 2.2s linear infinite}
+  .a-spin{transform-origin:75px 75px;animation:qcSpin 6s linear infinite}
+  .a-grow{transform-box:fill-box;transform-origin:bottom;animation:qcGrow 2.6s ease-in-out infinite}
+  html.rm .a-pulse,html.rm .a-travel,html.rm .a-spin,html.rm .a-grow{animation:none}
+  @media (prefers-reduced-motion: reduce){.a-pulse,.a-travel,.a-spin,.a-grow{animation:none}}
+  @media (max-width:700px){.qc-card{grid-template-columns:1fr}.qc-icon{width:110px;height:110px}}
+</style>
+</head>
+<body>
+<main class="qc-main" id="main">
+
+<!-- 1 Hero -->
+<section class="qc-card" data-reveal>
+  <div>
+    <span class="chip">Simulation</span>
+    <h1>Quantum-optimised <span style="color:var(--qc-q)">Chennai network</span></h1>
+    <p>A simulation on real OpenStreetMap data of central Chennai.</p>
+    <div class="qc-actions">
+      <a class="btn" href="city.html">Open the 3D city</a>
+      <a class="btn ghost" href="index.html">Back to the lab</a>
+    </div>
+  </div>
+  <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
+    <circle class="a-pulse" cx="40" cy="45" r="10" fill="#1f45d6"/>
+    <circle class="a-pulse" cx="110" cy="40" r="8" fill="#1f45d6" style="animation-delay:.6s"/>
+    <circle class="a-pulse" cx="75" cy="105" r="12" fill="#1f45d6" style="animation-delay:1.2s"/>
+    <line x1="40" y1="45" x2="110" y2="40" stroke="#e3e6ee" stroke-width="2"/>
+    <line x1="40" y1="45" x2="75" y2="105" stroke="#e3e6ee" stroke-width="2"/>
+    <line x1="110" y1="40" x2="75" y2="105" stroke="#e3e6ee" stroke-width="2"/>
+  </svg>
+</section>
+
+<!-- 2 Embedded city -->
+<section class="qc-card full" data-reveal>
+  <div>
+    <p class="qc-k">The city</p>
+    <h2>Central Chennai in 3D</h2>
+    <p>Roads and buildings from OpenStreetMap. QKD links and trusted relays are drawn on top. Everything you see is a simulation.</p>
+    <iframe src="city.html" loading="lazy" title="3D city simulation of central Chennai" style="width:100%;height:72vh;border:1px solid #e3e6ee;border-radius:12px"></iframe>
+    <p><a href="city.html">Full screen</a></p>
+  </div>
+</section>
+
+<!-- 3 Optimisation -->
+<section class="qc-card" data-reveal>
+  <div>
+    <p class="qc-k">3a · Trusted-relay placement</p>
+    <h2>What we optimised with quantum methods</h2>
+    <h3>The problem</h3>
+    <p>Place <b class="qc-num" id="qc-k">K</b> trusted relays among candidate road junctions so they cover the most demand.</p>
+    <h3>The encoding</h3>
+    <ul>
+      <li>Written as a QUBO, then turned into an Ising model.</li>
+      <li>One qubit per candidate site: 1 means "put a relay here".</li>
+      <li>A penalty if the number of relays is not K.</li>
+      <li>A reward for coverage. A penalty when relays overlap.</li>
+    </ul>
+    <h3>What ran</h3>
+    <p>QAOA with <span class="qc-num" id="qc-p">p</span> layers on Qiskit Aer. Aer is a simulator on a classical CPU. We checked it against exact brute force over every bitstring.</p>
+    <h3>The result</h3>
+    <div id="qc-result"><p class="qc-wait">Result is being computed.</p></div>
+    <div id="qc-mapbox"></div>
+  </div>
+  <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
+    <circle cx="75" cy="75" r="55" fill="none" stroke="#e3e6ee" stroke-width="2"/>
+    <ellipse cx="75" cy="75" rx="55" ry="16" fill="none" stroke="#e3e6ee" stroke-width="1.5"/>
+    <g class="a-spin"><line x1="75" y1="75" x2="75" y2="25" stroke="#1f45d6" stroke-width="4" stroke-linecap="round"/><circle cx="75" cy="25" r="6" fill="#1f45d6"/></g>
+    <circle cx="75" cy="75" r="4" fill="#111318"/>
+  </svg>
+</section>
+
+<!-- 4 Honesty -->
+<section class="qc-card qc-honest" data-reveal>
+  <div>
+    <p class="qc-k out">Honesty box</p>
+    <h2>No speedup claimed</h2>
+    <p>No quantum speedup is claimed. A simulator runs these circuits on an ordinary CPU, and the instance is small (10 qubits) so brute force is instant.</p>
+    <p id="qc-note" class="qc-legend"></p>
+  </div>
+  <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
+    <rect x="25" y="40" width="100" height="70" rx="8" fill="#fff" stroke="#d9401e" stroke-width="2"/>
+    <rect class="a-grow" x="40" y="70" width="14" height="30" fill="#8a90a0"/>
+    <rect class="a-grow" x="68" y="60" width="14" height="40" fill="#8a90a0" style="animation-delay:.4s"/>
+    <rect class="a-grow" x="96" y="55" width="14" height="45" fill="#8a90a0" style="animation-delay:.8s"/>
+  </svg>
+</section>
+
+<!-- 5 Outlook city -->
+<section class="qc-card" data-reveal>
+  <div>
+    <span class="qc-badge">OUTLOOK</span>
+    <p class="qc-k out">Not a result</p>
+    <h2>Outlook: what a real quantum computer could add</h2>
+    <ul>
+      <li>City-scale relay placement and routing have thousands of binary variables.</li>
+      <li>Today's noisy gate-based machines have about 100 to 1000 physical qubits and no error correction. They run QAOA only at small depth, and noise limits quality.</li>
+      <li>Quantum annealers have thousands of qubits but sparse connectivity, so embedding costs extra qubits. They take QUBOs directly.</li>
+      <li>Fault-tolerant machines need about 1000 physical qubits per logical qubit. They are likely a 2030s technology.</li>
+      <li>Any advantage for optimisation is not proven.</li>
+      <li>The realistic near-term use is hybrid quantum-classical heuristics.</li>
+      <li>Further QUBOs for a city: traffic signal timing (green waves) and fibre-route selection.</li>
+    </ul>
+  </div>
+  <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
+    <line x1="15" y1="75" x2="135" y2="75" stroke="#1f45d6" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+    <circle class="a-travel" cx="15" cy="75" r="7" fill="#1f45d6"/>
+    <circle class="a-travel" cx="15" cy="75" r="7" fill="#1f45d6" style="animation-delay:1.1s"/>
+    <circle cx="15" cy="75" r="10" fill="none" stroke="#111318" stroke-width="2"/>
+    <circle cx="135" cy="75" r="10" fill="none" stroke="#111318" stroke-width="2"/>
+  </svg>
+</section>
+
+<!-- 6 Outlook data lake -->
+<section class="qc-card" data-reveal>
+  <div>
+    <span class="qc-badge">OUTLOOK</span>
+    <p class="qc-k out">Not a result</p>
+    <h2>Outlook: a quantum-optimised data lake</h2>
+    <ul>
+      <li>Data placement and partitioning across storage nodes as a QUBO: balance the load and keep tables that are queried together on the same node.</li>
+      <li>Join-order and query-plan optimisation as a QUBO. Small published studies exist.</li>
+      <li>Cache and tiering decisions as a knapsack-style QUBO.</li>
+      <li>Grover search gives only a quadratic speedup for unstructured search. It needs fault-tolerant hardware and quantum RAM, which does not exist at scale. So it does not speed up an ordinary indexed lake.</li>
+      <li>QKD-secured links for moving data between sites. This project simulates those links.</li>
+    </ul>
+  </div>
+  <svg class="qc-icon" viewBox="0 0 150 150" aria-hidden="true">
+    <ellipse cx="75" cy="40" rx="40" ry="12" fill="#e8edfc" stroke="#1f45d6" stroke-width="2"/>
+    <path d="M35 40v70c0 7 18 12 40 12s40-5 40-12V40" fill="none" stroke="#1f45d6" stroke-width="2"/>
+    <rect class="a-grow" x="52" y="80" width="10" height="30" fill="#1f45d6"/>
+    <rect class="a-grow" x="70" y="70" width="10" height="40" fill="#1f45d6" style="animation-delay:.5s"/>
+    <rect class="a-grow" x="88" y="85" width="10" height="25" fill="#1f45d6" style="animation-delay:1s"/>
+  </svg>
+</section>
+
+<!-- 7 Method -->
+<section class="qc-card full" data-reveal>
+  <div>
+    <p class="qc-k">Method and notes</p>
+    <h2>How this was made</h2>
+    <ul>
+      <li>This page reports a simulation. No quantum hardware was used.</li>
+      <li>Every run is seeded, so it can be reproduced. Seed: <span class="qc-num" id="qc-seed">2026</span>.</li>
+      <li>Map data © OpenStreetMap contributors, licensed under the ODbL.</li>
+      <li>Raw result: <a href="results/quantum_city/summary.json">results/quantum_city/summary.json</a> (fallback <a href="results/quantum_opt/qaoa.json">results/quantum_opt/qaoa.json</a>).</li>
+      <li>Code: <a href="sim/quantum_city.py">sim/quantum_city.py</a>.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+<footer class="foot"><div class="wrap"><p>Team QuantaQrious · VIT Chennai · Quantum-Learn-A-Thon 2026 · simulation</p><nav><a href="index.html">Lab</a><a href="city.html">3D city</a></nav></div></footer>
+
+<script>
+(function(){
+  // reveal on scroll
+  var els=document.querySelectorAll('[data-reveal]');
+  if(document.documentElement.classList.contains('rm')||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});}
+  else{var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}})},{threshold:.12});els.forEach(function(e){io.observe(e)});}
+
+  function g(o,path){return path.split('.').reduce(function(a,k){return a==null?undefined:a[k]},o);}
+  function first(o,paths){for(var i=0;i<paths.length;i++){var v=g(o,paths[i]);if(v!==undefined&&v!==null)return v;}return undefined;}
+  function fmt(v,d){if(v===undefined)return '–';if(typeof v==='number')return (d!=null?v.toFixed(d):String(Math.round(v*1000)/1000));return String(v);}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+  function getJSON(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json();});}
+
+  getJSON('results/quantum_city/summary.json').catch(function(){return getJSON('results/quantum_opt/qaoa.json');})
+  .then(render).catch(function(){document.getElementById('qc-result').innerHTML='<p class="qc-wait">Result is being computed.</p>';});
+
+  function render(d){
+    var P=(d.problems&&d.problems[0])||{};
+    var K=first(d,['problems.0.k','problems.0.k_relays','qubo.k_relays','graph.k_relays','k_relays']);
+    if(K!==undefined)document.getElementById('qc-k').textContent=K;
+    var p=first(d,['problems.0.qaoa.p','problems.0.best_p','problems.0.p','best_p','p']);
+    if(p!==undefined)document.getElementById('qc-p').textContent=p;
+    var seed=first(d,['seed','problems.0.seed']);if(seed!==undefined)document.getElementById('qc-seed').textContent=seed;
+    var note=first(d,['no_speedup_note','problems.0.no_speedup_note']);if(note)document.getElementById('qc-note').textContent=note;
+    var bp=p!==undefined?'p'+p:null;
+    var run=bp&&d.qaoa_runs?d.qaoa_runs[bp]:(P.qaoa||{});run=run||{};
+    var stats=[
+      ['Bitstring',first(d,['problems.0.bitstring','problems.0.best_bitstring','problems.0.qaoa.bitstring','best_bitstring'])],
+      ['Cost (energy)',first(d,['problems.0.cost','problems.0.qaoa.cost','brute_force.E_min'])],
+      ['Approximation ratio',first(d,['problems.0.approximation_ratio','problems.0.qaoa.approximation_ratio','approximation_ratio'])],
+      ['P(optimum)',first(d,['problems.0.p_optimum','problems.0.prob_optimum','problems.0.qaoa.p_optimum','problems.0.qaoa.prob_optimum'])!==undefined?first(d,['problems.0.p_optimum','problems.0.prob_optimum','problems.0.qaoa.p_optimum','problems.0.qaoa.prob_optimum']):first(run,['prob_optimum','p_optimum','probability_of_optimum','optimum_probability'])],
+      ['Qubits',first(d,['problems.0.qubits','problems.0.n_qubits','problems.0.qaoa.qubits','qubit_count','qubo.n_qubits'])],
+      ['Circuit depth',first(d,['problems.0.depth','problems.0.circuit_depth','problems.0.qaoa.depth','circuit_depth'])]
+    ];
+    document.getElementById('qc-result').innerHTML='<div class="qc-grid">'+stats.map(function(s){return '<div class="qc-stat"><b>'+esc(fmt(s[1]))+'</b><span>'+s[0]+'</span></div>';}).join('')+'</div><p class="qc-legend">Simulation results. Brute force checks the optimum exactly.</p>';
+    drawMap(d,P);
+  }
+
+  function drawMap(d,P){
+    var sites=P.sites||(d.graph&&d.graph.nodes)||null;
+    if(!sites||!sites.length)return;
+    sites=sites.filter(function(s){return typeof s.lat==='number'&&typeof s.lon==='number';});
+    if(!sites.length)return;
+    function idxs(v){if(!v)return [];if(typeof v==='string')return v.split('').map(function(c,i){return c==='1'?i:-1}).filter(function(i){return i>=0});return v.map(function(x){return typeof x==='object'?(x.id!=null?x.id:x.index):x;});}
+    var before=idxs(first(P,['before.chosen','before.selected','before.sites','before.selected_relays','before.bitstring','baseline.selected','before']));
+    var after=idxs(first(P,['after.chosen','after.selected','after.sites','after.selected_relays','after.bitstring','selected','selected_relays'])||first(d,['brute_force.selected_relays','best_bitstring']));
+    var lats=sites.map(function(s){return s.lat}),lons=sites.map(function(s){return s.lon});
+    var la0=Math.min.apply(0,lats),la1=Math.max.apply(0,lats),lo0=Math.min.apply(0,lons),lo1=Math.max.apply(0,lons);
+    var W=560,H=380,m=30;
+    function X(lo){return m+(lo1===lo0?.5:(lo-lo0)/(lo1-lo0))*(W-2*m);}
+    function Y(la){return H-m-(la1===la0?.5:(la-la0)/(la1-la0))*(H-2*m);}
+    function cov(which){var o=P[which]||{};return [first(o,['coverage_pct','coverage','coverage_percent']),first(o,['mean_km','mean_distance_km','mean_dist_km'])];}
+    var box=document.getElementById('qc-mapbox');
+    box.innerHTML='<h3>Map of candidate sites</h3><div class="qc-toggle" role="group" aria-label="Before or after optimisation"><button type="button" data-v="before" aria-pressed="false">Before</button><button type="button" data-v="after" aria-pressed="true">After</button></div><svg class="qc-map" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Candidate relay sites in central Chennai"></svg><p class="qc-legend" id="qc-cov"></p><p class="qc-legend">Grey: before. Cobalt: after (optimised). Small dots: candidate junctions. Positions from lat/lon, simulation.</p>';
+    var svg=box.querySelector('svg');
+    function show(v){
+      var sel=v==='before'?before:after,col=v==='before'?'#8a90a0':'#1f45d6';
+      svg.innerHTML=sites.map(function(s,i){var id=s.id!=null?s.id:i,on=sel.indexOf(id)>=0;
+        return '<circle cx="'+X(s.lon).toFixed(1)+'" cy="'+Y(s.lat).toFixed(1)+'" r="'+(on?11:5)+'" fill="'+(on?col:'#c9cedb')+'"'+(on?' class="a-pulse"':'')+'><title>'+esc(s.name||('site '+id))+'</title></circle>';}).join('');
+      box.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false')});
+      var c=cov(v),t=[];if(c[0]!==undefined)t.push('Coverage: '+fmt(c[0],1)+(c[0]<=1?'':' %'));if(c[1]!==undefined)t.push('Mean distance: '+fmt(c[1],2)+' km');
+      if(!sel.length)t.push(v==='before'?'No "before" layout in this result.':'No chosen sites in this result.');
+      document.getElementById('qc-cov').textContent=t.join(' · ');
+    }
+    box.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.v)})});
+    show('after');
+  }
+})();
+</script>
+</body>
+</html>
