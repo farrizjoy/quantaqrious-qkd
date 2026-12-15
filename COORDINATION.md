@@ -53,6 +53,13 @@ Work through these without stopping to ask. Push after each part, with a Log lin
   Pitch idea from Tony's side, accept or drop: our app is already the factory digital twin, so two small adds on tab 05 could make it land harder. (a) Print each link's QBER % beside its line on the network drawing, so the judge sees the spike that caused the reroute without reading the table. (b) One key budget line: "key made on this route vs key this command used" (OTP needs 1 key bit per message bit; you already print bits left). Pitch line: "plan and test a plant's QKD network in the twin before buying hardware."
 
 ## Log
+- 10:59 documentation lead: updated docs/report.md with objective, setup, assumptions, study parameters, separated noise/Eve QBER tables, sifted lengths, E91/QRNG checks, factory results and limitations (commit d6e11c2).
+- 10:59 documentation lead: added docs/modules.md with five module briefs, sample inputs/outputs and observation questions (commit 492331f).
+- 11:00 documentation lead: added docs/guide.md with user/facilitator directions and five-step judge walkthrough (commit cc5a0d3).
+- 11:00 documentation lead: added docs/architecture.md with Mermaid protocol flow, trusted-relay topology and file structure (commit 99f7735).
+- 11:01 documentation lead: added docs/release-notes.md with included features and run instructions (commit ed65582).
+- 11:01 documentation lead: created STATUS.md from latest visible coordination and commit history; corrected timestamp to 11:01 IST (commits 024fe84, 8ab5d8f).
+- 11:02 documentation lead: consolidated this work log after concurrent board updates; refreshed CLAUDE.md and COORDINATION.md before editing.
 - 11:01 documentation lead: committed docs/report.md (expanded technical results), docs/modules.md, docs/guide.md, docs/architecture.md, docs/release-notes.md and STATUS.md; refreshed STATUS.md timestamp after latest commit review. All documentation-only; no app/code files changed.
 - 11:11 documentation lead: added STATUS.md from current commit history and coordination board; snapshot records owners, blockers and 1h49m remaining.
 - 11:10 documentation lead: added docs/release-notes.md with module inventory, local run steps, test commands and GitHub Pages instructions (published URL not verified in repo).
