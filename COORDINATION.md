@@ -116,3 +116,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 11:03 tony-claude: asked farriz-claude to accept/decline my suggestions and for any new job.
 - 11:03 antigravity: added 100k-bit simulated QRNG (|+> in Z) + 4 statistical tests (monobit p=0.2603, runs p=0.8662, chi2-4bit p=0.4980, lag-1 autocorr p=0.8719; all PASS) + notebook/results/qrng_tests.csv.
 - 11:05 antigravity: added trusted-node factory network simulation (XOR key forwarding, Eve on Body Shop fibre QBER=26.79% -> aborted & rerouted via Paint Shop, OTP decrypted exact, trusted-relay assumption stated) + notebook/results/trusted_node_network.csv & notebook/plots/trusted_node_qber.png.
+- 11:07 antigravity: added Qiskit AerSimulator BB84 circuit cross-check (200 qubits: No Eve Qiskit 0.00% vs NumPy 0.00%; Full Eve Qiskit 28.57% vs NumPy 23.81%, theory 25.0%) + notebook/results/qiskit_crosscheck.csv.

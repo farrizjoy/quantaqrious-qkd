@@ -897,6 +897,135 @@ def plot_trusted_node_qber(attack_res: dict, output_path: Path) -> None:
     plt.close(fig)
 
 
+def simulate_bb84_qiskit(
+    n_qubits: int = 200,
+    eve_fraction: float = 0.0,
+    seed: int = DEFAULT_SEED,
+) -> dict:
+    """
+    Simulate BB84 using actual 1-qubit Qiskit circuits on AerSimulator
+    (with mid-circuit measurement when Eve intercepts and resends).
+
+    Used to cross-check our pure-NumPy BB84 simulation against a gate-level
+    quantum circuit simulator (still a classical simulation, not real hardware).
+    """
+    from qiskit import QuantumCircuit
+    from qiskit_aer import AerSimulator
+
+    rng = np.random.default_rng(seed)
+    alice_bits = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+    alice_bases = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+    bob_bases = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+    eve_intercepts = rng.random(n_qubits) < eve_fraction if eve_fraction > 0.0 else np.zeros(n_qubits, dtype=bool)
+    eve_bases = rng.integers(0, 2, size=n_qubits, dtype=np.int8)
+
+    circuits = []
+    for i in range(n_qubits):
+        # 1 qubit, 2 classical bits: c[0] for Eve's mid-circuit collapse, c[1] for Bob.
+        qc = QuantumCircuit(1, 2)
+
+        # 1. Alice prepares her bit in Z (0) or X (1) basis.
+        if alice_bits[i] == 1:
+            qc.x(0)
+        if alice_bases[i] == 1:
+            qc.h(0)
+
+        # 2. Optional Eve measures in her chosen basis and resends the collapsed state.
+        if eve_intercepts[i]:
+            if eve_bases[i] == 1:
+                qc.h(0)
+            qc.measure(0, 0)
+            if eve_bases[i] == 1:
+                qc.h(0)
+
+        # 3. Bob rotates into his measurement basis and reads classical bit c[1].
+        if bob_bases[i] == 1:
+            qc.h(0)
+        qc.measure(0, 1)
+        circuits.append(qc)
+
+    backend = AerSimulator(seed_simulator=seed)
+    job = backend.run(circuits, shots=1)
+    result = job.result()
+
+    # Qiskit bitstrings are big-endian ("c[1]c[0]"), so index 0 is Bob's measurement c[1].
+    bob_bits = np.empty(n_qubits, dtype=np.int8)
+    for i in range(n_qubits):
+        bitstring = next(iter(result.get_counts(i).keys()))
+        bob_bits[i] = int(bitstring[0])
+
+    sift_mask = alice_bases == bob_bases
+    alice_sifted = alice_bits[sift_mask]
+    bob_sifted = bob_bits[sift_mask]
+    sifted_length = int(alice_sifted.size)
+    n_errors = int(np.sum(alice_sifted != bob_sifted)) if sifted_length > 0 else 0
+    qber = n_errors / sifted_length if sifted_length > 0 else float("nan")
+
+    return {
+        "n_qubits": n_qubits,
+        "eve_fraction": eve_fraction,
+        "sifted_length": sifted_length,
+        "sifting_rate": sifted_length / n_qubits,
+        "n_errors": n_errors,
+        "qber": qber,
+        "aborted": bool(qber > QBER_ABORT_THRESHOLD) if sifted_length > 0 else True,
+    }
+
+
+def run_qiskit_crosscheck(
+    n_qubits: int = 200,
+    seed: int = DEFAULT_SEED,
+) -> list[dict]:
+    """
+    Compare Qiskit AerSimulator circuit BB84 against NumPy BB84 for `n_qubits`
+    both without Eve (f=0.0) and with full Eve (f=1.0).
+    """
+    rows: list[dict] = []
+    for idx, (label, eve_f) in enumerate(
+        [
+            ("No Eve (f = 0.0, 0% noise)", 0.0),
+            ("Full Eve (f = 1.0, 0% noise)", 1.0),
+        ]
+    ):
+        run_seed = seed + 700 + idx
+        qk = simulate_bb84_qiskit(n_qubits=n_qubits, eve_fraction=eve_f, seed=run_seed)
+        np_res = simulate_bb84(n_qubits=n_qubits, eve_fraction=eve_f, noise=0.0, seed=run_seed)
+        theory = bb84_theoretical_qber(eve_f, 0.0)
+
+        rows.append(
+            {
+                "scenario": label,
+                "n_qubits": n_qubits,
+                "eve_fraction": eve_f,
+                "qiskit_sifted": qk["sifted_length"],
+                "qiskit_qber": round(qk["qber"], 6),
+                "numpy_sifted": np_res["sifted_length"],
+                "numpy_qber": round(np_res["qber"], 6),
+                "theory_qber": theory,
+                "qber_diff_abs": round(abs(qk["qber"] - np_res["qber"]), 6),
+            }
+        )
+    return rows
+
+
+def print_qiskit_crosscheck(rows: list[dict]) -> None:
+    """Print the Qiskit Aer vs NumPy BB84 cross-check table."""
+    print(f"\nQiskit Aer vs NumPy BB84 Cross-Check (n_qubits={rows[0]['n_qubits']} per run)")
+    print("-" * 88)
+    print(
+        f"{'Scenario':30s} | {'Qiskit QBER':>12s} | {'NumPy QBER':>11s} | "
+        f"{'Theory':>7s} | {'Sifted (Qk/Np)':>14s}"
+    )
+    print("-" * 88)
+    for r in rows:
+        print(
+            f"{r['scenario']:30s} | {r['qiskit_qber']*100:11.2f}% | "
+            f"{r['numpy_qber']*100:10.2f}% | {r['theory_qber']*100:6.1f}% | "
+            f"{r['qiskit_sifted']:>6d} / {r['numpy_sifted']:<5d}"
+        )
+    print("-" * 88)
+
+
 def run_bb84_vs_b92_comparison(
     n_qubits: int = DEFAULT_N_QUBITS,
     n_runs: int = DEFAULT_N_RUNS,
@@ -1546,6 +1675,14 @@ def main() -> None:
     print_trusted_node_report(tn_normal, tn_attack)
     save_csv(tn_normal["links"] + tn_attack["links"], results_dir / "trusted_node_network.csv")
     plot_trusted_node_qber(tn_attack, plots_dir / "trusted_node_qber.png")
+
+    # 8. Optional Qiskit AerSimulator circuit cross-check (200 qubits, No Eve vs Full Eve).
+    try:
+        qiskit_rows = run_qiskit_crosscheck(n_qubits=200)
+        print_qiskit_crosscheck(qiskit_rows)
+        save_csv(qiskit_rows, results_dir / "qiskit_crosscheck.csv")
+    except ImportError:
+        print("\nQiskit / qiskit-aer not installed; skipping circuit cross-check.")
 
     print(f"\nSaved raw and summary CSVs to: {results_dir}")
     print(f"Saved PNG plots to:            {plots_dir}")
