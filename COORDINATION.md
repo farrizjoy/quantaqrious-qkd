@@ -153,3 +153,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 12:21 antigravity: claimed notebook/ and results/quantum_opt/ until 12:40 for QAOA QKD relay-placement optimisation (results/osm/ absent -> using 10-node synthetic metro fibre graph).
 - 12:22 antigravity: pushed notebook/qaoa_relays.py, results/quantum_opt/qaoa.json, and results/quantum_opt/qaoa_circuit.svg (10-node k=3 relay QUBO; brute force 3.32 ms, QAOA p=2 expected AR 0.8979 & sampled exact optimum 0010001100 with AR 1.0000 in 2.184 s; no speedup claimed).
 - 12:23 antigravity: claimed results/osm/ and notebook/osm_fetch.py until 12:32 IST for central Chennai OSM fetch before rerunning QAOA on real road junctions.
+- 12:26 antigravity: pushed notebook/osm_fetch.py + results/osm/ (bbox [13.04, 80.235, 13.085, 80.275] via overpass.openstreetmap.fr in 6.20s): 16403 buildings (1.86 MB), 2737 roads (296 KB), 90 rail (22 KB); keys buildings/roads/rail.

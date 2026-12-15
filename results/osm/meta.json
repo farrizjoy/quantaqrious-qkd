@@ -1,0 +1,27 @@
+{
+  "bbox": [
+    13.04,
+    80.235,
+    13.085,
+    80.275
+  ],
+  "center_lat_lon": [
+    13.0625,
+    80.255
+  ],
+  "projection": "equirectangular_metres_from_bbox_center",
+  "counts": {
+    "buildings": 16403,
+    "roads": 2737,
+    "rail": 90
+  },
+  "file_sizes_bytes": {
+    "buildings.json": 1858110,
+    "roads.json": 296131,
+    "rail.json": 21881
+  },
+  "fetched_at_utc": "2026-12-15T06:55:57Z",
+  "fetch_duration_sec": 6.2,
+  "source_endpoint": "https://overpass.openstreetmap.fr/api/interpreter",
+  "attribution": "\u00a9 OpenStreetMap contributors, ODbL"
+}
