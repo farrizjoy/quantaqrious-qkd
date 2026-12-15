@@ -104,7 +104,11 @@
     const rng = mulberry32(seed);
     let size = Math.max(4, Math.round(0.73 / Math.max(qber, 0.01)));
     const parity = (key, idx) => idx.reduce((s, j) => s ^ key[j], 0);
-    for (let pass = 0; pass < (passes || 4); pass++) {
+    const maxSize = Math.max(4, n >> 2);
+    // Each pass: shuffle (after the first), split into blocks, fix one error in
+    // every block whose parity differs. Stop once a public check of 32 random
+    // subset parities agrees (those 32 bits also count as leaked).
+    for (let pass = 0; pass < (passes || 40); pass++) {
       const perm = [...Array(n).keys()];
       if (pass > 0) for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
       for (let s = 0; s < n; s += size) {
@@ -118,7 +122,12 @@
         }
         b[idx[0]] ^= 1;
       }
-      size *= 2;
+      size = Math.min(maxSize, size * 2);
+      if (pass >= 3) {
+        let agree = true;
+        for (let k = 0; k < 32; k++) { leaked++; let pa = 0, pb = 0; for (let i = 0; i < n; i++) if (rng() < 0.5) { pa ^= aliceKey[i]; pb ^= b[i]; } if (pa !== pb) agree = false; }
+        if (agree) break;
+      }
     }
     let left = 0; for (let i = 0; i < n; i++) if (aliceKey[i] !== b[i]) left++;
     return { key: b, leaked, remainingErrors: left };

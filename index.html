@@ -158,11 +158,11 @@
 
   <!-- 05 Secure message -->
   <section class="panel" id="secure" role="tabpanel">
-    <h2>05 · Secure message over a campus QKD network</h2>
+    <h2>05 · Application: QKD-secured commands in a smart factory</h2>
     <div class="meta">
-      <div><b>Scenario</b>The Exam Cell sends a question paper to Block B. There is no direct fibre, so keys travel through trusted relays at the Library or the Admin office.</div>
+      <div><b>Scenario</b>Our factory digital twin: the Control Room sends production commands to Final Assembly. There is no direct fibre, so keys travel through trusted relay nodes in the Body Shop or the Paint Shop buildings. A tampered command could crash a robot line, so commands are one-time-pad encrypted.</div>
       <div><b>Workflow</b>BB84 on each link → QBER check (abort above 11%) → error correction → privacy amplification → key forwarding by XOR at relays → one-time pad.</div>
-      <div><b>Trust assumption</b>Relays are physically secure and honest. Each relay learns the key. Eve can attack the fibre, not the relay buildings.</div>
+      <div><b>Trust assumption</b>Relay nodes are physically secured and honest; each relay learns the key it forwards. Eve can tap the fibre between buildings, not the relay racks. The public channel is authenticated.</div>
     </div>
     <div class="grid2">
       <div class="card">
@@ -179,8 +179,8 @@
       </div>
       <div class="card">
         <h3>Encrypt with the shared key</h3>
-        <label class="small">Message from the Exam Cell</label>
-        <textarea id="m-text">Exam paper Q3 changed: use Set B. Release at 09:00.</textarea>
+        <label class="small">Command from the Control Room</label>
+        <textarea id="m-text">LINE 3: set welder robot R7 speed 80%. HOLD paint booth 2 until 14:00.</textarea>
         <ol class="steps" id="m-steps"></ol>
       </div>
     </div>
@@ -207,7 +207,7 @@
         <h3>Not modelled</h3>
         <ul><li>Photon loss, distance and key rate in bits per second.</li><li>Finite-key security proofs (we use the asymptotic 1 − 2h(Q) idea).</li><li>Photon-number-splitting and other attacks beyond intercept-resend.</li><li>Authentication of the public channel (assumed authenticated).</li></ul>
         <h3>Facilitator instructions</h3>
-        <ol><li>Open <span class="mono">index.html</span> in any browser. No install, works offline (fonts fall back).</li><li>Tab 01: press Next step to walk the class through the flow, then set Eve to 100%.</li><li>Tab 02: Run study and discuss the 25% line and the 11% threshold.</li><li>Tab 05: put Eve on a link and show the route switching to the other relay.</li></ol>
+        <ol><li>Open <span class="mono">index.html</span> in any browser. No install, works offline (fonts fall back).</li><li>Tab 01: press Next step to walk the class through the flow, then set Eve to 100%.</li><li>Tab 02: Run study and discuss the 25% line and the 11% threshold.</li><li>Tab 05: put Eve on the Control Room–Body Shop link and show its key discarded and the route switching to the Paint Shop relay. Then put Eve on both paths: no command is sent.</li></ol>
         <p class="small">Tests: <span class="mono">node tests/test.js</span>. Report: <span class="mono">docs/report.md</span>.</p>
       </div>
     </div>

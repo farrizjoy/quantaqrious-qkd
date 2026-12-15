@@ -71,9 +71,9 @@
     $('b-verdict').innerHTML = bStage >= 5 ? verdict(bRun.qber, bRun.sifted) : '';
   }
   function verdict(q, sifted) {
-    if (sifted < 20) return `<span class="verdict bad">⚠ Too few sifted bits for a reliable QBER estimate. In practice thousands of photons are sent: see the 4,000-qubit run below.</span>`;
-    return q > THRESH ? `<span class="verdict bad">✗ QBER ${pct(q)} is above 11%: Alice and Bob abort and discard this key.</span>`
-      : `<span class="verdict ok">✓ QBER ${pct(q)} is below 11%: they continue to error correction and privacy amplification.</span>`;
+    const note = sifted < 40 ? ` <span class="small">(only ${sifted} sifted bits, so this estimate is rough: see the 4,000-qubit run below)</span>` : '';
+    return (q > THRESH ? `<span class="verdict bad">✗ QBER ${pct(q)} is above 11%: Alice and Bob abort and discard this key.</span>`
+      : `<span class="verdict ok">✓ QBER ${pct(q)} is below 11%: they continue to error correction and privacy amplification.</span>`) + note;
   }
   function renderBig() {
     const p = bb84Params(); const r = QKD.bb84({ n: 4000, eve: p.eve, noise: p.noise, seed: p.seed });
@@ -204,9 +204,9 @@
   init.qrng = () => { sliderOut('r-ang', '°'); ['r-ang', 'r-vn', 'r-n', 'r-seed'].forEach((id) => $(id).addEventListener('change', runQRNG)); $('r-run').addEventListener('click', runQRNG); runQRNG(); };
 
   // ================= 05 Secure message =================
-  const NODES = { A: { x: 60, y: 130, label: 'Exam Cell' }, R1: { x: 220, y: 42, label: 'Library (relay)' }, R2: { x: 220, y: 218, label: 'Admin (relay)' }, B: { x: 380, y: 130, label: 'Block B' } };
+  const NODES = { A: { x: 60, y: 130, label: 'Control Room' }, R1: { x: 220, y: 42, label: 'Body Shop (relay)' }, R2: { x: 220, y: 218, label: 'Paint Shop (relay)' }, B: { x: 380, y: 130, label: 'Final Assembly' } };
   const LINKS = [['A', 'R1'], ['R1', 'B'], ['A', 'R2'], ['R2', 'B']];
-  const ROUTES = [[0, 1, 'Library'], [2, 3, 'Admin office']];
+  const ROUTES = [[0, 1, 'Body Shop'], [2, 3, 'Paint Shop']];
   const eveOn = new Set();
   let net = null;
   function drawNet() {
@@ -230,7 +230,7 @@
     drawNet();
     $('n-links').innerHTML = '<div class="tablewrap"><table><tr><th class="l">Link</th><th>Eve</th><th>Sifted</th><th>Sample QBER</th><th>Leaked (EC)</th><th>Final key</th></tr>' + links.map((l, i) => {
       const [u, v] = LINKS[i], r = l.res;
-      return `<tr><td class="l">${NODES[u].label.split(' ')[0]} – ${NODES[v].label.split(' ')[0]}</td><td>${eveOn.has(i) ? '<span class="eve">yes</span>' : '·'}</td><td class="mono">${l.run.sifted}</td><td class="mono ${r.estimate.qber > THRESH ? 'bad' : ''}">${pct(r.estimate.qber)}</td><td class="mono">${r.ec ? r.ec.leaked : '–'}</td><td>${r.aborted ? '<span class="bad">✗ aborted</span>' : `<span class="ok">${r.finalLength} bits ${r.match ? '✓' : '✗'}</span>`}</td></tr>`;
+      return `<tr><td class="l">${NODES[u].label.replace(' (relay)', '')} – ${NODES[v].label.replace(' (relay)', '')}</td><td>${eveOn.has(i) ? '<span class="eve">yes</span>' : '·'}</td><td class="mono">${l.run.sifted}</td><td class="mono ${r.estimate.qber > THRESH ? 'bad' : ''}">${pct(r.estimate.qber)}</td><td class="mono">${r.ec ? r.ec.leaked : '–'}</td><td>${r.aborted ? '<span class="bad">✗ aborted</span>' : `<span class="ok">${r.finalLength} bits ${r.match ? '✓' : '✗'}</span>`}</td></tr>`;
     }).join('') + '</table></div>';
     renderMessage();
   }
@@ -240,16 +240,16 @@
     let h = '';
     const ok = net.links.filter((l) => !l.res.aborted).length;
     h += li('', `<b>Distribute keys.</b> BB84 ran on all 4 links. ${ok} passed the QBER check; ${4 - ok} aborted.`);
-    if (!net.route) { $('m-steps').innerHTML = h + li('fail', '<b>No secure route.</b> Both paths have a link with QBER above 11%. The Exam Cell does not send the paper. This is the protocol working: Eve is detected before any secret is used.'); return; }
+    if (!net.route) { $('m-steps').innerHTML = h + li('fail', '<b>No secure route.</b> Both paths have a link with QBER above 11%. The Control Room holds the command and alerts security. This is the protocol working: Eve is detected before any secret is used.'); return; }
     const [x, y, via] = net.route;
     const fw = QKD.relayForward([net.links[x].res.aliceFinal, net.links[y].res.aliceFinal]);
-    h += li('', `<b>Choose a route</b> via the ${via}. ${net.route === ROUTES[1] && (net.links[0].res.aborted || net.links[1].res.aborted) ? 'The Library path was rejected because Eve raised its QBER.' : ''}`);
-    h += li('', `<b>Relay forwards the key.</b> The relay publicly announces k(Exam Cell–relay) ⊕ k(relay–Block B), ${fw.length} bits. Anyone can read it; it reveals nothing without one of the two keys.<div class="keybits">${QKD.bitsToHex(fw.announcements[0]).slice(0, 64)}…</div>`);
-    h += li('', `<b>Block B recovers the key</b> by XOR-ing the announcement with its own link key: ${fw.ok ? '<span class="ok">✓ identical to the Exam Cell key</span>' : '<span class="bad">✗ mismatch</span>'}.`);
+    h += li('', `<b>Choose a route</b> via the ${via}. ${net.route === ROUTES[1] && (net.links[0].res.aborted || net.links[1].res.aborted) ? 'The Body Shop path was rejected because Eve raised its QBER there, so its key was discarded.' : ''}`);
+    h += li('', `<b>Relay forwards the key.</b> The relay publicly announces k(Control Room–relay) ⊕ k(relay–Final Assembly), ${fw.length} bits. Anyone can read it; it reveals nothing without one of the two keys.<div class="keybits">${QKD.bitsToHex(fw.announcements[0]).slice(0, 64)}…</div>`);
+    h += li('', `<b>Final Assembly recovers the key</b> by XOR-ing the announcement with its own link key: ${fw.ok ? '<span class="ok">✓ identical to the Control Room key</span>' : '<span class="bad">✗ mismatch</span>'}.`);
     const c = QKD.otpEncrypt(text, fw.endToEnd);
     if (!c) { $('m-steps').innerHTML = h + li('fail', `<b>Key too short.</b> The message needs ${QKD.textToBits(text).length} bits but the end-to-end key has ${fw.length}. Send more qubits per link or shorten the message.`); return; }
     h += li('', `<b>Encrypt with a one-time pad.</b> ${c.length} message bits ⊕ the first ${c.length} key bits. Ciphertext sent over the open network:<div class="keybits">${QKD.bitsToHex(c)}</div>`);
-    h += li('', `<b>Block B decrypts</b> with its recovered key:<div class="keybits" style="color:#111318">${escapeHtml(QKD.otpDecrypt(c, fw.recovered))}</div>`);
+    h += li('', `<b>Final Assembly decrypts</b> with its recovered key:<div class="keybits" style="color:#111318">${escapeHtml(QKD.otpDecrypt(c, fw.recovered))}</div>`);
     const wrong = QKD.bb84({ n: c.length * 2 + 20, seed: 999 }).aliceKey.concat(Array(c.length).fill(0));
     h += li('', `<b>What Eve sees.</b> Only the ciphertext and the relay announcement. Decrypting with a guessed key gives noise:<div class="keybits">${escapeHtml(QKD.otpDecrypt(c, wrong)).replace(/[\u0000-\u001f�]/g, '·')}</div><span class="small">${fw.length - c.length} key bits left for the next message. Each key bit is used once.</span>`);
     $('m-steps').innerHTML = h;
