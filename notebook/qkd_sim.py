@@ -14,16 +14,32 @@ This script simulates ideal single-photon QKD (no hardware, no photon loss):
 
 from __future__ import annotations
 
+import csv
+from pathlib import Path
+
+import matplotlib
 import numpy as np
+
+# Use a non-interactive backend so plots save cleanly without opening a GUI window.
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
 
 # Standard theoretical security threshold for one-way BB84 (Shor-Preskill bound).
 QBER_ABORT_THRESHOLD = 0.11
 
 # Default study parameters: 0% to 15% noise in 1% steps, 2000 qubits, 50 runs each.
 DEFAULT_NOISE_LEVELS = tuple(round(0.01 * i, 2) for i in range(16))
+DEFAULT_QUBIT_COUNTS = (200, 500, 1000, 1500, 2000, 3000, 4000, 5000)
 DEFAULT_N_QUBITS = 2000
 DEFAULT_N_RUNS = 50
 DEFAULT_SEED = 2026
+
+# Site palette from CLAUDE.md for consistent visual style across team deliverables.
+COLOR_HONEST = "#1f45d6"  # Cobalt (honest channel / no Eve)
+COLOR_EVE = "#d9401e"     # Vermilion (intercept-resend Eve)
+COLOR_TEXT = "#111318"    # Primary ink
+COLOR_MUTED = "#5b6170"   # Secondary ink / threshold line
+COLOR_GRID = "#e3e6ee"    # Hairline grid
 
 
 def bb84_theoretical_qber(eve_fraction: float, noise: float) -> float:
@@ -218,6 +234,227 @@ def run_qber_study(
     return raw_rows, summary_rows
 
 
+def run_sifted_length_study(
+    qubit_counts: tuple[int, ...] | list[int] = DEFAULT_QUBIT_COUNTS,
+    n_runs: int = DEFAULT_N_RUNS,
+    seed: int = DEFAULT_SEED,
+) -> tuple[list[dict], list[dict]]:
+    """
+    Sweep the total number of qubits sent and record the BB84 sifted key length.
+
+    Because Alice and Bob pick Z or X independently at random, their bases match
+    half the time on average, so the sifted key length scales as N / 2.
+    """
+    raw_rows: list[dict] = []
+    summary_rows: list[dict] = []
+
+    for count_idx, n_qubits in enumerate(qubit_counts):
+        setting_rng = np.random.default_rng([seed, 99, count_idx])
+        sifted_lengths = np.empty(n_runs, dtype=np.int64)
+
+        for run_idx in range(n_runs):
+            res = simulate_bb84(
+                n_qubits=int(n_qubits),
+                eve_fraction=0.0,
+                noise=0.0,
+                seed=setting_rng,
+            )
+            sifted_lengths[run_idx] = res["sifted_length"]
+            raw_rows.append(
+                {
+                    "run": run_idx + 1,
+                    "n_qubits": int(n_qubits),
+                    "sifted_length": res["sifted_length"],
+                    "sifting_rate": round(res["sifting_rate"], 6),
+                }
+            )
+
+        ddof = 1 if n_runs > 1 else 0
+        summary_rows.append(
+            {
+                "n_qubits": int(n_qubits),
+                "n_runs": n_runs,
+                "sifted_mean": float(np.mean(sifted_lengths)),
+                "sifted_std": float(np.std(sifted_lengths, ddof=ddof)),
+                "expected_sifted": 0.5 * float(n_qubits),
+            }
+        )
+
+    return raw_rows, summary_rows
+
+
+def save_csv(rows: list[dict], path: Path) -> None:
+    """Write a list of dictionaries to a CSV file, creating parent folders if needed."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not rows:
+        return
+    fieldnames = list(rows[0].keys())
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _style_axes(ax: plt.Axes) -> None:
+    """Apply clean white-ground styling matching the team's visual palette."""
+    ax.set_facecolor("#ffffff")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.spines["left"].set_color(COLOR_GRID)
+    ax.spines["bottom"].set_color(COLOR_GRID)
+    ax.tick_params(colors=COLOR_TEXT, labelsize=10)
+    ax.grid(True, color=COLOR_GRID, linewidth=0.8, linestyle="-")
+    ax.set_axisbelow(True)
+
+
+def plot_qber_vs_noise(summary_rows: list[dict], output_path: Path) -> None:
+    """
+    Save a PNG plot of BB84 QBER vs channel noise for No Eve and Full Eve,
+    including +/-1 std error bars and the 11% security abort line.
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+
+    no_eve = sorted(
+        (r for r in summary_rows if r["eve_fraction"] == 0.0),
+        key=lambda r: r["noise"],
+    )
+    full_eve = sorted(
+        (r for r in summary_rows if r["eve_fraction"] == 1.0),
+        key=lambda r: r["noise"],
+    )
+
+    n_qubits = summary_rows[0]["n_qubits"]
+    n_runs = summary_rows[0]["n_runs"]
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.2), dpi=200)
+    fig.patch.set_facecolor("#ffffff")
+    _style_axes(ax)
+
+    # Plot No Eve (honest channel) with +/- 1 std error bars.
+    ax.errorbar(
+        [r["noise"] * 100 for r in no_eve],
+        [r["qber_mean"] * 100 for r in no_eve],
+        yerr=[r["qber_std"] * 100 for r in no_eve],
+        color=COLOR_HONEST,
+        marker="o",
+        markersize=5,
+        linewidth=2.0,
+        capsize=3,
+        elinewidth=1.1,
+        label="No Eve (f = 0.0, mean +/- 1 std)",
+    )
+
+    # Plot Full Eve (100% intercept-resend) with +/- 1 std error bars.
+    ax.errorbar(
+        [r["noise"] * 100 for r in full_eve],
+        [r["qber_mean"] * 100 for r in full_eve],
+        yerr=[r["qber_std"] * 100 for r in full_eve],
+        color=COLOR_EVE,
+        marker="s",
+        markersize=5,
+        linewidth=2.0,
+        capsize=3,
+        elinewidth=1.1,
+        label="Full Eve (f = 1.0, mean +/- 1 std)",
+    )
+
+    # Plot the 11% abort threshold line.
+    ax.axhline(
+        QBER_ABORT_THRESHOLD * 100,
+        color=COLOR_MUTED,
+        linestyle="--",
+        linewidth=1.5,
+        label="11% QBER abort threshold",
+    )
+    ax.text(
+        0.3,
+        QBER_ABORT_THRESHOLD * 100 + 0.8,
+        "Abort key if QBER > 11%",
+        color=COLOR_MUTED,
+        fontsize=9.5,
+        fontweight="normal",
+    )
+
+    ax.set_title(
+        f"BB84 Simulation: QBER vs Channel Noise ({n_qubits:,} qubits/run, {n_runs} runs/point)",
+        color=COLOR_TEXT,
+        fontsize=12.5,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.set_xlabel("Channel bit-flip noise (%)", color=COLOR_TEXT, fontsize=11)
+    ax.set_ylabel("Quantum Bit Error Rate, QBER (%)", color=COLOR_TEXT, fontsize=11)
+    ax.set_xlim(-0.5, 15.5)
+    ax.set_ylim(-1.0, 37.0)
+    ax.legend(
+        loc="upper left",
+        bbox_to_anchor=(0.01, 0.62),
+        frameon=True,
+        facecolor="#ffffff",
+        edgecolor=COLOR_GRID,
+        fontsize=9.5,
+    )
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=200)
+    plt.close(fig)
+
+
+def plot_sifted_length_vs_qubits(summary_rows: list[dict], output_path: Path) -> None:
+    """
+    Save a PNG plot of BB84 sifted key length vs total qubits sent,
+    with +/-1 std error bars and the ideal 50% (N / 2) line.
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    rows = sorted(summary_rows, key=lambda r: r["n_qubits"])
+    n_runs = rows[0]["n_runs"]
+
+    x_vals = [r["n_qubits"] for r in rows]
+    y_mean = [r["sifted_mean"] for r in rows]
+    y_std = [r["sifted_std"] for r in rows]
+    y_theory = [r["expected_sifted"] for r in rows]
+
+    fig, ax = plt.subplots(figsize=(8.5, 5.2), dpi=200)
+    fig.patch.set_facecolor("#ffffff")
+    _style_axes(ax)
+
+    ax.plot(
+        x_vals,
+        y_theory,
+        color=COLOR_MUTED,
+        linestyle="--",
+        linewidth=1.5,
+        label="Expected sifted length (50% = N / 2)",
+    )
+    ax.errorbar(
+        x_vals,
+        y_mean,
+        yerr=y_std,
+        color=COLOR_HONEST,
+        marker="o",
+        markersize=5.5,
+        linewidth=2.0,
+        capsize=3.5,
+        elinewidth=1.2,
+        label="Simulated BB84 (mean +/- 1 std)",
+    )
+
+    ax.set_title(
+        f"BB84 Simulation: Sifted Key Length vs Total Qubits ({n_runs} runs/point)",
+        color=COLOR_TEXT,
+        fontsize=12.5,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.set_xlabel("Total qubits sent by Alice (N)", color=COLOR_TEXT, fontsize=11)
+    ax.set_ylabel("Sifted key length (bits)", color=COLOR_TEXT, fontsize=11)
+    ax.legend(loc="upper left", frameon=True, facecolor="#ffffff", edgecolor=COLOR_GRID, fontsize=9.5)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=200)
+    plt.close(fig)
+
+
 def verify_qber_study(summary_rows: list[dict], tolerance: float = 0.01) -> dict:
     """
     Verify two key physics sanity checks from the QBER study:
@@ -297,7 +534,30 @@ def print_qber_summary(summary_rows: list[dict], checks: dict) -> None:
     )
 
 
+def main() -> None:
+    """Run all studies, print verification tables, and save CSVs and PNG plots."""
+    base_dir = Path(__file__).resolve().parent
+    results_dir = base_dir / "results"
+    plots_dir = base_dir / "plots"
+
+    # 1. BB84 QBER noise sweep (0% to 15%, no Eve vs full Eve, 2000 qubits x 50 runs).
+    qber_raw, qber_summary = run_qber_study()
+    checks = verify_qber_study(qber_summary)
+    print_qber_summary(qber_summary, checks)
+
+    save_csv(qber_raw, results_dir / "bb84_qber_raw.csv")
+    save_csv(qber_summary, results_dir / "bb84_qber_summary.csv")
+    plot_qber_vs_noise(qber_summary, plots_dir / "qber_vs_noise.png")
+
+    # 2. BB84 sifted key length vs total qubits sent.
+    sift_raw, sift_summary = run_sifted_length_study()
+    save_csv(sift_raw, results_dir / "bb84_sifted_length_raw.csv")
+    save_csv(sift_summary, results_dir / "bb84_sifted_length_summary.csv")
+    plot_sifted_length_vs_qubits(sift_summary, plots_dir / "sifted_length_vs_qubits.png")
+
+    print(f"\nSaved raw and summary CSVs to: {results_dir}")
+    print(f"Saved PNG plots to:            {plots_dir}")
+
+
 if __name__ == "__main__":
-    _, summary = run_qber_study()
-    checks = verify_qber_study(summary)
-    print_qber_summary(summary, checks)
+    main()
