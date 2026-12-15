@@ -1,0 +1,345 @@
+{
+  "simulation": true,
+  "model": "BB84 asymptotic decoy-state (GLLP / Lo-Ma-Chen 2005)",
+  "parameters": {
+    "fiber_loss_db_per_km": 0.2,
+    "detector_efficiency": 0.15,
+    "dark_count_prob_per_gate": 1.7e-06,
+    "optical_error_rate": 0.015,
+    "signal_mean_photons_mu": 0.5,
+    "error_correction_efficiency_f_ec": 1.16,
+    "sifting_factor_q": 0.5,
+    "pulse_rate_hz": 100000000.0
+  },
+  "summary": {
+    "max_secure_distance_km": 187,
+    "key_rate_at_0km_kbps": 1547.6843,
+    "key_rate_at_50km_kbps": 152.8465,
+    "key_rate_at_100km_kbps": 14.9539,
+    "qber_at_0km": 0.015011,
+    "qber_at_50km": 0.01511,
+    "qber_at_100km": 0.016097
+  },
+  "points": [
+    {
+      "distance_km": 0.0,
+      "channel_loss_db": 0.0,
+      "transmittance": 0.15,
+      "signal_gain_q_mu": 0.072258214,
+      "qber": 0.015011,
+      "single_photon_qber_e1": 0.015005,
+      "key_rate_per_pulse": 0.015476843,
+      "key_rate_bps": 1547684.32,
+      "key_rate_kbps": 1547.6843,
+      "secure": true
+    },
+    {
+      "distance_km": 5.0,
+      "channel_loss_db": 1.0,
+      "transmittance": 0.11914924,
+      "signal_gain_q_mu": 0.057836471,
+      "qber": 0.015014,
+      "single_photon_qber_e1": 0.015007,
+      "key_rate_per_pulse": 0.012264335,
+      "key_rate_bps": 1226433.47,
+      "key_rate_kbps": 1226.4335,
+      "secure": true
+    },
+    {
+      "distance_km": 10.0,
+      "channel_loss_db": 2.0,
+      "transmittance": 0.094643602,
+      "signal_gain_q_mu": 0.046221279,
+      "qber": 0.015018,
+      "single_photon_qber_e1": 0.015009,
+      "key_rate_per_pulse": 0.0097229493,
+      "key_rate_bps": 972294.93,
+      "key_rate_kbps": 972.2949,
+      "secure": true
+    },
+    {
+      "distance_km": 15.0,
+      "channel_loss_db": 3.0,
+      "transmittance": 0.075178085,
+      "signal_gain_q_mu": 0.036893044,
+      "qber": 0.015022,
+      "single_photon_qber_e1": 0.015011,
+      "key_rate_per_pulse": 0.0077108998,
+      "key_rate_bps": 771089.98,
+      "key_rate_kbps": 771.09,
+      "secure": true
+    },
+    {
+      "distance_km": 20.0,
+      "channel_loss_db": 4.0,
+      "transmittance": 0.059716076,
+      "signal_gain_q_mu": 0.02941839,
+      "qber": 0.015028,
+      "single_photon_qber_e1": 0.015014,
+      "key_rate_per_pulse": 0.0061169063,
+      "key_rate_bps": 611690.63,
+      "key_rate_kbps": 611.6906,
+      "secure": true
+    },
+    {
+      "distance_km": 25.0,
+      "channel_loss_db": 5.0,
+      "transmittance": 0.047434165,
+      "signal_gain_q_mu": 0.023439743,
+      "qber": 0.015035,
+      "single_photon_qber_e1": 0.015017,
+      "key_rate_per_pulse": 0.0048534451,
+      "key_rate_bps": 485344.51,
+      "key_rate_kbps": 485.3445,
+      "secure": true
+    },
+    {
+      "distance_km": 30.0,
+      "channel_loss_db": 6.0,
+      "transmittance": 0.037678296,
+      "signal_gain_q_mu": 0.018664501,
+      "qber": 0.015044,
+      "single_photon_qber_e1": 0.015022,
+      "key_rate_per_pulse": 0.0038515519,
+      "key_rate_bps": 385155.19,
+      "key_rate_kbps": 385.1552,
+      "secure": true
+    },
+    {
+      "distance_km": 35.0,
+      "channel_loss_db": 7.0,
+      "transmittance": 0.029928935,
+      "signal_gain_q_mu": 0.014854756,
+      "qber": 0.015056,
+      "single_photon_qber_e1": 0.015028,
+      "key_rate_per_pulse": 0.0030568041,
+      "key_rate_bps": 305680.41,
+      "key_rate_kbps": 305.6804,
+      "secure": true
+    },
+    {
+      "distance_km": 40.0,
+      "channel_loss_db": 8.0,
+      "transmittance": 0.023773398,
+      "signal_gain_q_mu": 0.011818031,
+      "qber": 0.01507,
+      "single_photon_qber_e1": 0.015035,
+      "key_rate_per_pulse": 0.0024262002,
+      "key_rate_bps": 242620.02,
+      "key_rate_kbps": 242.62,
+      "secure": true
+    },
+    {
+      "distance_km": 45.0,
+      "channel_loss_db": 9.0,
+      "transmittance": 0.018883881,
+      "signal_gain_q_mu": 0.0093992054,
+      "qber": 0.015088,
+      "single_photon_qber_e1": 0.015044,
+      "key_rate_per_pulse": 0.0019257286,
+      "key_rate_bps": 192572.86,
+      "key_rate_kbps": 192.5729,
+      "secure": true
+    },
+    {
+      "distance_km": 50.0,
+      "channel_loss_db": 10.0,
+      "transmittance": 0.015,
+      "signal_gain_q_mu": 0.0074736452,
+      "qber": 0.01511,
+      "single_photon_qber_e1": 0.015055,
+      "key_rate_per_pulse": 0.0015284651,
+      "key_rate_bps": 152846.51,
+      "key_rate_kbps": 152.8465,
+      "secure": true
+    },
+    {
+      "distance_km": 55.0,
+      "channel_loss_db": 11.0,
+      "transmittance": 0.011914924,
+      "signal_gain_q_mu": 0.0059414513,
+      "qber": 0.015139,
+      "single_photon_qber_e1": 0.015069,
+      "key_rate_per_pulse": 0.0012130815,
+      "key_rate_bps": 121308.15,
+      "key_rate_kbps": 121.3081,
+      "secure": true
+    },
+    {
+      "distance_km": 60.0,
+      "channel_loss_db": 12.0,
+      "transmittance": 0.0094643602,
+      "signal_gain_q_mu": 0.004722701,
+      "qber": 0.015175,
+      "single_photon_qber_e1": 0.015087,
+      "key_rate_per_pulse": 0.00096267355,
+      "key_rate_bps": 96267.36,
+      "key_rate_kbps": 96.2674,
+      "secure": true
+    },
+    {
+      "distance_km": 65.0,
+      "channel_loss_db": 13.0,
+      "transmittance": 0.0075178085,
+      "signal_gain_q_mu": 0.0037535484,
+      "qber": 0.01522,
+      "single_photon_qber_e1": 0.01511,
+      "key_rate_per_pulse": 0.0007638373,
+      "key_rate_bps": 76383.73,
+      "key_rate_kbps": 76.3837,
+      "secure": true
+    },
+    {
+      "distance_km": 70.0,
+      "channel_loss_db": 14.0,
+      "transmittance": 0.0059716076,
+      "signal_gain_q_mu": 0.0029830507,
+      "qber": 0.015276,
+      "single_photon_qber_e1": 0.015138,
+      "key_rate_per_pulse": 0.00060594043,
+      "key_rate_bps": 60594.04,
+      "key_rate_kbps": 60.594,
+      "secure": true
+    },
+    {
+      "distance_km": 75.0,
+      "channel_loss_db": 15.0,
+      "transmittance": 0.0047434165,
+      "signal_gain_q_mu": 0.002370598,
+      "qber": 0.015348,
+      "single_photon_qber_e1": 0.015174,
+      "key_rate_per_pulse": 0.00048054684,
+      "key_rate_bps": 48054.68,
+      "key_rate_kbps": 48.0547,
+      "secure": true
+    },
+    {
+      "distance_km": 80.0,
+      "channel_loss_db": 16.0,
+      "transmittance": 0.0037678296,
+      "signal_gain_q_mu": 0.0018838414,
+      "qber": 0.015438,
+      "single_photon_qber_e1": 0.015219,
+      "key_rate_per_pulse": 0.00038096149,
+      "key_rate_bps": 38096.15,
+      "key_rate_kbps": 38.0961,
+      "secure": true
+    },
+    {
+      "distance_km": 85.0,
+      "channel_loss_db": 17.0,
+      "transmittance": 0.0029928935,
+      "signal_gain_q_mu": 0.0014970276,
+      "qber": 0.015551,
+      "single_photon_qber_e1": 0.015275,
+      "key_rate_per_pulse": 0.00030187015,
+      "key_rate_bps": 30187.01,
+      "key_rate_kbps": 30.187,
+      "secure": true
+    },
+    {
+      "distance_km": 90.0,
+      "channel_loss_db": 18.0,
+      "transmittance": 0.0023773398,
+      "signal_gain_q_mu": 0.0011896637,
+      "qber": 0.015693,
+      "single_photon_qber_e1": 0.015347,
+      "key_rate_per_pulse": 0.00023905396,
+      "key_rate_bps": 23905.4,
+      "key_rate_kbps": 23.9054,
+      "secure": true
+    },
+    {
+      "distance_km": 95.0,
+      "channel_loss_db": 19.0,
+      "transmittance": 0.0018883881,
+      "signal_gain_q_mu": 0.00094544845,
+      "qber": 0.015872,
+      "single_photon_qber_e1": 0.015436,
+      "key_rate_per_pulse": 0.00018916335,
+      "key_rate_bps": 18916.34,
+      "key_rate_kbps": 18.9163,
+      "secure": true
+    },
+    {
+      "distance_km": 100.0,
+      "channel_loss_db": 20.0,
+      "transmittance": 0.0015,
+      "signal_gain_q_mu": 0.00075141882,
+      "qber": 0.016097,
+      "single_photon_qber_e1": 0.015549,
+      "key_rate_per_pulse": 0.00014953868,
+      "key_rate_bps": 14953.87,
+      "key_rate_kbps": 14.9539,
+      "secure": true
+    }
+  ],
+  "factory_links": [
+    {
+      "distance_km": 0.1,
+      "channel_loss_db": 0.02,
+      "transmittance": 0.14931081,
+      "signal_gain_q_mu": 0.071938464,
+      "qber": 0.015011,
+      "single_photon_qber_e1": 0.015006,
+      "key_rate_per_pulse": 0.01540492,
+      "key_rate_bps": 1540491.97,
+      "key_rate_kbps": 1540.492,
+      "secure": true
+    },
+    {
+      "distance_km": 0.2,
+      "channel_loss_db": 0.04,
+      "transmittance": 0.14862479,
+      "signal_gain_q_mu": 0.071620074,
+      "qber": 0.015012,
+      "single_photon_qber_e1": 0.015006,
+      "key_rate_per_pulse": 0.015333334,
+      "key_rate_bps": 1533333.39,
+      "key_rate_kbps": 1533.3334,
+      "secure": true
+    },
+    {
+      "distance_km": 0.5,
+      "channel_loss_db": 0.1,
+      "transmittance": 0.14658558,
+      "signal_gain_q_mu": 0.070673009,
+      "qber": 0.015012,
+      "single_photon_qber_e1": 0.015006,
+      "key_rate_per_pulse": 0.015120586,
+      "key_rate_bps": 1512058.59,
+      "key_rate_kbps": 1512.0586,
+      "secure": true
+    },
+    {
+      "distance_km": 1.0,
+      "channel_loss_db": 0.2,
+      "transmittance": 0.14324889,
+      "signal_gain_q_mu": 0.069121272,
+      "qber": 0.015012,
+      "single_photon_qber_e1": 0.015006,
+      "key_rate_per_pulse": 0.014772609,
+      "key_rate_bps": 1477260.85,
+      "key_rate_kbps": 1477.2609,
+      "secure": true
+    }
+  ],
+  "sources": [
+    {
+      "parameter": "fiber_loss_db_per_km = 0.20 dB/km",
+      "reference": "ITU-T Recommendation G.652, Characteristics of a single-mode optical fibre and cable (typical attenuation ~0.20 dB/km at 1550 nm C-band)."
+    },
+    {
+      "parameter": "detector_efficiency = 0.15, dark_count_prob_per_gate = 1.7e-6, optical_error_rate = 0.015",
+      "reference": "C. Gobby, Z. L. Yuan, and A. J. Shields, 'Quantum key distribution over 122 km of standard telecom fiber', Applied Physics Letters 84, 3762 (2004); and X. Ma, B. Qi, Y. Zhao, and H.-K. Lo, 'Practical decoy state for quantum key distribution', Physical Review A 72, 012326 (2005) (Table I InGaAs/InP APD telecom QKD benchmark parameters: 10-20% efficiency, Y_0 ~ 1.7e-6)."
+    },
+    {
+      "parameter": "Asymptotic decoy-state BB84 secret key rate formula R = q * [Q_1*(1 - h2(e_1)) - Q_mu*f_EC*h2(E_mu)] with mu = 0.5, f_EC = 1.16",
+      "reference": "H.-K. Lo, X. Ma, and K. Chen, 'Decoy State Quantum Key Distribution', Physical Review Letters 94, 230504 (2005); D. Gottesman, H.-K. Lo, N. Lutkenhaus, and J. Preskill, 'Security of quantum key distribution with imperfect devices' (GLLP), Quantum Information & Computation 4, 325 (2004)."
+    },
+    {
+      "parameter": "11% QBER one-way BB84 security limit",
+      "reference": "P. W. Shor and J. Preskill, 'Simple Proof of Security of the BB84 Quantum Key Distribution Protocol', Physical Review Letters 85, 441 (2000)."
+    }
+  ]
+}

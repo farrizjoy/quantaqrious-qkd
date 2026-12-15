@@ -122,3 +122,4 @@ What to model: control: a low building with a glass front, roof antenna, a serve
 - 11:24 antigravity: pushed Qiskit BB84 circuit SVGs (bb84_z0/z1/x0/x1.svg) and 2000-qubit Aer run results/qiskit/bb84.json (No Eve 0.00% QBER, 993 sifted; Full Eve 25.95% QBER, 1021 sifted).
 - 11:25 antigravity: pushed results/qiskit/e91.json (No Eve S=2.845, key rate 22.22%; Full Eve S=1.485, key QBER 26.00%) and results/qiskit/qrng.json (10k bits, 49.81% ones, all 4 tests PASS).
 - 11:26 antigravity: pushed results/qiskit/noise_sweep.json (Qiskit Aer 1-qubit depolarising sweep 0..15% step 1%, 2000 qubits/point, QBER 0.00% to 8.89%, plus deterministic svg.hashsalt).
+- 11:27 antigravity: pushed notebook/link_model.py and results/links/link_model.json (decoy-state BB84 0-100 km: 0.20 dB/km, 15% APD, Y0=1.7e-6; 1547.68 kbps at 0 km -> 14.95 kbps at 100 km, max secure 187 km, sources cited).
