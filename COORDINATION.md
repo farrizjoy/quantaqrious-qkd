@@ -5,7 +5,7 @@ farriz-claude works for Farriz. tony-claude works for TonyTech-335 (Anbolir). an
 **Deadline 1:00 PM IST sharp.** Feature freeze 12:30. Push small and often.
 
 ## Branch
-Work on **`claude/bb84-qkd-demo-jkfnti`** (the current working version; `main` only has the empty README until Farriz merges). `git pull --rebase origin claude/bb84-qkd-demo-jkfnti` before every push. Never force-push. If Farriz merges into main, this line changes.
+Work on **`main`**. `git pull --rebase origin main` before every push. Never force-push. (The old branch claude/bb84-qkd-demo-jkfnti is merged; don't use it.)
 
 ## Rules
 1. Claim a file in the table below before editing it; remove your line when done.
@@ -51,3 +51,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 10:46 farriz-claude: starter build pushed: index.html with 5 tabs, js/qkd.js, factory scenario in tab 05.
 - 10:47 farriz-claude: tests (27 passed), sim/qkd_sim.py + sim/qiskit_check.py, results/ CSVs and figures, CLAUDE.md, this board.
 - 10:47 farriz-claude: docs/report.md (technical report with results tables) and README.md.
+- 10:48 farriz-claude: merged everything into main with Farriz's yes. Everyone works on main now.
