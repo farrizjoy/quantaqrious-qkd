@@ -56,3 +56,10 @@ Same browser, still no WebGL, so the campus halls, scale presets, perf readout a
 - twin/: loads, 60 fps, 54 draw calls. Eve on L0 (key 1): 25.8%, key discarded, route moves to Control → Paint → Final. No console errors.
 - index.html: story page loads, no console errors.
 - Campus fibre click target is still 3.2 wide (not changed). Use the L0 to L3 Eve buttons in the demo.
+
+## city.html with traffic, about 13:17 IST (Tony's Chrome, Intel UHD 620, city.html?v=4)
+- Loads with traffic.js and vehicles.js (both 200). No console errors.
+- Traffic panel: about 4,100 vehicles moving, 55 to 119 stopped (most at red), 162 traffic lights, average 22 to 24 km/h, daytime density.
+- Readout: 58,243 buildings, 5,235,376 tris in scene (4,516,270 detailed), 1.05M to 1.42M drawn, 177 to 244 draw calls, FPS while moving 33 to 34, build 8.2 s (was 1.8 to 2.8 s before the detailed buildings).
+- Layout bug: the Traffic (simulated) panel sits on top of the "Chennai right now" weather panel at 1366x633, hiding its tiles.
+- Vehicles are only a few pixels at the default and a closer zoom, so the judges may not notice the traffic. A "follow a vehicle" or close-up camera preset would show it off.
