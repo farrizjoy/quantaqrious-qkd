@@ -175,6 +175,7 @@ async function boot() {
 
   // ---- live BB84 on every link, in batches
   const Q = window.QKD;
+  const liveApi = { onKey() {} };
   const L = net.links;
   const st = L.map((x) => ({ qber: 0, state: 'ok', eve: false, sent: 0, sifted: 0, km: x.len / 1000 }));
   let photons = 0, cursor = 0, seed = 2026, route = [];
@@ -186,6 +187,7 @@ async function boot() {
       photons += BATCH; s2.sent += BATCH; s2.sifted += r.sifted;
       s2.qber = s2.qber ? 0.6 * s2.qber + 0.4 * r.qber : r.qber;
       s2.state = s2.qber > 0.11 ? 'abort' : s2.qber > 0.07 ? 'warn' : 'ok';
+      if (s2.state !== 'abort' && r.qber < 0.11) { const q = r.qber, h = q > 0 ? -q * Math.log2(q) - (1 - q) * Math.log2(1 - q) : 0; liveApi.onKey(Math.max(0, r.sifted * 0.75 * (1 - 2 * h))); }
   }
   function tick() {
     st.forEach((s2, i) => { if (s2.eve) runLink(i); }); // tapped fibres are checked every tick
@@ -285,6 +287,7 @@ async function boot() {
   tick(); setInterval(tick, 300);
   requestAnimationFrame(loop);
   loadQaoa();
+  import('./live.js').then((m) => { Object.assign(liveApi, { THREE, scene, Q, invalidate, ll }); m.startLive(liveApi); }).catch((e) => console.warn('live feeds off', e));
 }
 
 function buildNetwork(ways) {

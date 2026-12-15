@@ -20,6 +20,10 @@
     #readout{left:12px;bottom:12px}
     #net{right:12px;top:60px}
     #qaoa{right:12px;bottom:28px}
+    #live{left:12px;top:60px;max-width:330px}
+    #live .row b{text-align:right}
+    .live{font:600 11px Inter,sans-serif;color:#5b6170;background:#f3f5fa;border-radius:99px;padding:2px 8px;margin-left:6px}
+    .live.on{color:#fff;background:#c62828}
     .card h2{font:600 14px 'Space Grotesk',sans-serif;margin:0 0 6px}
     .row{display:flex;justify-content:space-between;gap:16px}
     .row b{font:600 13px 'JetBrains Mono',monospace}
@@ -31,7 +35,7 @@
     #status{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:#5b6170;font-size:15px}
     #attr{position:fixed;right:8px;bottom:4px;font-size:11px;color:#5b6170;background:rgba(255,255,255,.9);padding:1px 6px;border-radius:4px}
     #attr a{color:#5b6170}
-    @media (max-width:700px){#qaoa{display:none}#net{top:auto;bottom:150px}}
+    @media (max-width:700px){#qaoa,#live{display:none}#net{top:auto;bottom:150px}}
   </style>
   <script type="importmap">{"imports":{"three":"./twin/vendor/three.module.min.js","three/addons/":"./twin/vendor/"}}</script>
 </head>
@@ -64,6 +68,16 @@
     <div class="row"><span>Route Egmore → Mylapore</span><b id="n-rt">–</b></div>
     <div class="muted" id="n-msg">Click a fibre to put Eve on it. Its QBER jumps to about 25%, the link aborts and the route goes round it.</div>
     <button id="b-clear">Remove Eve</button><button id="b-net" class="on">Fibres on</button>
+  </section>
+  <section id="live" class="card" aria-label="Live data" hidden>
+    <h2>Live data <span id="l-badge" class="live">offline</span></h2>
+    <div class="row"><span>Chennai weather</span><b id="l-wx">–</b></div>
+    <div class="row"><span>Rooftop laser link</span><b id="l-fso">–</b></div>
+    <div class="row"><span>Its key rate</span><b id="l-fsor">–</b></div>
+    <div class="row"><span>Key demand</span><b id="l-ev">–</b></div>
+    <div class="row"><span>Key buffer</span><b id="l-buf">–</b></div>
+    <div class="row"><span>Key spent</span><b id="l-sp">–</b></div>
+    <div class="muted">Sources: Open-Meteo (weather, every 60 s) and Wikimedia EventStreams (each live Wikipedia edit spends 256 key bits). Rain and cloud only affect the dashed rooftop laser link; the fibres are underground. <span id="l-at"></span></div>
   </section>
   <section id="qaoa" class="card" aria-label="Quantum optimisation" hidden>
     <h2>Relay placement: QAOA vs exact</h2>
