@@ -31,21 +31,23 @@
 
   const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  function fmt(kind, v) {
-    if (!v) return '<div class="ck-v na">not run</div>';
+  function fmt(kind, v, naText) {
+    if (!v) return '<div class="ck-v na">' + (naText || 'not run') + '</div>';
+    if (kind !== 'pass' && !(typeof v.m === 'number' && isFinite(v.m))) return '<div class="ck-v na">' + (naText || 'not run') + '</div>';
+    if (kind === 'pass' && !(isFinite(v.pass) && isFinite(v.total))) return '<div class="ck-v na">' + (naText || 'not run') + '</div>';
     if (kind === 'pass') return '<div class="ck-v">' + v.pass + ' / ' + v.total + '</div>';
     if (kind === 'pct') {
-      const sd = v.s != null && isFinite(v.s) ? '<small>± ' + (v.s * 100).toFixed(2) + '%</small>' : '';
+      const sd = typeof v.s === 'number' && isFinite(v.s) ? '<small>± ' + (v.s * 100).toFixed(2) + '%</small>' : '';
       return '<div class="ck-v">' + (v.m * 100).toFixed(2) + '%' + sd + '</div>';
     }
-    const sd = v.s != null && isFinite(v.s) ? '<small>± ' + v.s.toFixed(3) + '</small>' : '';
+    const sd = typeof v.s === 'number' && isFinite(v.s) ? '<small>± ' + v.s.toFixed(3) + '</small>' : '';
     return '<div class="ck-v">' + v.m.toFixed(3) + sd + '</div>';
   }
 
-  function column(title, src, vals, note) {
+  function column(title, src, vals, note, naText) {
     let h = '<div class="ck-col"><h3>' + esc(title) + '</h3><p class="ck-src">' + esc(src) + '</p>';
     ROWS.forEach(function (r) {
-      h += '<div class="ck-row"><span class="ck-k">' + esc(r[1]) + '</span>' + fmt(r[2], vals[r[0]]) + '</div>';
+      h += '<div class="ck-row"><span class="ck-k">' + esc(r[1]) + '</span>' + fmt(r[2], vals && vals[r[0]], naText) + '</div>';
     });
     if (note) h += '<p class="ck-note">' + esc(note) + '</p>';
     return h + '</div>';
@@ -77,14 +79,20 @@
 
   /* ---------- helpers for files ---------- */
   function get(url, asJson) {
-    if (typeof fetch !== 'function' || location.protocol === 'file:') return Promise.resolve(null);
-    return fetch(url, { cache: 'no-cache' }).then(function (r) {
-      if (!r.ok) return null;
-      return asJson ? r.json() : r.text();
-    }).catch(function () { return null; });
+    if (typeof fetch !== 'function' || typeof Promise !== 'function' || location.protocol === 'file:') return Promise.resolve(null);
+    try {
+      return fetch(url, { cache: 'no-cache' }).then(function (r) {
+        if (!r || !r.ok) return null;
+        return r.text().then(function (t) {
+          if (!t || /^\s*</.test(t)) return null; // empty file or an HTML error page
+          if (!asJson) return t;
+          try { return JSON.parse(t); } catch (e) { return null; }
+        });
+      }).catch(function (e) { if (window.console) console.warn('[checks] ' + url + ':', e); return null; });
+    } catch (e) { return Promise.resolve(null); }
   }
   function parseCSV(text) {
-    if (!text) return null;
+    if (!text || typeof text !== 'string') return null;
     const lines = text.split(/\r?\n/).filter(function (l) { return l.trim() && l.charAt(0) !== '#'; });
     if (lines.length < 2) return null;
     const head = lines[0].split(',').map(function (s) { return s.trim(); });
@@ -306,19 +314,25 @@
     setTimeout(function () {
       let js = null;
       try { js = computeJS(); } catch (err) { js = null; }
-      Promise.all([loadPython(), loadQiskit()]).then(function (r) {
-        const py = r[0], qk = r[1];
+      const soft = function (p) { return p.catch(function (e) { if (window.console) console.warn('[checks]', e); return null; }); };
+      const paint = function (py, qk) {
         const jsSrc = js ? 'Computed live in this tab with js/qkd.js: ' + RUNS + ' runs × ' + N.toLocaleString('en') + ' qubits, fixed seeds'
           : 'js/qkd.js did not load';
         let h = '<div class="ck-grid">';
         h += column('In your browser (JS)', jsSrc, js || {}, js ? 'Took ' + js.ms + ' ms. QRNG: ' + QRNG_BITS.toLocaleString('en') + ' bits, seed 7.' : '');
-        h += column('Python / NumPy', py.src, py, 'QRNG: 100,000 bits.');
-        h += column('Qiskit Aer circuits', qk.src, qk, (qk.sNo || qk.qrng) ? '' : 'E91 and QRNG rows: not run as circuits yet.');
+        h += py ? column('Python / NumPy', py.src, py, 'QRNG: 100,000 bits.') : column('Python / NumPy', 'results/*.csv not available', {}, '', 'not available');
+        h += qk ? column('Qiskit Aer circuits', qk.src, qk, (qk.sNo || qk.qrng) ? '' : 'E91 and QRNG rows: not run as circuits yet.') : column('Qiskit Aer circuits', 'results/qiskit not available', {}, '', 'not available');
         h += '</div>';
         h += '<p class="ck-theory">Theory: QBER 0%, 25% and 5%; S = 2√2 ≈ 2.828 and √2 ≈ 1.414; tests pass if p ≥ 0.01. Values are mean ± standard deviation over runs; rows read from qiskit_check.csv show ± standard error.</p>';
         root.innerHTML = h;
-        renderFigs(root, qk.svgs);
-      });
+        try { if (qk) renderFigs(root, qk.svgs); } catch (e) { if (window.console) console.warn('[checks] figures:', e); }
+      };
+      let lp, lq;
+      try { lp = soft(loadPython()); } catch (e) { lp = Promise.resolve(null); }
+      try { lq = soft(loadQiskit()); } catch (e) { lq = Promise.resolve(null); }
+      Promise.all([lp, lq]).then(function (r) {
+        try { paint(r[0], r[1]); } catch (e) { if (window.console) console.warn('[checks]', e); paint(null, null); }
+      }).catch(function (e) { if (window.console) console.warn('[checks]', e); try { paint(null, null); } catch (_) { /* ignore */ } });
     }, 30);
   }
 

@@ -6,6 +6,9 @@ import * as P from './physics.js';
 
 const QKD = window.QKD;
 const $ = (id) => document.getElementById(id);
+const setText = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+const setHTML = (id, v) => { const e = $(id); if (e) e.innerHTML = v; };
+const on = (id, ev, fn) => { const e = $(id); if (e) e.addEventListener(ev, fn); };
 const TICK_MS = 300;
 const BATCH = 256;            // qubits per link per tick
 const WINDOW_BITS = 2000;     // rolling QBER window (sifted bits)
@@ -140,7 +143,8 @@ function e2eBits() {
 
 async function sendCommand() {
   if (S.sending) return;
-  const box = $('packet'); box.hidden = false;
+  const box = $('packet'); if (!box) return;
+  box.hidden = false;
   const route = S.route;
   if (!route) {
     box.className = 'tw-packet held';
@@ -150,7 +154,7 @@ async function sendCommand() {
   const text = COMMANDS[S.cmd % COMMANDS.length];
   const need = QKD.textToBits(text).length;
   const have = e2eBits();
-  if (have < need) {
+  if (!(have >= need) || !need) {
     box.className = 'tw-packet held';
     box.innerHTML = `Building key… <span class="mono">${have}/${need} bits</span>`;
     return;
@@ -164,13 +168,14 @@ async function sendCommand() {
   const hex = QKD.bitsToHex(cipher);
   const path = [S.links[route[0]].from, ...route.map((i) => S.links[i].to)].map(short).join(' → ');
   box.className = 'tw-packet flying';
-  box.innerHTML = `<span class="tw-p-path">${path}</span><code class="tw-hex">${hex.match(/.{1,2}/g).join(' ')}</code><span class="tw-p-out">in flight…</span>`;
+  box.innerHTML = `<span class="tw-p-path">${path}</span><code class="tw-hex">${(String(hex).match(/.{1,2}/g) || []).join(' ')}</code><span class="tw-p-out">in flight…</span>`;
   S.sending = true; render();
   const arrive = () => {
     const plain = QKD.otpDecrypt(cipher, relay.recovered);
     const ok = relay.ok && plain === text;
     box.className = 'tw-packet ' + (ok ? 'done' : 'held');
-    box.querySelector('.tw-p-out').innerHTML = ok
+    const out = box.querySelector('.tw-p-out'); if (!out) { S.sending = false; render(); return; }
+    out.innerHTML = ok
       ? `<span class="tw-ok-mark" aria-hidden="true">✓</span> <b>${esc(plain)}</b> <span class="tw-at">at Final Assembly</span>`
       : `<b>Mismatch</b>`;
     S.sending = false; render();
@@ -194,14 +199,14 @@ function reset() {
   });
   S.links.forEach((L, i) => S.twin && safe(() => S.twin.setEve(i, false)));
   S.route = null; S.cmd = 0; S.sending = false;
-  $('packet').hidden = true;
+  const pk = $('packet'); if (pk) pk.hidden = true;
   tick();
 }
 function stripState(L) { return { index: L.index, id: L.id, from: L.from, to: L.to, lengthKm: L.lengthKm, curve: L.curve }; }
 
 function select(sel) {
   S.sel = sel;
-  $('card').hidden = !sel;
+  const card = $('card'); if (card) card.hidden = !sel;
   render();
 }
 
@@ -214,14 +219,14 @@ function toast(msg, kind) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.classList.remove('show'); }, 2600);
 }
-const pct = (q, d = 1) => (q * 100).toFixed(d) + '%';
-const fmtN = (n) => Math.round(n).toLocaleString('en-US');
+const pct = (q, d = 1) => (Number.isFinite(q) ? (q * 100).toFixed(d) + '%' : '–');
+const fmtN = (n) => (Number.isFinite(n) ? Math.round(n).toLocaleString('en-US') : '–');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const STATUS_WORD = { idle: 'Starting', ok: 'Secure', warn: 'Noisy', aborted: 'Key discarded' };
 const STATUS_ICON = { idle: '○', ok: '●', warn: '▲', aborted: '✕' };
 
 function buildLinkList() {
-  $('links').innerHTML = S.links.map((L, i) => `
+  setHTML('links', S.links.map((L, i) => `
     <li class="tw-link" data-i="${i}">
       <button type="button" class="tw-link-main" data-pick="${i}" aria-label="${L.id}: ${esc(nameOf(L.from))} to ${esc(nameOf(L.to))}">
         <span class="tw-lid mono">${L.id}</span>
@@ -230,14 +235,15 @@ function buildLinkList() {
         <span class="tw-lst"></span>
       </button>
       <button type="button" class="tw-evetog" data-eve="${i}" aria-pressed="false" title="Eve on ${L.id} (key ${i + 1})">Eve</button>
-    </li>`).join('');
-  $('legend').innerHTML = S.links.map((L, i) => `<i style="--c:${LINE_COLORS[i]}">${L.id}</i>`).join('');
+    </li>`).join(''));
+  setHTML('legend', S.links.map((L, i) => `<i style="--c:${LINE_COLORS[i]}">${L.id}</i>`).join(''));
 }
 
 function render() {
   // link list
+  const ul = $('links');
   S.links.forEach((L, i) => {
-    const li = $('links').children[i]; if (!li) return;
+    const li = ul && ul.children[i]; if (!li) return;
     li.dataset.st = L.status;
     li.classList.toggle('sel', S.sel && S.sel.type === 'link' && S.sel.index === i);
     li.classList.toggle('onroute', !!(S.route && S.route.includes(i)));
@@ -248,16 +254,16 @@ function render() {
   });
   // route chip
   const rc = $('route');
-  if (S.route) {
+  if (!rc) { /* no route chip */ } else if (S.route) {
     const p = [S.links[S.route[0]].from, ...S.route.map((i) => S.links[i].to)].map(short).join(' → ');
     rc.className = 'tw-route ok'; rc.textContent = `Route: ${p}`;
   } else { rc.className = 'tw-route bad'; rc.textContent = 'No secure route'; }
   // key info + send button
   const bits = e2eBits();
-  $('keyinfo').textContent = S.route ? `${fmtN(bits)} key bits` : 'held';
-  $('send').disabled = S.sending;
-  $('pause').textContent = S.paused ? 'Resume' : 'Pause';
-  $('pause').setAttribute('aria-pressed', S.paused);
+  setText('keyinfo', S.route ? `${fmtN(bits)} key bits` : 'held');
+  const sendBtn = $('send'); if (sendBtn) sendBtn.disabled = S.sending;
+  const pauseBtn = $('pause');
+  if (pauseBtn) { pauseBtn.textContent = S.paused ? 'Resume' : 'Pause'; pauseBtn.setAttribute('aria-pressed', S.paused); }
   renderCard();
   drawChart();
 }
@@ -270,16 +276,18 @@ function qbarHTML(q) {
 
 function renderCard() {
   const sel = S.sel; if (!sel) return;
-  const card = $('card'); card.hidden = false;
-  const eveBtn = $('card-eve');
+  const card = $('card'); if (!card) return;
+  card.hidden = false;
+  const eveBtn = $('card-eve') || document.createElement('button');
+  const st = $('card-status') || document.createElement('span');
   if (sel.type === 'link') {
     const L = S.links[sel.index]; if (!L) return;
     const r = P.rates(L, { noise: S.noise, eve: L.eve ? S.eveF : 0 });
-    $('card-kind').textContent = `Fibre ${L.id} · ${L.lengthKm} km`;
-    $('card-name').textContent = `${nameOf(L.from)} → ${nameOf(L.to)}`;
-    const st = $('card-status'); st.className = 'tw-status st-' + L.status;
+    setText('card-kind', `Fibre ${L.id} · ${L.lengthKm} km`);
+    setText('card-name', `${nameOf(L.from)} → ${nameOf(L.to)}`);
+    st.className = 'tw-status st-' + L.status;
     st.innerHTML = `<i aria-hidden="true">${STATUS_ICON[L.status]}</i>${STATUS_WORD[L.status]}${L.eve ? ' <span class="eve">· Eve tapping</span>' : ''}`;
-    $('card-body').innerHTML = `
+    setHTML('card-body', `
       <div class="tw-big"><b class="mono">${L.status === 'idle' ? '–' : pct(L.qber)}</b><span>QBER</span></div>
       ${qbarHTML(L.qber)}
       <dl class="tw-dl">
@@ -293,7 +301,7 @@ function renderCard() {
         <dt>Clicks</dt><dd>${(r.detections / 1e6).toFixed(1)} M/s</dd>
         <dt>Sifted</dt><dd>${P.fmtRate(r.sifted)}</dd>
         <dt>Secret key</dt><dd class="${r.aborted ? 'bad' : 'ok'}">${r.aborted ? 'none (abort)' : P.fmtRate(r.secret)}</dd>
-      </dl>`;
+      </dl>`);
     eveBtn.hidden = false;
     eveBtn.setAttribute('aria-pressed', L.eve);
     eveBtn.classList.toggle('on', L.eve);
@@ -301,15 +309,15 @@ function renderCard() {
   } else {
     const id = sel.id;
     const conn = S.links.filter((L) => L.from === id || L.to === id);
-    $('card-kind').textContent = ROLE[id] || 'Station';
-    $('card-name').textContent = nameOf(id);
+    setText('card-kind', ROLE[id] || 'Station');
+    setText('card-name', nameOf(id));
     const bad = conn.some((L) => L.status === 'aborted');
     const onRoute = S.route && S.route.some((i) => S.links[i].from === id || S.links[i].to === id);
-    const st = $('card-status'); st.className = 'tw-status ' + (onRoute ? 'st-ok' : bad ? 'st-aborted' : 'st-idle');
+    st.className = 'tw-status ' + (onRoute ? 'st-ok' : bad ? 'st-aborted' : 'st-idle');
     st.innerHTML = `<i aria-hidden="true">${onRoute ? '●' : bad ? '✕' : '○'}</i>${onRoute ? 'On the secure route' : bad ? 'Cut off' : 'Standby'}`;
-    $('card-body').innerHTML = `<ul class="tw-conn">${conn.map((L) => `
+    setHTML('card-body', `<ul class="tw-conn">${conn.map((L) => `
       <li data-st="${L.status}"><button type="button" data-pick="${L.index}"><span class="mono">${L.id}</span> ${esc(short(L.from))} → ${esc(short(L.to))}<b class="mono">${L.status === 'idle' ? '–' : pct(L.qber)}</b><i>${STATUS_ICON[L.status]}</i></button></li>`).join('')}</ul>
-      ${ROLE[id] === 'Trusted relay' ? '<p class="tw-sub">Relays XOR keys: it must be trusted.</p>' : ''}`;
+      ${ROLE[id] === 'Trusted relay' ? '<p class="tw-sub">Relays XOR keys: it must be trusted.</p>' : ''}`);
     eveBtn.hidden = true;
   }
 }
@@ -360,7 +368,7 @@ function hudLoop(now) {
   if (S.twin && now - S.lastHud > 500) {
     S.lastHud = now;
     const st = safe(() => S.twin.stats());
-    if (st) $('hud').textContent = `${st.fps ? Math.round(st.fps) + ' fps' : 'idle'} · ${fmtN(st.calls || 0)} calls · ${fmtK(st.triangles || 0)} tris`;
+    if (st) setText('hud', `${st.fps ? Math.round(st.fps) + ' fps' : 'idle'} · ${fmtN(st.calls || 0)} calls · ${fmtK(st.triangles || 0)} tris`);
   }
   requestAnimationFrame(hudLoop);
 }
@@ -370,24 +378,23 @@ const fmtK = (n) => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.rou
 function wire() {
   const noise = $('noise'), evef = $('evef');
   const upd = () => {
-    S.noise = +noise.value / 100; S.eveF = +evef.value / 100;
-    $('noise-out').textContent = (+noise.value).toFixed(1) + '%';
-    $('evef-out').textContent = evef.value + '%';
+    if (noise) { const v = +noise.value; if (Number.isFinite(v)) { S.noise = v / 100; setText('noise-out', v.toFixed(1) + '%'); } }
+    if (evef) { const v = +evef.value; if (Number.isFinite(v)) { S.eveF = v / 100; setText('evef-out', v + '%'); } }
     render();
   };
-  noise.addEventListener('input', upd); evef.addEventListener('input', upd); upd();
+  on('noise', 'input', upd); on('evef', 'input', upd); upd();
 
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-eve],[data-pick]'); if (!t) return;
     if (t.dataset.eve != null) setEve(+t.dataset.eve);
-    else { const i = +t.dataset.pick; select({ type: 'link', id: S.links[i].id, index: i }); if (S.twin) safe(() => S.twin.focus(S.links[i].id)); }
+    else { const i = +t.dataset.pick; if (!S.links[i]) return; select({ type: 'link', id: S.links[i].id, index: i }); if (S.twin) safe(() => S.twin.focus(S.links[i].id)); }
   });
-  $('send').addEventListener('click', () => sendCommand());
-  $('pause').addEventListener('click', () => { S.paused = !S.paused; render(); });
-  $('reset').addEventListener('click', reset);
-  $('card-x').addEventListener('click', () => select(null));
-  $('card-eve').addEventListener('click', () => { if (S.sel && S.sel.type === 'link') setEve(S.sel.index); });
-  $('card-focus').addEventListener('click', () => { if (S.sel && S.twin) safe(() => S.twin.focus(S.sel.id)); });
+  on('send', 'click', () => { sendCommand().catch((e) => console.warn('[twin] send failed', e)); });
+  on('pause', 'click', () => { S.paused = !S.paused; render(); });
+  on('reset', 'click', reset);
+  on('card-x', 'click', () => select(null));
+  on('card-eve', 'click', () => { if (S.sel && S.sel.type === 'link') setEve(S.sel.index); });
+  on('card-focus', 'click', () => { if (S.sel && S.twin) safe(() => S.twin.focus(S.sel.id)); });
 
   document.addEventListener('keydown', (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -397,12 +404,12 @@ function wire() {
     else if (e.key === ' ' || e.code === 'Space') {
       // Space always sends (a demo shortcut); the Send button itself and links/summary keep their native Space
       if (e.target.id === 'send' || tag === 'SUMMARY' || tag === 'A') return;
-      e.preventDefault(); sendCommand();
+      e.preventDefault(); sendCommand().catch((err) => console.warn('[twin] send failed', err));
     } else if (e.key === 'Escape') select(null);
   });
 
-  $('sources').innerHTML = P.SOURCES.map((s) => `<li><b>${esc(s.label)}:</b> ${esc(s.value)}. <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.cite)}</a></li>`).join('');
-  $('assumptions').innerHTML = P.ASSUMPTIONS.map((a) => `<li>${esc(a)}</li>`).join('');
+  setHTML('sources', (P.SOURCES || []).map((s) => `<li><b>${esc(s.label)}:</b> ${esc(s.value)}. <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.cite)}</a></li>`).join(''));
+  setHTML('assumptions', (P.ASSUMPTIONS || []).map((a) => `<li>${esc(a)}</li>`).join(''));
 
   const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const applyRM = () => { S.reduced = !!(mq && mq.matches); if (S.twin) safe(() => S.twin.setReducedMotion(S.reduced)); };
@@ -411,11 +418,26 @@ function wire() {
   window.addEventListener('resize', () => { setupChart(); drawChart(); });
 }
 
+function hasWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl')));
+  } catch (e) { return false; }
+}
+
+function showFallback(msg) {
+  const fb = $('fallback'); if (fb) fb.hidden = false;
+  if (msg) setText('fallback-msg', msg);
+  const hud = $('hud'); if (hud) hud.hidden = true;
+  const ld = $('loading'); if (ld) ld.hidden = true;
+  document.body.classList.add('no3d');
+}
+
 async function boot() {
   S.links = LINKS_DEFAULT.map(freshLink);
-  buildLinkList(); wire(); setupChart(); render();
+  safe(buildLinkList); safe(wire); safe(setupChart); safe(render);
   startLoop();
-  tick();
+  safe(tick);
   try {
     const { createTwin } = await import('./scene.js');
     const twin = await createTwin($('stage'));
@@ -437,17 +459,19 @@ async function boot() {
     requestAnimationFrame(hudLoop);
   } catch (e) {
     console.warn('[twin] 3D view unavailable:', e);
-    $('fallback').hidden = false;
-    $('hud').hidden = true;
-    document.body.classList.add('no3d');
+    S.twin = null;
+    showFallback(hasWebGL() ? 'The 3D view could not start here. The simulation still runs: the numbers on the left are live.' : '');
   } finally {
-    $('loading').hidden = true;
+    const ld = $('loading'); if (ld) ld.hidden = true;
   }
-  render();
+  safe(render);
 }
 
 // small hook for tests and the console
 window.__twinApp = { S, tick, setEve, sendCommand, reset, select, pickRoute, P };
 
-if (!QKD) { document.body.insertAdjacentHTML('afterbegin', '<p class="tw-fallback">Could not load js/qkd.js.</p>'); }
-else boot();
+if (!QKD) {
+  showFallback('Could not load js/qkd.js, so the simulation cannot run.');
+} else {
+  boot().catch((e) => { console.warn('[twin] boot failed', e); showFallback(); });
+}

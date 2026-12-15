@@ -524,18 +524,32 @@ function build(THREE, host, renderer, Q, fallback) {
   /* ---------- loop (wake/tick: runs only while visible) ---------- */
   const S = { raf: 0, last: 0, t: 0, onScreen: true };
   const canRun = () => S.onScreen && !document.hidden;
+  let dead = false;
+  function bail(e) {
+    // runtime failure: stop the loop and put the static SVG back
+    dead = true; if (S.raf) cancelAnimationFrame(S.raf); S.raf = 0;
+    try { renderer.dispose(); } catch (_) { /* ignore */ }
+    if (canvas.parentNode) canvas.remove();
+    if (ui.parentNode) ui.remove();
+    if (fallback && !fallback.isConnected) host.appendChild(fallback);
+    if (window.console) console.warn('hero3d fallback:', e);
+  }
   function tick(now) {
     S.raf = 0;
-    const dt = Math.min(0.05, Math.max(0, (now - S.last) / 1000));
-    S.last = now; S.t += dt;
-    step(dt);
-    placeCamera(S.t);
-    writePhotons();
-    renderer.render(scene, camera);
+    if (dead) return;
+    try {
+      const dt = Math.min(0.05, Math.max(0, (now - S.last) / 1000));
+      S.last = now; S.t += dt;
+      step(dt);
+      placeCamera(S.t);
+      writePhotons();
+      renderer.render(scene, camera);
+    } catch (e) { bail(e); return; }
     if (canRun()) S.raf = requestAnimationFrame(tick);
   }
   function wake() {
-    if (reduced) { staticFrame(); return; }
+    if (dead) return;
+    if (reduced) { try { staticFrame(); } catch (e) { bail(e); } return; }
     if (!S.raf && canRun()) { S.last = performance.now(); S.raf = requestAnimationFrame(tick); }
   }
 
@@ -572,7 +586,7 @@ function build(THREE, host, renderer, Q, fallback) {
 }
 
 function init() {
-  document.querySelectorAll('[data-hero3d]').forEach((h) => { mount(h).catch(() => {}); });
+  document.querySelectorAll('[data-hero3d]').forEach((h) => { mount(h).catch((e) => { if (window.console) console.warn('hero3d:', e); try { if (!h.querySelector('svg[data-hero3d-fallback]') && !h.querySelector('canvas')) drawFallback(h); } catch (_) { /* ignore */ } }); });
 }
 
 if (typeof document !== 'undefined') {

@@ -26,7 +26,8 @@
   const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
   const eout = (x) => 1 - Math.pow(1 - x, 3);
   const lerp = (a, b, x) => a + (b - a) * x;
-  const pct = (v, d) => (v * 100).toFixed(d == null ? 1 : d) + '%';
+  const fx = (v, d) => (typeof v === 'number' && isFinite(v) ? v.toFixed(d) : '\u2013');
+  const pct = (v, d) => (typeof v === 'number' && isFinite(v) ? (v * 100).toFixed(d == null ? 1 : d) + '%' : '\u2013');
   // Polarisation angle in degrees for a BB84 bit in a basis: + gives 0/90, x gives 45/135.
   const polAngle = (basis, bit) => basis * 45 + bit * 90;
 
@@ -497,13 +498,13 @@
         text(g, 'classical limit 2', GX(2), gy + 32, { font: sans(11, 600), c: C.ink, a: 'center' });
         line(g, GX(2 * Math.SQRT2), gy - 16, GX(2 * Math.SQRT2), gy + 16, C.cob, 1.2);
         text(g, '2\u221a2', GX(2 * Math.SQRT2), gy + 32, { font: mono(11), c: C.cob, a: 'center' });
-        text(g, 'S = ' + S.toFixed(3), gl, gy - 26, { font: mono(small ? 15 : 18, 600), c: col });
+        text(g, 'S = ' + fx(S, 3), gl, gy - 26, { font: mono(small ? 15 : 18, 600), c: col });
         text(g, 'pairs ' + cur.n, gr, gy - 26, { font: mono(12), c: C.soft, a: 'right' });
       },
       cap(run, t, o) {
         const j = clamp(Math.floor(t / run.step), 0, STEPS - 1), S = Math.abs(run.pts[j].S);
         const v = S > 2 ? '<b style="color:#1f45d6">above 2: entanglement intact</b>' : '<b style="color:#d9401e">not above 2: pairs were disturbed</b>';
-        return (o.eve ? 'Eve on \u00b7 ' : '') + 'pairs ' + run.pts[j].n + ' \u00b7 S = <b>' + S.toFixed(3) + '</b> \u00b7 ' + v;
+        return (o.eve ? 'Eve on \u00b7 ' : '') + 'pairs ' + run.pts[j].n + ' \u00b7 S = <b>' + fx(S, 3) + '</b> \u00b7 ' + v;
       },
     };
   };
@@ -605,7 +606,7 @@
           const y = ty + i * lh;
           text(g, ts.pass ? '\u2713' : '\u2717', 14, y, { font: mono(12, 700), c: ts.pass ? C.ok : C.bad });
           text(g, SHORT[i], 30, y, { font: sans(small ? 11 : 12, 600), c: C.ink });
-          text(g, 'p=' + ts.p.toFixed(3), ow + 8, y, { font: mono(small ? 10 : 11), c: ts.pass ? C.grey : C.bad, a: 'right' });
+          text(g, 'p=' + fx(ts.p, 3), ow + 8, y, { font: mono(small ? 10 : 11), c: ts.pass ? C.grey : C.bad, a: 'right' });
           g.globalAlpha = 1;
         });
       },
