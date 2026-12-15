@@ -1,0 +1,104 @@
+/* QKD demonstrator. Palette from the team's Lattice project:
+   cobalt = the quantum channel / honest parties, vermilion = Eve and attacks. */
+:root {
+  --bg: #ffffff; --zone: #f3f5fa; --ink: #111318; --ink-2: #5b6170; --ink-3: #8a90a0; --line: #e3e6ee;
+  --eve: #d9401e; --eve-wash: #fbe9e4; --q: #1f45d6; --q-wash: #e8edfc; --ok: #12804b; --bad: #c62828; --amber: #b7791f;
+  --head: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--head); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin: 0 0 .5em; }
+h1 { font-size: clamp(30px, 4.5vw, 52px); }
+h2 { font-size: clamp(24px, 3vw, 34px); }
+h3 { font-size: 19px; }
+p { margin: 0 0 .8em; max-width: 75ch; }
+.small { font-size: 14px; color: var(--ink-2); }
+.mono, .num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: .92em; }
+.q { color: var(--q); } .eve { color: var(--eve); } .ok { color: var(--ok); } .bad { color: var(--bad); }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: max(4vw, 14px); }
+
+/* top bar + tabs */
+.topbar { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; gap: 18px; min-height: 58px; flex-wrap: wrap; }
+.brand { font-family: var(--head); font-weight: 600; white-space: nowrap; }
+.brand b { color: var(--q); font-weight: 600; } .brand i { color: var(--eve); font-style: normal; }
+.tabs { display: flex; gap: 4px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+.tabs button { font: 500 14px var(--body); border: 0; background: none; padding: 8px 12px; border-radius: 8px; color: var(--ink-2); cursor: pointer; white-space: nowrap; }
+.tabs button span { font-family: var(--mono); color: var(--ink-3); margin-right: 6px; }
+.tabs button[aria-selected="true"] { background: var(--q-wash); color: var(--q); }
+.simbadge { font: 600 11.5px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--amber); border: 1px solid currentColor; border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+
+.hero { padding-block: 34px 10px; }
+.hero p { color: var(--ink-2); font-size: 17px; }
+section.panel { display: none; padding-block: 18px 60px; }
+section.panel.active { display: block; }
+.meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; margin: 10px 0 22px; }
+.meta div { background: var(--zone); border-radius: var(--r); padding: 10px 14px; font-size: 14px; }
+.meta b { display: block; font-family: var(--head); font-size: 13px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; background: var(--zone); padding: 14px 16px; border-radius: var(--r); margin-bottom: 16px; }
+.controls label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.controls input[type=range] { width: 170px; accent-color: var(--q); }
+.controls input[type=range].evesl { accent-color: var(--eve); }
+.controls input[type=number], .controls select, textarea, input[type=text] { font: 14px var(--mono); padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.controls input[type=number] { width: 96px; }
+.controls output { font-family: var(--mono); color: var(--ink); }
+button.btn { font: 600 14px var(--body); border: 1px solid var(--ink); background: var(--ink); color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button.btn.ghost { background: #fff; color: var(--ink); }
+button.btn:disabled { opacity: .4; cursor: default; }
+
+/* flow strip */
+.flow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
+.flow li { font-size: 13px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--ink-3); }
+.flow li.done { border-color: var(--q); color: var(--q); }
+.flow li.now { background: var(--q); color: #fff; border-color: var(--q); }
+.flow li.eve.done, .flow li.eve.now { border-color: var(--eve); }
+.flow li.eve.now { background: var(--eve); }
+.explain { border-left: 3px solid var(--q); padding: 6px 12px; margin: 0 0 14px; background: var(--q-wash); border-radius: 0 8px 8px 0; font-size: 15px; }
+
+/* qubit table */
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: center; white-space: nowrap; }
+th { font: 600 12px var(--body); color: var(--ink-2); background: var(--zone); position: sticky; top: 0; }
+td.l, th.l { text-align: left; }
+table.qt td { font-family: var(--mono); }
+table.qt tr.drop td { opacity: .35; }
+table.qt tr.err td { background: var(--eve-wash); }
+table.qt .hide { visibility: hidden; }
+.pol { display: inline-block; width: 18px; text-align: center; font-weight: 700; color: var(--q); }
+.pol.e { color: var(--eve); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 22px; align-items: start; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 14px 0; }
+.stat { background: var(--zone); border-radius: var(--r); padding: 10px 12px; }
+.stat b { display: block; font: 600 24px var(--mono); }
+.stat span { font-size: 12.5px; color: var(--ink-2); }
+.verdict { font-weight: 600; padding: 8px 12px; border-radius: 8px; display: inline-block; }
+.verdict.ok { background: #e6f4ec; } .verdict.bad { background: #fbeaea; }
+canvas.chart { width: 100%; height: 340px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--ink-2); margin: 6px 0; }
+.legend i { display: inline-block; width: 18px; height: 3px; vertical-align: middle; margin-right: 6px; }
+.keybits { font: 12.5px/1.5 var(--mono); word-break: break-all; background: var(--zone); padding: 8px 10px; border-radius: 8px; max-height: 120px; overflow: auto; }
+.keybits .x { color: var(--eve); font-weight: 700; text-decoration: underline; }
+textarea { width: 100%; min-height: 70px; }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+.steps > li { counter-increment: s; position: relative; padding: 8px 0 10px 36px; border-bottom: 1px solid var(--line); }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--q); color: #fff; font: 600 13px/24px var(--mono); text-align: center; }
+.steps > li.fail::before { background: var(--bad); }
+svg.net text { font: 600 13px var(--body); }
+svg.net .link { stroke-width: 5; cursor: pointer; }
+.gauge { height: 26px; border-radius: 6px; background: var(--zone); position: relative; margin: 8px 0 22px; }
+.gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--q); }
+.gauge .mark { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); }
+.gauge .mark span { position: absolute; top: 30px; transform: translateX(-50%); font: 11px var(--mono); white-space: nowrap; color: var(--ink-2); }
+.bitimg { image-rendering: pixelated; width: 100%; max-width: 400px; border: 1px solid var(--line); border-radius: 6px; }
+footer { border-top: 1px solid var(--line); padding: 20px 0 40px; color: var(--ink-2); font-size: 14px; }
+details { margin: 10px 0; } summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } .controls input[type=range] { width: 130px; } }
