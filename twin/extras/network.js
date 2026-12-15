@@ -126,7 +126,7 @@ export function install(api) {
       leds.push({ link: L, pos: loc(x, 2.35, 0.77), quat: rot.clone() });
     });
     const lab = label(360, 150, 0.05);
-    lab.sp.position.copy(loc(0, 4.6, 0)); add(lab.sp);
+    lab.sp.position.copy(loc(0, 4.6, 0)); lab.sp.visible = false; add(lab.sp); // shown only when a link here is not secure
     relays.push({ id, links: here, lab });
   }
 
@@ -217,6 +217,7 @@ export function install(api) {
   }
   const statusHex = (s) => (s === 'ok' ? HEX.ok : s === 'aborted' ? HEX.bad : s === 'warn' ? HEX.warn : HEX.cap);
   function drawRelay(R) {
+    R.lab.sp.visible = R.links.some((L) => L.state && (L.state.status === 'aborted' || L.state.status === 'warn' || L.eve));
     const rows = R.links.map((L) => [L.id, L.state.status || 'idle']);
     const key = rows.map((r) => r.join(':')).join('|');
     if (key === R.lab.key) return false;
