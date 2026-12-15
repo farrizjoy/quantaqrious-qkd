@@ -9,7 +9,7 @@ import { OrbitControls } from 'three/addons/OrbitControls.js';
 import { mergeGeometries } from 'three/addons/BufferGeometryUtils.js';
 
 const $ = (id) => document.getElementById(id);
-const status = (t) => { const s = $('status'); if (t == null) s.hidden = true; else { s.hidden = false; s.textContent = t; } };
+const status = (t) => { const s = $('status'); if (t == null) { s.hidden = true; s.style.display = 'none'; } else { s.hidden = false; s.style.display = ''; s.textContent = t; } };
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const TILE = 500, LOD_FAR = 2600;
 const M_LON = 111320 * Math.cos(13.0625 * Math.PI / 180), M_LAT = 110950;
