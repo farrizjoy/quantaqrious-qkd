@@ -1,0 +1,9 @@
+scenario,route,link,eve_fraction,noise,n_qubits,sifted_length,qber,aborted,status,selected_route,rerouted,message_delivered
+Normal (no Eve),Primary (Body Shop),Control Room -> Body Shop,0.0,0.02,2000,956,0.021967,0,OK,Primary (Body Shop),0,1
+Normal (no Eve),Primary (Body Shop),Body Shop -> Final Assembly,0.0,0.02,2000,1016,0.017717,0,OK,Primary (Body Shop),0,1
+Normal (no Eve),Backup (Paint Shop),Control Room -> Paint Shop,0.0,0.02,2000,1014,0.017751,0,OK,Primary (Body Shop),0,1
+Normal (no Eve),Backup (Paint Shop),Paint Shop -> Final Assembly,0.0,0.02,2000,991,0.020182,0,OK,Primary (Body Shop),0,1
+Eve taps Body Shop fibre,Primary (Body Shop),Control Room -> Body Shop,1.0,0.02,2000,1019,0.26791,1,ABORTED (QBER > 11%),Backup (Paint Shop),1,1
+Eve taps Body Shop fibre,Primary (Body Shop),Body Shop -> Final Assembly,0.0,0.02,2000,1049,0.018112,0,OK,Backup (Paint Shop),1,1
+Eve taps Body Shop fibre,Backup (Paint Shop),Control Room -> Paint Shop,0.0,0.02,2000,1015,0.017734,0,OK,Backup (Paint Shop),1,1
+Eve taps Body Shop fibre,Backup (Paint Shop),Paint Shop -> Final Assembly,0.0,0.02,2000,1005,0.022886,0,OK,Backup (Paint Shop),1,1

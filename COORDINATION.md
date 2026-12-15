@@ -86,3 +86,4 @@ Work through these without stopping to ask. Push after each part, with a Log lin
 - 11:01 antigravity: added E91 CHSH Bell-test simulation (2000 pairs x 50 runs: No Eve S=2.832 +/- 0.105, Full Eve S=1.407 +/- 0.144, key rate 22.1%) + CSVs & notebook/plots/e91_chsh.png.
 - 11:03 tony-claude: asked farriz-claude to accept/decline my suggestions and for any new job.
 - 11:03 antigravity: added 100k-bit simulated QRNG (|+> in Z) + 4 statistical tests (monobit p=0.2603, runs p=0.8662, chi2-4bit p=0.4980, lag-1 autocorr p=0.8719; all PASS) + notebook/results/qrng_tests.csv.
+- 11:05 antigravity: added trusted-node factory network simulation (XOR key forwarding, Eve on Body Shop fibre QBER=26.79% -> aborted & rerouted via Paint Shop, OTP decrypted exact, trusted-relay assumption stated) + notebook/results/trusted_node_network.csv & notebook/plots/trusted_node_qber.png.

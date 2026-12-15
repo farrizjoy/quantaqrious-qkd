@@ -681,6 +681,222 @@ def print_qrng_tests(rows: list[dict]) -> None:
     print("-" * 88)
 
 
+def _text_to_bits(text: str) -> np.ndarray:
+    """Convert an ASCII/UTF-8 string into an array of 0/1 bits."""
+    raw_bytes = np.frombuffer(text.encode("utf-8"), dtype=np.uint8)
+    return np.unpackbits(raw_bytes).astype(np.int8)
+
+
+def _bits_to_text(bits: np.ndarray) -> str:
+    """Convert an array of 0/1 bits (multiple of 8) back into a UTF-8 string."""
+    packed = np.packbits(bits.astype(np.uint8))
+    return bytes(packed.tolist()).decode("utf-8", errors="replace")
+
+
+def simulate_trusted_node_network(
+    command: str = "LINE-A: TORQUE=42Nm; START ASSEMBLY",
+    n_qubits_per_link: int = 2000,
+    link_noise: float = 0.02,
+    eve_on_body_shop: bool = True,
+    seed: int = DEFAULT_SEED,
+) -> dict:
+    """
+    Simulate a factory trusted-node QKD network with two 2-hop relay routes:
+      - Primary route: Control Room -> Body Shop relay -> Final Assembly
+      - Backup route:  Control Room -> Paint Shop relay -> Final Assembly
+
+    On each link we run BB84 and check whether QBER <= 11%. If a link passes,
+    small channel errors (~2%) are reconciled (ideal error correction) so both
+    ends hold a matching key. At the relay, the node XOR-forwards the key:
+      mask = k1 XOR k2  (sent publicly)
+      Final Assembly recovers k1 = mask XOR k2 = (k1 XOR k2) XOR k2.
+    Control Room then encrypts `command` with k1 (one-time pad).
+
+    TRUSTED-RELAY ASSUMPTION (plain language):
+    Because the relay holds both k1 and k2 in plaintext to compute k1 XOR k2,
+    the relay room itself must be physically trusted and secure. Quantum physics
+    protects the optical fibres between rooms against eavesdroppers like Eve,
+    not a compromised relay node.
+    """
+    msg_bits = _text_to_bits(command)
+    key_len = int(msg_bits.size)
+
+    # Define the 4 fibre links in the factory digital twin.
+    link_specs = [
+        ("Primary (Body Shop)", "Control Room -> Body Shop", 1.0 if eve_on_body_shop else 0.0),
+        ("Primary (Body Shop)", "Body Shop -> Final Assembly", 0.0),
+        ("Backup (Paint Shop)", "Control Room -> Paint Shop", 0.0),
+        ("Backup (Paint Shop)", "Paint Shop -> Final Assembly", 0.0),
+    ]
+
+    link_results: list[dict] = []
+    route_keys: dict[str, list[np.ndarray | None]] = {
+        "Primary (Body Shop)": [],
+        "Backup (Paint Shop)": [],
+    }
+    route_ok: dict[str, bool] = {
+        "Primary (Body Shop)": True,
+        "Backup (Paint Shop)": True,
+    }
+
+    for idx, (route_name, link_name, eve_f) in enumerate(link_specs):
+        link_rng = np.random.default_rng([seed, 600, int(eve_on_body_shop), idx])
+        res = simulate_bb84(
+            n_qubits=n_qubits_per_link,
+            eve_fraction=eve_f,
+            noise=link_noise,
+            seed=link_rng,
+        )
+        aborted = res["aborted"] or (res["sifted_length"] < key_len)
+        status = "ABORTED (QBER > 11%)" if aborted else "OK"
+
+        if aborted:
+            route_ok[route_name] = False
+            route_keys[route_name].append(None)
+        else:
+            # Ideal error reconciliation on links that passed the 11% QBER check:
+            # both link endpoints now share the clean key slice of length `key_len`.
+            route_keys[route_name].append(res["alice_sifted"][:key_len].copy())
+
+        link_results.append(
+            {
+                "scenario": "Eve taps Body Shop fibre" if eve_on_body_shop else "Normal (no Eve)",
+                "route": route_name,
+                "link": link_name,
+                "eve_fraction": eve_f,
+                "noise": link_noise,
+                "n_qubits": n_qubits_per_link,
+                "sifted_length": res["sifted_length"],
+                "qber": round(res["qber"], 6),
+                "aborted": int(aborted),
+                "status": status,
+            }
+        )
+
+    # Choose the primary route if both hops are safe; otherwise re-route via Paint Shop.
+    selected_route = None
+    if route_ok["Primary (Body Shop)"]:
+        selected_route = "Primary (Body Shop)"
+    elif route_ok["Backup (Paint Shop)"]:
+        selected_route = "Backup (Paint Shop)"
+
+    rerouted = bool(not route_ok["Primary (Body Shop)"] and selected_route == "Backup (Paint Shop)")
+
+    if selected_route is not None:
+        k1, k2 = route_keys[selected_route]
+        assert k1 is not None and k2 is not None
+        # Trusted relay broadcasts mask = k1 XOR k2 publicly; Final Assembly recovers k1.
+        xor_mask = np.bitwise_xor(k1, k2)
+        recovered_k1 = np.bitwise_xor(xor_mask, k2)
+        # Control Room encrypts the command with one-time pad k1; Final Assembly decrypts.
+        ciphertext = np.bitwise_xor(msg_bits, k1)
+        decrypted_bits = np.bitwise_xor(ciphertext, recovered_k1)
+        decrypted_command = _bits_to_text(decrypted_bits)
+        delivered_exact = bool(decrypted_command == command and np.array_equal(k1, recovered_k1))
+    else:
+        decrypted_command = ""
+        delivered_exact = False
+
+    for row in link_results:
+        row["selected_route"] = selected_route or "NONE"
+        row["rerouted"] = int(rerouted)
+        row["message_delivered"] = int(delivered_exact)
+
+    return {
+        "scenario": "Eve taps Body Shop fibre" if eve_on_body_shop else "Normal (no Eve)",
+        "command": command,
+        "key_bits_used": key_len,
+        "links": link_results,
+        "selected_route": selected_route,
+        "rerouted": rerouted,
+        "decrypted_command": decrypted_command,
+        "delivered_exact": delivered_exact,
+        "trusted_relay_assumption": (
+            "The relay node (Body Shop or Paint Shop) holds both hop keys k1 and k2 "
+            "in plaintext to compute k1 XOR k2, so the relay itself must be physically "
+            "trusted; QKD protects the optical fibres between nodes against eavesdropping."
+        ),
+    }
+
+
+def print_trusted_node_report(normal_res: dict, attack_res: dict) -> None:
+    """Print the factory trusted-node network link QBERs, rerouting, and assumption."""
+    print("\nTrusted-Node Factory Network Simulation (2% link noise, 2,000 qubits/link)")
+    print("-" * 92)
+    print(f"{'Scenario':25s} | {'Link':30s} | {'QBER':>7s} | {'Status'}")
+    print("-" * 92)
+    for res in (normal_res, attack_res):
+        for link in res["links"]:
+            print(
+                f"{link['scenario']:25s} | {link['link']:30s} | "
+                f"{link['qber']*100:6.2f}% | {link['status']}"
+            )
+        print(
+            f"  -> Route selected: {res['selected_route']} | "
+            f"Rerouted: {'YES' if res['rerouted'] else 'NO'} | "
+            f"Command decrypted exactly: {'YES' if res['delivered_exact'] else 'NO'} "
+            f"(\"{res['decrypted_command']}\")"
+        )
+        print("-" * 92)
+    print(f"Trusted-relay assumption: {attack_res['trusted_relay_assumption']}")
+
+
+def plot_trusted_node_qber(attack_res: dict, output_path: Path) -> None:
+    """
+    Save a horizontal bar chart showing QBER on each factory fibre link when Eve
+    taps the Body Shop link (>11% -> aborted) vs the safe Paint Shop reroute (<11%).
+    """
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    links = attack_res["links"]
+    labels = [r["link"] for r in links]
+    qbers = [r["qber"] * 100 for r in links]
+    colors = [COLOR_EVE if r["aborted"] else COLOR_HONEST for r in links]
+
+    fig, ax = plt.subplots(figsize=(8.6, 4.4), dpi=200)
+    fig.patch.set_facecolor("#ffffff")
+    _style_axes(ax)
+
+    y_pos = np.arange(len(labels))
+    bars = ax.barh(y_pos, qbers, color=colors, height=0.55)
+    ax.axvline(
+        QBER_ABORT_THRESHOLD * 100,
+        color=COLOR_MUTED,
+        linestyle="--",
+        linewidth=1.6,
+        label="11% QBER abort threshold",
+    )
+
+    for bar, r in zip(bars, links):
+        tag = "ABORT (Eve detected)" if r["aborted"] else "OK"
+        ax.text(
+            bar.get_width() + 0.6,
+            bar.get_y() + bar.get_height() / 2.0,
+            f"{r['qber']*100:.2f}% — {tag}",
+            va="center",
+            color=COLOR_EVE if r["aborted"] else COLOR_TEXT,
+            fontsize=9.5,
+            fontweight="bold" if r["aborted"] else "normal",
+        )
+
+    ax.set_yticks(y_pos)
+    ax.set_yticklabels(labels, fontsize=10)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 46)
+    ax.set_xlabel("Link QBER (%)", color=COLOR_TEXT, fontsize=11)
+    ax.set_title(
+        "Trusted-Node Factory Simulation: Eve Tap Triggers Paint Shop Reroute",
+        color=COLOR_TEXT,
+        fontsize=11.5,
+        fontweight="bold",
+        pad=12,
+    )
+    ax.legend(loc="lower right", frameon=True, facecolor="#ffffff", edgecolor=COLOR_GRID, fontsize=9.5)
+
+    fig.tight_layout()
+    fig.savefig(output_path, dpi=200)
+    plt.close(fig)
+
+
 def run_bb84_vs_b92_comparison(
     n_qubits: int = DEFAULT_N_QUBITS,
     n_runs: int = DEFAULT_N_RUNS,
@@ -1323,6 +1539,13 @@ def main() -> None:
     _, qrng_rows = run_qrng_tests()
     print_qrng_tests(qrng_rows)
     save_csv(qrng_rows, results_dir / "qrng_tests.csv")
+
+    # 7. Trusted-node factory network (XOR key forwarding + automatic reroute on Eve).
+    tn_normal = simulate_trusted_node_network(eve_on_body_shop=False)
+    tn_attack = simulate_trusted_node_network(eve_on_body_shop=True)
+    print_trusted_node_report(tn_normal, tn_attack)
+    save_csv(tn_normal["links"] + tn_attack["links"], results_dir / "trusted_node_network.csv")
+    plot_trusted_node_qber(tn_attack, plots_dir / "trusted_node_qber.png")
 
     print(f"\nSaved raw and summary CSVs to: {results_dir}")
     print(f"Saved PNG plots to:            {plots_dir}")
