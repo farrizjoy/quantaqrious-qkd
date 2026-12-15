@@ -56,7 +56,7 @@ async function boot() {
   // ground
   const [s, w, n, e] = meta.bbox;
   const gw = (e - w) * M_LON, gh = (n - s) * M_LAT;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw + 400, gh + 400), new THREE.MeshBasicMaterial({ color: 0xf3f5fa }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(gw + 400, gh + 400), new THREE.MeshBasicMaterial({ color: 0xd9d5c7 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.5; scene.add(ground);
 
   const TYPE = { residential: 0xe8dcc8, house: 0xe8dcc8, apartments: 0xdfd0b6, commercial: 0xc9d4f4, retail: 0xc9d4f4, office: 0xb8c6f0, industrial: 0xd4cbd8, warehouse: 0xd4cbd8, school: 0xcfe3d4, university: 0xcfe3d4, college: 0xcfe3d4, hospital: 0xf2cfcf, religious: 0xf0e0b0, temple: 0xf0e0b0, church: 0xf0e0b0, mosque: 0xf0e0b0, government: 0xd8dde8, train_station: 0xd9cdf2 };
@@ -144,7 +144,14 @@ async function boot() {
   const ROADCOL = { trunk: 0x8a90a0, primary: 0x8a90a0, secondary: 0xa6acba, tertiary: 0xbfc4d0, residential: 0xd3d8e2 };
   const byKind = {};
   for (const r of R.roads) (byKind[r.k] = byKind[r.k] || []).push(r.p);
-  for (const k in byKind) scene.add(lines(byKind[k], ROADCOL[k] || 0xd3d8e2, 0.6));
+  let roads3dOk = false;
+  try {
+    const rm = await import('./roads3d.js?v=0800');
+    const sig = await fetch('results/osm/signals.json?v=0800').then((r) => r.ok ? r.json() : { signals: [] }).catch(() => ({ signals: [] }));
+    const roads3d = rm.buildRoads(THREE, R.roads, sig.signals || []);
+    scene.add(roads3d); roads3dOk = true; window.__roads3d = roads3d.userData.stats;
+  } catch (e) { console.warn('3d roads off', e); }
+  for (const k in byKind) { const ls = lines(byKind[k], ROADCOL[k] || 0xd3d8e2, 0.6); if (roads3dOk) ls.visible = false; scene.add(ls); }
   // real rail networks from OSM: Chennai Metro (subway) and suburban/MRTS rail, each its own colour
   const metro = RL.rail.filter((r) => r.k === 'subway'), sub = RL.rail.filter((r) => r.k !== 'subway');
   scene.add(lines(sub.map((r) => r.p), 0x5b6170, 1.2));
