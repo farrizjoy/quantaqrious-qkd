@@ -255,6 +255,10 @@
 
   /* ---------- circuit diagrams ---------- */
   const SVG_CANDIDATES = [
+    ['results/qiskit/bb84_z0.svg', 'BB84 |0⟩: Z basis, bit 0, Bob measures in Z'],
+    ['results/qiskit/bb84_z1.svg', 'BB84 |1⟩: Z basis, bit 1 (X gate)'],
+    ['results/qiskit/bb84_x0.svg', 'BB84 |+⟩: X basis, bit 0 (H, then H to measure)'],
+    ['results/qiskit/bb84_x1.svg', 'BB84 |−⟩: X basis, bit 1 (X, H, then H to measure)'],
     ['results/qiskit/bb84_circuit.svg', 'BB84: Alice prepares, Bob measures'],
     ['results/qiskit/bb84_eve_circuit.svg', 'BB84 with Eve intercept-resend'],
     ['results/qiskit/bb84.svg', 'BB84 circuit'],
